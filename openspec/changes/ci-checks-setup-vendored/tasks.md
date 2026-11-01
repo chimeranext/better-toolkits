@@ -52,7 +52,7 @@
 - [x] Catalog the opt-in checks as parameterized, DSL-style conventions in
       `ci-checks.yml` (not shipped enabled) — `opt_in` per phase.
 - [x] Keep all generated artifacts vendor-neutral (no client/org/product names;
-      grep of `Seacrets|Darío|dojo|hyperlabusa` clean on new files).
+      grep of vendor-prohibited strings clean on new files).
 
 ## Docs
 
