@@ -111,7 +111,7 @@
       **Specula-based pipeline** (analyze → specgen → validate; local TLC core;
       external agent CLI optional), not a mandatory external agent CLI.
 - [ ] Marketplace plugin version bump (plugin.json) for fractional-cto-toolkit.
-- [ ] Dogfood on `vertivolatam/monorepo` (audit → setup → verify).
+- [x] Dogfood on `vertivolatam/monorepo` (audit → setup → verify) — audit real (AGENTS.md 12.9KB, 6 apps, 5 PRs abiertos, sin docs/process ni PR template); setup scaffold aplicado al clone descartable (pointer AGENTS.md + docs/process + PR template + QT4L + OST stub); verify links OK.
 
 ## Verification
 
