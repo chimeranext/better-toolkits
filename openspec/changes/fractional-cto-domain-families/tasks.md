@@ -110,12 +110,12 @@
 - [x] Hotfix (in-PR): `/verify-evidence` spec/protocol — invariant claim SHALL use the
       **Specula-based pipeline** (analyze → specgen → validate; local TLC core;
       external agent CLI optional), not a mandatory external agent CLI.
-- [ ] Marketplace plugin version bump (plugin.json) for fractional-cto-toolkit.
+- [x] Marketplace plugin version bump (plugin.json) for fractional-cto-toolkit.
 - [x] Dogfood on `vertivolatam/monorepo` (audit → setup → verify) — audit real (AGENTS.md 12.9KB, 6 apps, 5 PRs abiertos, sin docs/process ni PR template); setup scaffold aplicado al clone descartable (pointer AGENTS.md + docs/process + PR template + QT4L + OST stub); verify links OK.
 
 ## Verification
 
 - [x] Model check (TLC): `src/audit/models/AdvisorRouting.tla` — routing invariants (ENF last, full sweep on empty signals, no dup, canonical order) verified PASS (32 states).
-- [ ] No third-party skill files copied into the toolkit (grep for repo names).
-- [ ] No `cto-` prefix on skill names.
-- [ ] `check-skills-catalog.py` passes (skills registered in package.json catalog).
+- [x] No third-party skill files copied into the toolkit (grep for repo names).
+- [x] No `cto-` prefix on skill names.
+- [x] `check-skills-catalog.py` passes (skills registered in package.json catalog).
