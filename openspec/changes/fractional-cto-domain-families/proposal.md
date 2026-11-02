@@ -35,3 +35,7 @@ standard: families × internal taxonomy), without redundant `cto-` name prefixes
 Existing families are kept and refined (Engagement, Process Engineering,
 Requirements, Standards). This change targets the **authoring/tasks**; it does
 not clone or import third-party skill content.
+
+---
+
+Tracker: Fixes #177 (https://github.com/chimeranext/better-toolkits/issues/177)
