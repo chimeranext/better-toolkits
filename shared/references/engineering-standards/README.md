@@ -28,6 +28,19 @@ enforces conventions already in industry use.
 | **17. TFM** | Formal Model TLA+ | Standardized TLA+/TLC modeling and validation recipe | [formal-model-tla.md](formal-model-tla.md) |
 | **18. REL** | Release Cut | One consolidated `develop`→`main` PR. CTO owns the QA audit (QT4L). A second human reviewer is the sole PROD gate. Hotfixes only via `hotfix/*`. | [release-cut.md](release-cut.md) |
 | **19. LTGT** | Local Truth is not Ground Truth | A CWD shows one worktree's branch. Ground truth is the repo: `git rev-parse --git-common-dir`, `git worktree list`, `git ls-files`, with hidden paths included. Never conclude absence from a CWD-only scan. | [local-vs-ground-truth.md](local-vs-ground-truth.md) |
+| **20. FFF** | Feature Flag Families | Two-level model: families (Release, Experimentation, Ops, Access, Decommissioning, Security vendorization) each with an internal taxonomy of subtypes. Interfaces with REL/MPH/GGT/DDD. | [feature-flag-families.md](feature-flag-families.md) |
+| **21. Jidoka** | Stop-on-Anomaly | Stop on any anomaly; record the owning boundary and a root-cause hypothesis before continuing. Never "see if the rest works" after a failure. | [jidoka.md](jidoka.md) |
+| **22. StS** | Stderr/Stream Standards | Never send a stream to null; fold stderr into the same sink (`> out.log 2>&1` or `2>&1 | tee run.log`); `2> file` forbidden. | [stderr-stream-standards.md](stderr-stream-standards.md) |
+| **23. CLG** | Commit Logic Groups | Commit intermediate work in semantic groups; each commit is self-contained and reviewable. | [commit-logic-groups.md](commit-logic-groups.md) |
+| **24. CvC** | Conventional Commits | Commit message format `type(scope): description`; machine-readable history and changelog generation. | [conventional-commits.md](conventional-commits.md) |
+| **25. PCH** | Pre-Commit Hooks | Vendored canonical pre-commit config + shared Mermaid validator; hooks enforced repo-wide. | [pre-commit-hooks.md](pre-commit-hooks.md) |
+| **26. CCC** | Code Comment Convention | Meaningful non-obvious comments; no redundant "how" comments. | [code-comment-convention.md](code-comment-convention.md) |
+| **27. CLH** | Copyright/License Header | Headers per repo LICENSE.md; not a global rule. | [copyright-license-header.md](copyright-license-header.md) |
+| **28. RDP** | Repository Drift Prevention | Single source of truth per artifact; detect and prevent drift across repos/config. | [repository-drift-prevention.md](repository-drift-prevention.md) |
+| **29. DDD** | Domain-Driven Design | Bounded contexts, ubiquitous language, aggregates; design guided by the domain. | [domain-driven-design.md](domain-driven-design.md) |
+| **30. CIS** | CI Security & Standards | Standardized CI security gates (CodeQL/Trivy/SAST), vendorized templates, traceable evidence. | [ci-security-standards.md](ci-security-standards.md) |
+| **31. no-deprecated-agent-shims** | No deprecated agent shims | Renames are clean-cut: update references and delete the old path; no "MOVED (shim)" or exec wrappers. | [no-deprecated-agent-shims.md](no-deprecated-agent-shims.md) |
+| **32. codeowners-replication** | CODEOWNERS replication | Org admin App workflow replicates CODEOWNERS; single source, no drift. | [codeowners-replication-workflow.md](codeowners-replication-workflow.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
