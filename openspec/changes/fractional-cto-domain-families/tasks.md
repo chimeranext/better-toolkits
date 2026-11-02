@@ -112,6 +112,7 @@
 
 ## Verification
 
+- [x] Model check (TLC): `src/audit/models/AdvisorRouting.tla` — routing invariants (ENF last, full sweep on empty signals, no dup, canonical order) verified PASS (32 states).
 - [ ] No third-party skill files copied into the toolkit (grep for repo names).
 - [ ] No `cto-` prefix on skill names.
 - [ ] `check-skills-catalog.py` passes (skills registered in package.json catalog).
