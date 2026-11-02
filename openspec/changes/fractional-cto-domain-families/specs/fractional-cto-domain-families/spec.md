@@ -46,6 +46,23 @@ references (MIT, amazingCTO, Splunk, Devox, freelancermap):
 - **THEN** the GRC/Regional family exposes the frameworks for that country/region
   (e.g. `gdpr`, `eu-ai-act`) without dropping the universal set
 
+#### Scenario: China jurisdiction covers data and trademarks
+- **WHEN** a CTO serves a client whose supply chain involves a Chinese
+  manufacturer (e.g. importing from an OEM in Shenzhen
+  under a white-label agreement)
+- **THEN** the GRC/Regional family exposes `china-pipl` (PIPL/DSL/CSL) and
+  `china-trademarks`, with the trademark skill covering the **defensive
+  first-to-file strategy**: registering the brand in China before engaging the
+  factory, so the OEM cannot register the mark first and block the import or
+  appropriate the brand
+
+#### Scenario: China trademark as anti-theft control for importers
+- **WHEN** a client plans a white-label agreement with a Chinese manufacturer
+- **THEN** `china-trademarks` guides registering the mark in China (via Madrid
+  Protocol or Direct National Filing with a licensed local agent) before sharing
+  brand/design IP, and flags the first-to-file risk if the factory beats them to
+  filing
+
 ### Requirement: No cloning of third-party skills
 
 The toolkit SHALL NOT clone or import third-party skill content; third-party

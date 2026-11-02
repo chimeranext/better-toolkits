@@ -37,7 +37,7 @@ toolkit name is the context; skills do not repeat a `cto-` prefix.
 | APAC | Australia | ism |
 | APAC | New Zealand | nzism |
 | APAC | Vietnam | vietnam-pdpl |
-| APAC | China (Shenzhen · Guangdong · Yiwu) | *(gap — to author: PIPL/CSL/DSL; regional hubs)* |
+| APAC | China (Shenzhen · Guangdong · Yiwu) | `china-pipl` (PIPL/DSL/CSL data & cyber) · `china-trademarks` (defensive first-to-file for importers: Madrid vs Direct National Filing, CNIPA sub-classes, white-label anti-theft) | *(gap — to author)* |
 | APAC | Hong Kong | *(gap — to author: PDPO)* |
 | APAC | Singapore | *(gap — to author: PDPA)* |
 | APAC | Japan | *(gap — to author: APPI/PIPA)* |
@@ -61,6 +61,7 @@ Each new skill is authored from the CTO-role references:
 | Metrics | Splunk (reliability, velocity, team health), DORA; benchmark: cto-os-skills |
 | Risk & Resilience | Splunk (cybersecurity & compliance), Devox (security & privacy); benchmark: cto-os-skills |
 | GRC / Compliance | Splunk, Devox, Sushegaad GRC (benchmark only) |
+| GRC / Regional — China | PIPL/DSL/CSL: DataGuidance (interplay), Latham & Watkins (Network Data Security Management Regulations). Trademarks: Corsearch (first-to-file vs first-to-use), Woodburn (China 2026 rules), Trademark Partners (first-to-file), CBL Translations (China trademarks FAQ), China Briefing (register before market entry). Madrid vs Direct comparison as provided. |
 
 Third-party skill repos are used **as benchmark/evidence only** — never copied.
 

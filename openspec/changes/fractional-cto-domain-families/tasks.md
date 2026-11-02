@@ -61,7 +61,8 @@
 - [ ] Author `skills/grc/ism` (Australia).
 - [ ] Author `skills/grc/nzism` (New Zealand).
 - [ ] Author `skills/grc/vietnam-pdpl` (Vietnam).
-- [ ] Author `skills/grc/china-pipl` (China — Shenzhen/Guangdong/Yiwu hubs, PIPL/CSL/DSL).
+- [ ] Author `skills/grc/china-pipl` (China — PIPL/DSL/CSL data & cyber; Shenzhen/Guangdong/Yiwu hubs; DataGuidance + Latham & Watkins refs).
+- [ ] Author `skills/grc/china-trademarks` (China — first-to-file; Madrid Protocol vs Direct National Filing; CNIPA sub-classes; Corsearch/Woodburn/Trademark Partners/CBL/China Briefing refs).
 - [ ] Author `skills/grc/hong-kong-pdpo` (Hong Kong).
 - [ ] Author `skills/grc/singapore-pdpa` (Singapore).
 - [ ] Author `skills/grc/japan-appi` (Japan).
