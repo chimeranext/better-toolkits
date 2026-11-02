@@ -91,14 +91,15 @@ phases:
     name: security
     core:
       - scan-security               # legacy 2-segment (recorded, NOT renamed)
-      - verify-sbom-manifest        # was: verify-sbom
-      - audit-supply-dependencies   # was: audit-dependencies
+      - verify-sbom-manifest        # was: verify-sbom → recommended tool: Trivy/Grype
+      - audit-supply-dependencies   # was: audit-dependencies → recommended tool: Trivy/Grype
       - scan-static                 # legacy 2-segment (recorded, NOT renamed)
-      - guard-secrets-repo          # was: guard-secrets
+      - guard-secrets-repo          # was: guard-secrets → recommended tool: Gitleaks/Trivy secrets
     opt_in:
-      - scan-web-dast               # was: scan-dast
-      - scan-iac-config             # was: scan-iac
-      - scan-container-images        # was: scan-containers
+      - scan-web-dast               # was: scan-dast → recommended tool: ZAP (OSS) / Snyk API-Web
+      - scan-iac-config             # was: scan-iac → recommended tool: Checkov
+      - scan-container-images        # was: scan-containers → recommended tool: Trivy
+    decision_record: shared/references/ci/security-tooling-gap.md
 
   - number: 3
     name: compile/graph
@@ -184,28 +185,37 @@ check_references:
     description: >
       Full SkillSpector gate — static + optional LLM semantic security analysis
       of agent skills (score > 50 blocks; SARIF uploaded).
+    pattern_class: >
+      Runtime/component day-zero RCE — a recurring class since 2021 where an
+      unauthenticated RCE lands in a runtime, library, or appliance, and the
+      exposure is in which binary serves this, not in the application inventory.
+      Not scoped to any single language; the series (Log4Shell, Spring4Shell,
+      MOVEit, Citrix Bleed, Ivanti, regreSSHion, PHP2Shell) frames the pattern.
     sources:
-      - title: "ANSSI — Rust Guide (secure coding rules)"
+      - title: "FireCompass — PHP2Shell was not the first; the next one is already in someone's queue"
+        url: "https://firecompass.com/php2shell-not-first-next-one-already-someones-queue/"
+        note: "Canonical framing of the recurring day-zero runtime RCE pattern (2021-2026 series), lesson table, and seven-part programme."
+      - title: "ANSSI — Rust Guide (secure coding rules) [example of the class]"
         url: "https://github.com/anssi-fr/rust-guide/"
-        note: "Secure programming rules for Rust; informs the security gate for Rust/skills."
+        note: "Secure programming rules for Rust; example of a runtime secure-coding source."
       - title: "ANSSI — Programming rules to develop secure applications with Rust v1.0 (PDF)"
         url: "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-programming_rules_to_develop_secure_applications_with_rust-v1.0.pdf"
-        note: "Canonical ANSSI guidance for secure Rust development."
-      - title: "PHP — php2shell RCE campaign (PHP 8.1 EOL context)"
+        note: "Canonical ANSSI guidance for secure Rust development (runtime secure-coding)."
+      - title: "PHP — php2shell RCE campaign (PHP 8.1 EOL), most recent instance of the class"
         url: "https://www.php.net/archive/2026.php#2026-10-23-1"
-        note: "PHP release/EOL archive entry framing the php2shell RCE campaign."
+        note: "PHP release/EOL archive entry framing the php2shell instance."
       - title: "PHP — php2shell up/- advisory"
         url: "https://www.php2shell.com/#upgrade-php"
         note: "Vendor-style advisory page for upgrading PHP to mitigate php2shell."
       - title: "Wiz — php2shell: PHP RCE analysis"
         url: "https://www.wiz.io/blog/php2shell-php-rce"
-        note: "Technical analysis of the php2shell PHP RCE vector; informs scan patterns."
+        note: "Technical analysis of the php2shell PHP RCE vector."
       - title: "Akamai — Understanding php2shell"
         url: "https://www.akamai.com/blog/security-research/understanding-php2shell-everything-you-need-to-know"
         note: "Threat-research overview of php2shell exploitation."
       - title: "Hunting php2shell — practical guide for SOC/DFIR"
         url: "https://medium.com/@seiferboado101/hunting-php2shell-a-practical-guide-for-soc-and-dfir-teams-e092c540afa1"
-        note: "Detection/Hunting patterns for SOC and DFIR teams."
+        note: "Detection/hunting patterns for SOC and DFIR teams."
       - title: "Rapid7 InsightVM — php2shell coverage"
         url: "https://docs.rapid7.com/nexpose/php2shell/"
         note: "Scanner coverage note for php2shell."
