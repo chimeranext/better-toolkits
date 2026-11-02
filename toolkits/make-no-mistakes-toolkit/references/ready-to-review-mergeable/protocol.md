@@ -48,6 +48,10 @@ below apply when the block is absent.
 
 **Invariant:** exit = **human review handoff** on GitHub — never merge, never Linear **Done**.
 
+Canonical pipeline view (stages → standards) lives in
+`shared/references/engineering-standards/README.md` (§ Pipeline). The diagram below
+is the operational command flow; the standards view is the normative map.
+
 ```mermaid
 flowchart TD
   start(["/make-no-mistakes:ready-to-review-mergeable ISSUE-ID"])

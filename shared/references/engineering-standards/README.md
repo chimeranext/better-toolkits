@@ -10,35 +10,67 @@ enforces conventions already in industry use.
 
 ## Pipeline (end-to-end)
 
-The full change pipeline — from tracker issue to merge/handoff — is enforced by a
-**tripod of standards** orchestrated by `/ready-to-review-mergeable` (protocol:
-`toolkits/make-no-mistakes-toolkit/references/ready-to-review-mergeable/protocol.md`):
+The full change pipeline — from tracker issue to human review handoff — is
+orchestrated by `/ready-to-review-mergeable` (protocol:
+`toolkits/make-no-mistakes-toolkit/references/ready-to-review-mergeable/protocol.md`).
+**Invariant: never merge.** The merge itself happens after the handoff, executed
+by a human, and is governed by MPH/NSQ/REL.
 
 ```mermaid
-flowchart LR
-    T[Tracker issue\nTICKET-N] --> O[OpenSpec change\nfolder]
-    O --> P[PR — PRDS\nFixes TICKET-N]
-    P --> A[Assurance triage\nQT4L · CIS]
-    A --> R[Remote review\nCI checks]
-    R --> M[Merge/handoff\nMPH · NSQ · REL]
-    M --> D[Never merge by agent\nhuman review handoff]
-    T -. enforced by .-> OST
-    P -. enforced by .-> PRDS
-    M -. enforced by .-> MPH
-    M -. enforced by .-> NSQ
-    M -. enforced by .-> REL
+flowchart TD
+  start(["/make-no-mistakes:ready-to-review-mergeable ISSUE-ID"])
+  s1["§1 Parse issue IDs — STOP if missing"]
+  s2["§2 /make-no-mistakes:implement → Phase 3 step 12<br/>Phase 2 Build: convention GATES + CI evidence<br/>skip implement Phase 3 steps 9–10"]
+  t["§2b.1 /assurance:triage testing"]
+  vt{"PASS?"}
+  sec["§2b.2 /assurance:triage security"]
+  vs{"PASS?"}
+  gov["§2b.3 /assurance:triage governance"]
+  vg{"PASS?"}
+  lreq{"liveness required<br/>per config?"}
+  liv["§2b.4 /assurance:triage liveness"]
+  vl{"PASS?"}
+  s2c["§2c /assurance:e2e-test-builder mandatory<br/>input = testing pillar output"]
+  s3["§3 Remote review §3a–§3c<br/>PR Ready · tag bots · iterate fix/push"]
+  rem{"Remote gate pass?"}
+  s3ok["§3 Remote gate green"]
+  s4["§4a Local gate fallback"]
+  s4b["§4b Adversarial local review HITL"]
+  s5["§5 Human handoff — tracker In Review<br/>never merge · never Done"]
+  df["§5b Dogfood verify — /dogfood<br/>restrictions script exit 0 · Evidence format<br/>0 PENDING · no stale hardcodes"]
+  qa["Out of RTR RACI — QA analyst<br/>/assurance:e2e-test-runner · /assurance:e2e-test-preview"]
+  blocked["BLOCKED — fix, push, re-run from failed step"]
+
+  start --> s1 --> s2 --> t --> vt
+  vt -->|no| blocked
+  vt -->|yes| sec --> vs
+  vs -->|no| blocked
+  vs -->|yes| gov --> vg
+  vg -->|no| blocked
+  vg -->|yes| lreq
+  lreq -->|no| s2c
+  lreq -->|yes| liv --> vl
+  vl -->|no| blocked
+  vl -->|yes| s2c
+  s2c --> s3 --> rem
+  rem -->|yes| s3ok --> s5
+  rem -->|no, remote available| blocked
+  rem -->|no, remote unavailable per §4a| s4 --> s5
+  s3ok -.->|optional HITL| s4b
+  s4b -.-> s5
+  s5 --> df
+  df --> qa
 ```
 
-| Stage | Enforced by (standard) |
+| Stage (in RTR) | Standard |
 | --- | --- |
-| Tracker issue → change folder | **OST** (openpec-store-pr-traceability) |
+| Tracker issue → change folder | **OST** |
 | PR description + scope | **PRDS** |
 | QA traceability (req → test) | **QT4L** |
 | CI/security gates | **CIS** |
-| Branch/method (feature→develop rebase; develop→main merge) | **GGT** · **NSQ** |
-| Main protection / HITL merge guard (fail-closed) | **MPH** |
-| Release cut (single consolidate PR, second human reviewer) | **REL** |
-| Exit = human review handoff; never agent merge | `/ready-to-review-mergeable` protocol |
+| Remote review gate | CI checks (green) |
+| Exit = human handoff; never merge | RTR protocol (invariant) |
+| **After** handoff — merge (human) | **MPH** · **NSQ** · **REL** · **GGT** |
 
 The **32 practices** (scope, SSOT, adoption order) are listed in [`index.md`](index.md).
 
