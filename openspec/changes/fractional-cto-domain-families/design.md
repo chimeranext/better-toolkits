@@ -5,17 +5,50 @@
 The toolkit's skills are organized as **families × internal taxonomy**. The
 toolkit name is the context; skills do not repeat a `cto-` prefix.
 
-| Family | Status | Internal taxonomy |
+| Family | Status | Internal taxonomy | Handover owner (organic executive) |
+| --- | --- | --- | --- |
+| Engagement | existing → extend | nda, assessment, takeover, psa, retainer | CEO / Board |
+| Process Engineering | existing → refine | standardization, triage, sop, playbook, runbook, document-it/this | Ops / COO |
+| Requirements | existing → refine | requirements-authoring | CPO / Product |
+| Standards | existing → extend | engineering-standards-setup/audit | VP Engineering |
+| Strategy | **new (author)** | roadmap, portfolio, rnd-alignment | CEO / Board |
+| Architecture | **new (author)** | decision (ADR), stack-evaluation, migration | Principal Architect / Engineering |
+| Metrics | **new (author)** | dora, reliability, velocity, team-health, exec-reporting | VP Engineering |
+| Risk & Resilience | **new (author)** | audit, incident-response, disaster-recovery, resilience | **Chief Risk Officer (CRO)** |
+| GRC / Universal | **new (author)** | iso27001, iso27701, iso42001, nist-800-53, nist-csf, nist-ai-rmf, soc2, pci-dss, swift-csp, cis-controls, wcag, tprm | **Chief Compliance Officer (CCO)** |
+| GRC / Regional | **new (author)** | see jurisdiction table below (USMCA · LATAM · APAC · EMEA) | **Chief Compliance Officer (CCO)** |
+
+### GRC / Regional — jurisdiction table (region → country)
+
+| Region | Country | Frameworks |
 | --- | --- | --- |
-| Engagement | existing → extend | nda, assessment, takeover, psa, retainer |
-| Process Engineering | existing → refine | standardization, triage, sop, playbook, runbook, document-it/this |
-| Requirements | existing → refine | requirements-authoring |
-| Standards | existing → extend | engineering-standards-setup/audit |
-| Strategy | **new (author)** | roadmap, portfolio, rnd-alignment |
-| Architecture | **new (author)** | decision (ADR), stack-evaluation, migration |
-| Metrics | **new (author)** | dora, reliability, velocity, team-health, exec-reporting |
-| Risk & Resilience | **new (author)** | audit, incident-response, disaster-recovery, resilience |
-| GRC / Compliance | **new (author)** | iso27001, nist-csf, gdpr, hipaa, soc2, fedramp, pci-dss, eu-ai-act (core) |
+| USMCA | US | hipaa, fedramp, cmmc, sox-itgc, section-508, tsa, ear, itar, ccpa |
+| USMCA | Mexico / Canada | *(gap — to author)* |
+| LATAM | Brazil | lgpd |
+| LATAM | Costa Rica | *(gap — to author)* |
+| LATAM | Colombia | *(gap — to author)* |
+| LATAM | Mexico | *(gap — to author)* |
+| LATAM | Panama | *(gap — to author)* |
+| LATAM | Guatemala | *(gap — to author)* |
+| LATAM | El Salvador | *(gap — to author)* |
+| LATAM | Chile | *(gap — to author)* |
+| LATAM | Argentina | *(gap — to author)* |
+| APAC | India | dpdpa |
+| APAC | Australia | ism |
+| APAC | New Zealand | nzism |
+| APAC | Vietnam | vietnam-pdpl |
+| APAC | China (Shenzhen · Guangdong · Yiwu) | *(gap — to author: PIPL/CSL/DSL; regional hubs)* |
+| APAC | Hong Kong | *(gap — to author: PDPO)* |
+| APAC | Singapore | *(gap — to author: PDPA)* |
+| APAC | Japan | *(gap — to author: APPI/PIPA)* |
+| APAC | South Korea | *(gap — to author: PIPA)* |
+| APAC | Taiwan (Taipei) | *(gap — to author: Taiwan PDPA)* |
+| APAC | Others | *(gap — to author)* |
+| EMEA | EU | gdpr, eu-ai-act, dora, csrd, nis2, tisax |
+| EMEA | UK | cyber-essentials |
+| EMEA | UAE | uae-grc |
+| EMEA | Saudi Arabia | saudi-arabia-grc |
+| EMEA | Others | *(gap — to author)* |
 
 ## 2. Authoring sources (evidence, not clone)
 

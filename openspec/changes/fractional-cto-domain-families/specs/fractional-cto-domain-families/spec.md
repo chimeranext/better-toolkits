@@ -18,20 +18,33 @@ individual skill names.
 The toolkit SHALL add five new families, each authored from the CTO-role
 references (MIT, amazingCTO, Splunk, Devox, freelancermap):
 
-- **Strategy**: roadmap, portfolio, R&D alignment
-- **Architecture**: decision (ADR), stack evaluation, migration
-- **Metrics**: DORA, reliability, velocity, team health, executive reporting
-- **Risk & Resilience**: audit, incident response, disaster recovery, resilience
-- **GRC / Compliance** (core subset): ISO 27001, NIST CSF, GDPR, HIPAA, SOC 2,
-  FedRAMP, PCI DSS, EU AI Act
+- **Strategy** — roadmap, portfolio, R&D alignment
+- **Architecture** — decision (ADR), stack evaluation, migration
+- **Metrics** — DORA, reliability, velocity, team health, executive reporting
+- **Risk & Resilience** — audit, incident response, disaster recovery, resilience
+- **GRC / Universal** — ISO 27001, ISO 27701, ISO 42001, NIST 800-53, NIST CSF,
+  NIST AI RMF, SOC 2, PCI DSS, SWIFT CSP, CIS Controls, WCAG, TPRM
+- **GRC / Regional** — jurisdiction table (USMCA · LATAM · APAC · EMEA → country),
+  e.g. EU (GDPR, EU AI Act, DORA, CSRD, NIS2, TISAX), US (HIPAA, FedRAMP, CMMC,
+  SOX ITGC, Section 508, TSA, EAR, ITAR, CCPA), Brazil (LGPD), India (DPDPA),
+  Australia (ISM), New Zealand (NZISM), Vietnam (Vietnam PDPL), UK
+  (Cyber Essentials), UAE (UAE GRC), Saudi Arabia (Saudi Arabia GRC), China
+  (Shenzhen/Guangdong/Yiwu hubs), Hong Kong, Singapore, Japan, South Korea,
+  Taiwan (Taipei), and the LATAM country gaps (Costa Rica, Colombia, Mexico,
+  Panama, Guatemala, El Salvador, Chile, Argentina) marked as to-author
 
 #### Scenario: Strategy family exists
 - **WHEN** a CTO needs a technology roadmap
 - **THEN** the `roadmap` skill is available under the Strategy family
 
-#### Scenario: GRC core subset available
+#### Scenario: GRC universal framework available
 - **WHEN** a CTO needs compliance guidance for ISO 27001
-- **THEN** the `iso27001` skill is available under the GRC family (core)
+- **THEN** the `iso27001` skill is available under the GRC/Universal family
+
+#### Scenario: GRC regional jurisdiction selects framework
+- **WHEN** a CTO serves a client in a specific jurisdiction (e.g. EU)
+- **THEN** the GRC/Regional family exposes the frameworks for that country/region
+  (e.g. `gdpr`, `eu-ai-act`) without dropping the universal set
 
 ### Requirement: No cloning of third-party skills
 
@@ -51,6 +64,32 @@ the audit can be parallelized per family (one subagent per family).
 #### Scenario: Audit focuses on a new family
 - **WHEN** `/engineering-standards-audit --focus metrics` runs
 - **THEN** it audits the Metrics family and reports findings
+
+### Requirement: Handover procedures per family
+
+Each family SHALL include a **handover procedure** to its organic executive
+owner (the role that owns that domain after the fractional CTO engagement ends):
+
+- **Risk & Resilience** → Chief Risk Officer (CRO)
+- **GRC / Universal** and **GRC / Regional** → Chief Compliance Officer (CCO)
+- **Metrics** → VP Engineering
+- **Architecture** → Principal Architect / Engineering
+- **Strategy** → CEO / Board
+- **Engagement** → CEO / Board
+- **Process Engineering** → Ops / COO
+- **Requirements** → CPO / Product
+- **Standards** → VP Engineering
+
+#### Scenario: Risk handover to CRO
+- **WHEN** a fractional CTO engagement ends while Risk & Resilience work is active
+- **THEN** a handover artifact is produced that transfers ownership to the Chief
+  Risk Officer (CRO), including current posture, open items, and owner details
+
+#### Scenario: GRC handover to CCO
+- **WHEN** a fractional CTO engagement ends while GRC work is active
+- **THEN** a handover artifact is produced that transfers ownership to the Chief
+  Compliance Officer (CCO), including applicable jurisdiction(s), status, and
+  open compliance items
 
 ### Requirement: Documentation update
 

@@ -25,8 +25,12 @@ standard: families × internal taxonomy), without redundant `cto-` name prefixes
 - **Architecture**: decision (ADR), stack evaluation, migration
 - **Metrics**: DORA, reliability, velocity, team health, executive reporting
 - **Risk & Resilience**: audit, incident response, disaster recovery, resilience
-- **GRC / Compliance** (core subset): ISO 27001, NIST CSF, GDPR, HIPAA, SOC 2,
-  FedRAMP, PCI DSS, EU AI Act
+- **GRC / Universal** — ISO 27001, ISO 27701, ISO 42001, NIST 800-53, NIST CSF,
+  NIST AI RMF, SOC 2, PCI DSS, SWIFT CSP, CIS Controls, WCAG, TPRM
+- **GRC / Regional** — jurisdiction table (USMCA · LATAM · APAC · EMEA → country);
+  includes APAC China (Shenzhen/Guangdong/Yiwu), Hong Kong, Singapore, Japan,
+  South Korea, Taiwan (Taipei) and the LATAM country gaps (Costa Rica, Colombia,
+  Mexico, Panama, Guatemala, El Salvador, Chile, Argentina) marked as to-author
 
 Existing families are kept and refined (Engagement, Process Engineering,
 Requirements, Standards). This change targets the **authoring/tasks**; it does

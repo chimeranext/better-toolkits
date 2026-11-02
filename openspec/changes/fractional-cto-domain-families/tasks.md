@@ -32,15 +32,64 @@
 - [ ] Author `skills/risk/disaster-recovery` (DR strategy, RPO/RTO).
 - [ ] Author `skills/risk/resilience` (resilience engineering, fault injection links).
 
-### GRC / Compliance (core)
+### GRC / Universal
 - [ ] Author `skills/grc/iso27001`.
+- [ ] Author `skills/grc/iso27701`.
+- [ ] Author `skills/grc/iso42001`.
+- [ ] Author `skills/grc/nist-800-53`.
 - [ ] Author `skills/grc/nist-csf`.
-- [ ] Author `skills/grc/gdpr`.
-- [ ] Author `skills/grc/hipaa`.
+- [ ] Author `skills/grc/nist-ai-rmf`.
 - [ ] Author `skills/grc/soc2`.
-- [ ] Author `skills/grc/fedramp`.
 - [ ] Author `skills/grc/pci-dss`.
-- [ ] Author `skills/grc/eu-ai-act`.
+- [ ] Author `skills/grc/swift-csp`.
+- [ ] Author `skills/grc/cis-controls`.
+- [ ] Author `skills/grc/wcag`.
+- [ ] Author `skills/grc/tprm`.
+
+### GRC / Regional (USMCA · LATAM · APAC · EMEA)
+- [ ] Author `skills/grc/hipaa` (US).
+- [ ] Author `skills/grc/fedramp` (US).
+- [ ] Author `skills/grc/cmmc` (US).
+- [ ] Author `skills/grc/sox-itgc` (US).
+- [ ] Author `skills/grc/section-508` (US).
+- [ ] Author `skills/grc/tsa` (US).
+- [ ] Author `skills/grc/ear` (US export).
+- [ ] Author `skills/grc/itar` (US export).
+- [ ] Author `skills/grc/ccpa` (US/California).
+- [ ] Author `skills/grc/lgpd` (Brazil).
+- [ ] Author `skills/grc/dpdpa` (India).
+- [ ] Author `skills/grc/ism` (Australia).
+- [ ] Author `skills/grc/nzism` (New Zealand).
+- [ ] Author `skills/grc/vietnam-pdpl` (Vietnam).
+- [ ] Author `skills/grc/china-pipl` (China — Shenzhen/Guangdong/Yiwu hubs, PIPL/CSL/DSL).
+- [ ] Author `skills/grc/hong-kong-pdpo` (Hong Kong).
+- [ ] Author `skills/grc/singapore-pdpa` (Singapore).
+- [ ] Author `skills/grc/japan-appi` (Japan).
+- [ ] Author `skills/grc/south-korea-pipa` (South Korea).
+- [ ] Author `skills/grc/taiwan-pdpa` (Taiwan/Taipei).
+- [ ] Author `skills/grc/gdpr` (EU).
+- [ ] Author `skills/grc/eu-ai-act` (EU).
+- [ ] Author `skills/grc/dora` (EU).
+- [ ] Author `skills/grc/csrd` (EU).
+- [ ] Author `skills/grc/nis2` (EU).
+- [ ] Author `skills/grc/tisax` (EU/auto).
+- [ ] Author `skills/grc/cyber-essentials` (UK).
+- [ ] Author `skills/grc/uae-grc` (UAE).
+- [ ] Author `skills/grc/saudi-arabia-grc` (Saudi Arabia).
+- [ ] LATAM gaps — author jurisdiction profiles (or mark to-author) for: Costa Rica,
+      Colombia, Mexico, Panama, Guatemala, El Salvador, Chile, Argentina.
+
+## Handover procedures
+
+- [ ] Author `skills/handover/risk-to-cro` (Risk & Resilience → Chief Risk Officer).
+- [ ] Author `skills/handover/grc-to-cco` (GRC Universal/Regional → Chief Compliance Officer).
+- [ ] Author `skills/handover/metrics-to-vpeng` (Metrics → VP Engineering).
+- [ ] Author `skills/handover/architecture-to-principal` (Architecture → Principal Architect).
+- [ ] Author `skills/handover/strategy-to-board` (Strategy → CEO / Board).
+- [ ] Author `skills/handover/engagement-to-board` (Engagement → CEO / Board).
+- [ ] Author `skills/handover/process-to-ops` (Process Engineering → Ops / COO).
+- [ ] Author `skills/handover/requirements-to-cpo` (Requirements → CPO / Product).
+- [ ] Author `skills/handover/standards-to-vpeng` (Standards → VP Engineering).
 
 ## Integration
 
