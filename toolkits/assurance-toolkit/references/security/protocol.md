@@ -69,6 +69,21 @@ flowchart LR
     end
 ```
 
+## Language-specific threat intel (Rust / PHP)
+
+Sources that enrich the `scan-security` check (see `shared/references/ci/ci-checks.yml`
+→ `scan-security`). They inform scan rules, triage guidance, and detection
+patterns for two high-attention stacks:
+
+- **Rust — secure coding (ANSSI):**
+  - Guide repo: https://github.com/anssi-fr/rust-guide/
+  - Official PDF (programming rules to develop secure applications with Rust, v1.0): https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-programming_rules_to_develop_secure_applications_with_rust-v1.0.pdf
+- **PHP — php2shell (RCE campaign, PHP 8.1 EOL):**
+  - PHP release/EOL context: https://www.php.net/archive/2026.php#2026-10-23-1 · https://www.php2shell.com/#upgrade-php
+  - Technical analysis: https://www.wiz.io/blog/php2shell-php-rce · https://www.akamai.com/blog/security-research/understanding-php2shell-everything-you-need-to-know
+  - SOC/DFIR hunting: https://medium.com/@seiferboado101/hunting-php2shell-a-practical-guide-for-soc-and-dfir-teams-e092c540afa1 · https://www.focusedhunts.com/blog/hunting/php2shell-Critical-PHP-RCE-Hunting-Guide
+  - Scanner/coverage notes: https://docs.rapid7.com/nexpose/php2shell/ · https://www.legacyleap.ai/blog/php2shell-php-8-1-end-of-life/
+
 ## References
 
 - MASVS/MASTG/MASWE: https://mas.owasp.org/MASVS/ · https://mas.owasp.org/MASTG/ (v2: 285 tests, 152 demos)

@@ -175,3 +175,43 @@ phases:
       - notify-deps-slack              # was: notify-dependabot-slack
       - maintain-stale-prs             # was: stale-prs
     opt_in: []
+
+# References that enrich specific checks. Kept as a separate map so the phase
+# lists above stay plain name arrays; tools consuming the catalog can join by
+# check name.
+check_references:
+  scan-security:
+    description: >
+      Full SkillSpector gate — static + optional LLM semantic security analysis
+      of agent skills (score > 50 blocks; SARIF uploaded).
+    sources:
+      - title: "ANSSI — Rust Guide (secure coding rules)"
+        url: "https://github.com/anssi-fr/rust-guide/"
+        note: "Secure programming rules for Rust; informs the security gate for Rust/skills."
+      - title: "ANSSI — Programming rules to develop secure applications with Rust v1.0 (PDF)"
+        url: "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-programming_rules_to_develop_secure_applications_with_rust-v1.0.pdf"
+        note: "Canonical ANSSI guidance for secure Rust development."
+      - title: "PHP — php2shell RCE campaign (PHP 8.1 EOL context)"
+        url: "https://www.php.net/archive/2026.php#2026-10-23-1"
+        note: "PHP release/EOL archive entry framing the php2shell RCE campaign."
+      - title: "PHP — php2shell up/- advisory"
+        url: "https://www.php2shell.com/#upgrade-php"
+        note: "Vendor-style advisory page for upgrading PHP to mitigate php2shell."
+      - title: "Wiz — php2shell: PHP RCE analysis"
+        url: "https://www.wiz.io/blog/php2shell-php-rce"
+        note: "Technical analysis of the php2shell PHP RCE vector; informs scan patterns."
+      - title: "Akamai — Understanding php2shell"
+        url: "https://www.akamai.com/blog/security-research/understanding-php2shell-everything-you-need-to-know"
+        note: "Threat-research overview of php2shell exploitation."
+      - title: "Hunting php2shell — practical guide for SOC/DFIR"
+        url: "https://medium.com/@seiferboado101/hunting-php2shell-a-practical-guide-for-soc-and-dfir-teams-e092c540afa1"
+        note: "Detection/Hunting patterns for SOC and DFIR teams."
+      - title: "Rapid7 InsightVM — php2shell coverage"
+        url: "https://docs.rapid7.com/nexpose/php2shell/"
+        note: "Scanner coverage note for php2shell."
+      - title: "Focused Hunts — php2shell critical PHP RCE hunting guide"
+        url: "https://www.focusedhunts.com/blog/hunting/php2shell-Critical-PHP-RCE-Hunting-Guide"
+        note: "Hunting guide for the critical PHP RCE."
+      - title: "LegacyLeap — php2shell and PHP 8.1 end-of-life"
+        url: "https://www.legacyleap.ai/blog/php2shell-php-8-1-end-of-life/"
+        note: "Why PHP 8.1 EOL enables this campaign; upgrade guidance."
