@@ -18,8 +18,8 @@ Usage:
   python3 scripts/ci/check-ci-naming.py                      # scan .github/workflows/*.yml
   python3 scripts/ci/check-ci-naming.py FILE [FILE ...]      # scan explicit workflow files
   python3 scripts/ci/check-ci-naming.py --names NAME [...]   # validate literal names
-  python3 scripts/ci/check-ci-naming.py --allow-legacy       # permit recorded legacy names
-  python3 scripts/ci/check-ci-naming.py --selftest           # unit tests (exit 0/1)
+  python3 scripts/ci/check-ci-naming.py --allow-legacy  # permit recorded legacy names
+  python3 scripts/ci/check-ci-naming.py --selftest          # unit tests (exit 0/1)
 
 Exit codes: 0 = all names conform (or are recorded legacy / infra); 1 = violations.
 """
