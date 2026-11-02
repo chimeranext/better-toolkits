@@ -4,14 +4,40 @@
 
 Claude Code plugin with SOPs, contracts, and guided workflows for freelance and fractional CTOs.
 
-## Engagement Lifecycle
+## Engagement orchestration
 
-```
-1. PRE-ENGAGEMENT     /contract-nda           NDA signed before sharing info
-2. ASSESSMENT          /takeover-assessment    Risk evaluation + SPA wizard
-3. TAKEOVER            /project-takeover       4 SOP documents for execution
-4. PROJECT WORK        /contract-psa           Project-Specific Agreement
-5. ONGOING             /contract-retainer      Retainer or Advisory+Equity
+The toolkit's commands/skills chain across the full client engagement. Complete
+orchestration (all commands and skills, grouped by pipeline):
+
+```mermaid
+flowchart TD
+    subgraph ENG[Engagement Lifecycle]
+        A[/"/contract-nda"/] --> B[/"/takeover-assessment"/]
+        B --> C[/"/project-takeover"/]
+        C --> D[/"/contract-psa"/]
+        D --> E[/"/contract-retainer"/]
+    end
+    subgraph STD[Engineering Standards]
+        F[/"/engineering-standards-audit"/] --> G[/"/engineering-standards-setup"/]
+    end
+    subgraph PROC[Process Engineering]
+        H[/"/process-standardization"/] --> I[/"/automation-triage"/]
+        I --> J[/"/sop-authoring"/]
+        J --> K[/"/playbook-authoring"/]
+        J --> L[/"/runbook-authoring"/]
+        J --> R[/"/document-it" | "/document-this"/]
+    end
+    subgraph REQ[Requirements-First]
+        M[/"/requirements-authoring"/] --> N["/opsx-* flow"]
+    end
+    C --> F
+    F --> G
+    G --> D
+    G --> H
+    G --> M
+    D --> O[/"/oauth2-setup"/]
+    D --> P[/"/pentest-playbook-setup"/]
+    E --> Q[/"/business-brain-setup"/]
 ```
 
 ## Process-Engineering Pipeline
@@ -83,8 +109,8 @@ OpenSpec specs/changes  →  Linear issue (Bilingual Layer)  →  /opsx-* flow
 
 | Command | Purpose | Output |
 |---------|---------|--------|
-| `/clean-code-standards-setup` | Adopt the 6 engineering standards in a client repo (incremental scaffold) | `AGENTS.md` pointers, `docs/process/engineering-standards.md`, PR template (PRDS), QT4L stub |
-| `/clean-code-standards-audit` | Measure adoption of DSMS, IFS, CPS, PRDS, BrS, QT4L, OST; optional open-PR review | Findings report; optional `docs/process/clean-code-standards-audit-<date>.md` |
+| `/engineering-standards-setup` | Adopt the engineering standards (index of 32) in a client repo (incremental scaffold) | `AGENTS.md` pointers, `docs/process/engineering-standards.md`, PR template (PRDS), QT4L stub |
+| `/engineering-standards-audit` | Measure adoption of the standards index (all 32, parallelizable per family); optional open-PR review | Findings report; optional `docs/process/engineering-standards-audit-<date>.md` |
 | `/pentest-playbook-setup` | Author a stack-tailored security playbook for an authorized engagement (Cyber Kill Chain + OWASP). Gated on written authorization + scope | `PENTEST-PLAYBOOK.md` (+ optional DevSecOps `security-scan.yml`); executed afterwards by `/make-no-mistakes:pentest-runner` |
 
 ## Contract Templates
