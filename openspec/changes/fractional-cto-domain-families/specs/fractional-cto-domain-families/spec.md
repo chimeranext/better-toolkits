@@ -13,10 +13,11 @@ individual skill names.
 - **THEN** it lives under a family folder (`skills/<family>/…`) and its name
   does not repeat the `cto-` prefix
 
-### Requirement: New families authored (Strategy, Architecture, Metrics, Risk & Resilience, GRC)
+### Requirement: New families authored (Strategy, Architecture, Metrics, Risk & Resilience, GRC, Threat / Defense)
 
-The toolkit SHALL add five new families, each authored from the CTO-role
-references (MIT, amazingCTO, Splunk, Devox, freelancermap):
+The toolkit SHALL add new families, each authored from the CTO-role
+references (MIT, amazingCTO, Splunk, Devox, freelancermap, OWASP, MITRE,
+AIDEFEND):
 
 - **Strategy** — roadmap, portfolio, R&D alignment
 - **Architecture** — decision (ADR), stack evaluation, migration
@@ -32,6 +33,8 @@ references (MIT, amazingCTO, Splunk, Devox, freelancermap):
   (Shenzhen/Guangdong/Yiwu hubs), Hong Kong, Singapore, Japan, South Korea,
   Taiwan (Taipei), and the LATAM country gaps (Costa Rica, Colombia, Mexico,
   Panama, Guatemala, El Salvador, Chile, Argentina) marked as to-author
+- **Threat / Defense** — OWASP Top 10, OWASP Non-Human Identities Top 10,
+  MITRE ATLAS, MITRE ATT&CK, MITRE D3FEND, AI-defense
 
 #### Scenario: Strategy family exists
 - **WHEN** a CTO needs a technology roadmap
@@ -62,6 +65,19 @@ references (MIT, amazingCTO, Splunk, Devox, freelancermap):
   Protocol or Direct National Filing with a licensed local agent) before sharing
   brand/design IP, and flags the first-to-file risk if the factory beats them to
   filing
+
+#### Scenario: Threat/Defense family exists
+- **WHEN** a CTO needs threat intelligence or defensive guidance (e.g. applying
+  OWASP Top 10 or mapping ATT&CK techniques to D3FEND countermeasures)
+- **THEN** the `owasp-top10`, `owasp-nhi-top10`, `mitre-atlas`, `mitre-attack`,
+  `mitre-d3fend`, and `ai-defense` skills are available under the Threat/Defense
+  family
+
+#### Scenario: GRC benchmark deepening
+- **WHEN** a CTO needs compliance guidance for FedRAMP, NIST CSF, TSA, or ISO 27001
+- **THEN** the `fedramp`, `nist-csf`, `tsa`, and `iso27001` protocols expose
+  benchmark-level lifecycle detail (readiness→ATO→ConMon; CSF 2.0 + D3FEND;
+  TSA SD-01; ISO 27001 Annex A + 27701/42001 links)
 
 ### Requirement: No cloning of third-party skills
 
@@ -117,3 +133,15 @@ engagement Mermaid diagram.
 - **WHEN** a reader opens the toolkit README
 - **THEN** all families (existing + new) are present in the skills table and the
   orchestration diagram
+
+### Requirement: Domain-driven-advisor SSS refactor (approved in-PR)
+
+The `domain-driven-advisor` skill (in `make-no-mistakes-toolkit`) SHALL follow
+the SSS standard: its `SKILL.md` is a thin shim, and the triage content lives in
+`references/domain-driven-advisor/protocol.md`.
+
+#### Scenario: Advisor skill is a thin shim
+- **WHEN** a user inspects `skills/domain-driven-advisor/SKILL.md`
+- **THEN** it contains frontmatter plus a single reference to
+  `references/domain-driven-advisor/protocol.md`, and no triage decision tree
+  in the skill body

@@ -17,7 +17,7 @@ toolkit name is the context; skills do not repeat a `cto-` prefix.
 | Risk & Resilience | **new (author)** | audit, incident-response, disaster-recovery, resilience | **Chief Risk Officer (CRO)** |
 | GRC / Universal | **new (author)** | iso27001, iso27701, iso42001, nist-800-53, nist-csf, nist-ai-rmf, soc2, pci-dss, swift-csp, cis-controls, wcag, tprm | **Chief Compliance Officer (CCO)** |
 | GRC / Regional | **new (author)** | see jurisdiction table below (USMCA · LATAM · APAC · EMEA) | **Chief Compliance Officer (CCO)** |
-| Threat / Defense | **new (author)** | owasp-top10, owasp-nhi-top10, mitre-atlas, mitre-attack, mitre-d3fend | CISO / Security |
+| Threat / Defense | **new (author)** | owasp-top10, owasp-nhi-top10, mitre-atlas, mitre-attack, mitre-d3fend, ai-defense | CISO / Security |
 
 ### GRC / Regional — jurisdiction table (region → country)
 
@@ -63,6 +63,7 @@ Each new skill is authored from the CTO-role references:
 | Risk & Resilience | Splunk (cybersecurity & compliance), Devox (security & privacy); benchmark: cto-os-skills |
 | GRC / Compliance | Splunk, Devox, Sushegaad GRC (benchmark only) |
 | GRC / Regional — China | PIPL/DSL/CSL: DataGuidance (interplay), Latham & Watkins (Network Data Security Management Regulations). Trademarks: Corsearch (first-to-file vs first-to-use), Woodburn (China 2026 rules), Trademark Partners (first-to-file), CBL Translations (China trademarks FAQ), China Briefing (register before market entry). Madrid vs Direct comparison as provided. |
+| Threat / Defense | OWASP Top 10 (2003–2025, multilingüe), OWASP Non-Human Identities Top 10 2025, MITRE ATLAS (Adversarial Threat Landscape for AI Systems; SAFEAI report), MITRE ATT&CK Enterprise v20 (provenance oficial/derivado/analista), MITRE D3FEND (106 técnicas: Detect 59 · Harden 19 · Isolate 16 · Deceive 9 · Evict 3; `d3fend.csv` canónico), AIDEFEND (311 controles defensivos AI, evaluados contra 9 frameworks; ATLAS/NIST AI RMF align). Benchmark only: Claude-Skills-GRC (Jandyoverseas977), CVE2CAPEC, countermap, Kestrel, Cyber-Sentinel. |
 
 Third-party skill repos are used **as benchmark/evidence only** — never copied.
 
@@ -80,3 +81,11 @@ Third-party skill repos are used **as benchmark/evidence only** — never copied
 - No cloning/importing third-party skill content.
 - No prefixed `cto-` skill names.
 - No new toolkit (stays within fractional-cto-toolkit).
+
+## 5. In-PR maintenance scope (approved)
+
+This PR also carries a **structural maintenance refactor** of
+`domain-driven-advisor` (in `make-no-mistakes-toolkit`) to the SSS standard:
+SKILL.md becomes a thin shim; the triage content moves to
+`references/domain-driven-advisor/protocol.md`. Approved by the user as
+in-PR scope (not a separate change) — tracked in tasks.md for traceability.
