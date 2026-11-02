@@ -20,6 +20,21 @@ when adding/editing materially — never authorize mass refactors outside scope)
 | QT4L | [engineering-standards/qa-traceability-four-layers.md](../../../../shared/references/engineering-standards/qa-traceability-four-layers.md) |
 | OST | [engineering-standards/openspec-store-pr-traceability.md](../../../../shared/references/engineering-standards/openspec-store-pr-traceability.md) |
 
+## Scope boundary — `/domain-driven-advisor` (repo-health)
+
+This audit measures **standard adoption** (process/practice). It does **not**
+duplicate structural code inspection. When a finding suggests deep structural
+risk — schema drift, contract drift, DDD boundary leakage, or architecture —
+derive to `/domain-driven-advisor` (make-no-mistakes-toolkit), which routes to
+the `audit-engine`'s six code-health families (SCH/CDC/DDD/ARC/STR/ENF).
+
+| This audit (adoption) | `/domain-driven-advisor` (code health) |
+| --- | --- |
+| "Does the repo adopt the standards?" | "Where is the code/architecture unhealthy?" |
+| 32 practices (structure/process) | 6 families: SCH · CDC · DDD · ARC · STR · ENF |
+| Checklist-based, read-only | Real detectors per family |
+| If deep structural risk → derive | Owner of structural inspection |
+
 Audit coverage follows the **index** (all 32 practices), organized by the families
 of the FFF standard (`feature-flag-families.md`): Release, Experimentation, Ops,
 Access, Decommissioning, Security vendorization — plus the structural practices
@@ -131,5 +146,7 @@ Always summarize in the response and suggest next step (e.g. open tracker issues
 ## Related commands
 
 - `/engineering-standards-setup` — scaffold this audit verifies
+- `/domain-driven-advisor` (make-no-mistakes-toolkit) — derive here for deep
+  structural/code-health findings (routes to audit-engine: SCH/CDC/DDD/ARC/STR/ENF)
 - `/make-no-mistakes:audit-enforcement-hooks` — optional hard gates after docs land
 - `/requirements-authoring` — QT4L closes the loop from PRD → OpenSpec
