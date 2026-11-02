@@ -107,6 +107,9 @@
 - [x] Extend `/engineering-standards-audit` with new family focus areas.
 - [x] SSS refactor: `domain-driven-advisor` SKILL.md → thin shim; triage moved to
       `references/domain-driven-advisor/protocol.md`; command reference updated (approved in-PR scope).
+- [x] Hotfix (in-PR): `/verify-evidence` spec/protocol — invariant claim SHALL use the
+      **Specula-based pipeline** (analyze → specgen → validate; local TLC core;
+      external agent CLI optional), not a mandatory external agent CLI.
 - [ ] Marketplace plugin version bump (plugin.json) for fractional-cto-toolkit.
 - [ ] Dogfood on `vertivolatam/monorepo` (audit → setup → verify).
 
