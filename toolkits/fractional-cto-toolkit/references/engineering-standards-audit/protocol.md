@@ -63,10 +63,13 @@ flowchart TD
     D --> F["Collect subagent findings"]
     E --> F
     F --> G["Step 3 Merge + classify severity"]
-    G --> H["Step 4 Report<br/>status per practice + findings + adoption debt + order"]
-    H --> I{"--report?"}
-    I -- yes --> J["Write docs/process/engineering-standards-audit-<date>.md"]
-    I -- no --> K["Summarize in response"]
+    G --> H{"Deep structural risk?<br/>schema drift · contract drift · DDD leakage · architecture"}
+    H -- no --> I["Step 4 Report<br/>status per practice + findings + adoption debt + order"]
+    H -- yes --> J["Derive to /domain-driven-advisor<br/>(make-no-mistakes) — owner of structural inspection"]
+    J --> K["audit-engine: SCH/CDC/DDD/ARC/STR/ENF"]
+    I --> L{"--report?"}
+    L -- yes --> M["Write docs/process/engineering-standards-audit-<date>.md"]
+    L -- no --> N["Summarize in response"]
 ```
 
 ## Focus areas (`--focus`)
