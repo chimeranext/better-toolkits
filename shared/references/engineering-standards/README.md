@@ -101,10 +101,10 @@ flowchart TD
 
 | Command | Purpose |
 | --- | --- |
-| `/clean-code-standards-setup` | Scaffold pointers + PR template + QT4L stub in a client repo |
-| `/clean-code-standards-audit` | Measure adoption. Audit open PRs when `--prs`. |
+| `/engineering-standards-setup` | Scaffold pointers + PR template + QT4L stub in a client repo (index of 32) |
+| `/engineering-standards-audit` | Measure adoption (all 32, parallelizable per family). Audit open PRs when `--prs`. |
 
-Protocol SSOT: `references/clean-code-standards-setup/protocol.md`, `references/clean-code-standards-audit/protocol.md`.
+Protocol SSOT: `references/engineering-standards-setup/protocol.md`, `references/engineering-standards-audit/protocol.md`.
 
 ## Quick reference
 

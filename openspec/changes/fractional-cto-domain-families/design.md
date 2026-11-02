@@ -17,6 +17,7 @@ toolkit name is the context; skills do not repeat a `cto-` prefix.
 | Risk & Resilience | **new (author)** | audit, incident-response, disaster-recovery, resilience | **Chief Risk Officer (CRO)** |
 | GRC / Universal | **new (author)** | iso27001, iso27701, iso42001, nist-800-53, nist-csf, nist-ai-rmf, soc2, pci-dss, swift-csp, cis-controls, wcag, tprm | **Chief Compliance Officer (CCO)** |
 | GRC / Regional | **new (author)** | see jurisdiction table below (USMCA · LATAM · APAC · EMEA) | **Chief Compliance Officer (CCO)** |
+| Threat / Defense | **new (author)** | owasp-top10, owasp-nhi-top10, mitre-atlas, mitre-attack, mitre-d3fend | CISO / Security |
 
 ### GRC / Regional — jurisdiction table (region → country)
 

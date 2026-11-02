@@ -82,6 +82,12 @@ flowchart TD
 | `nsq` | structural | Merge method | `allow_squash_merge: false`; ruleset excludes squash |
 | `tfm` | structural | TLA+ | Standardized model/recipe |
 | `ltgt` | structural | Truth | Ground truth = repo (common-dir, worktrees, hidden paths); never CWD-only |
+| `strategy` | CTO family | Roadmap/portfolio/R&D | roadmap skill present; business alignment; portfolio managed; R&D mapped to goals |
+| `architecture` | CTO family | Architecture decisions | ADRs present; stack evaluation with tradeoffs; migration plan with rollback |
+| `metrics` | CTO family | Engineering metrics | DORA keys captured; SLO/SLI; velocity/team-health; exec reporting narrative |
+| `risk` | CTO family | Risk & resilience | Audit framing; IR plan with roles; DR RPO/RTO; resilience/fault-injection |
+| `grc` | CTO family | Compliance | Universal frameworks present; regional jurisdiction selected; handover to CCO |
+| `handover` | CTO family | Ownership transfer | Handover artifacts exist per family; owner executive named; acceptance mechanism |
 
 `--prs` reviews open PRs via `gh`. `--repo <path>` changes target (default cwd).
 

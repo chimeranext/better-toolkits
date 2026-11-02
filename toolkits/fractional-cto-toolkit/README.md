@@ -30,11 +30,21 @@ flowchart TD
     subgraph REQ[Requirements-First]
         M[/"/requirements-authoring"/] --> N["/opsx-* flow"]
     end
+    subgraph FAM[CTO Domain Families — FFF]
+        S1[Strategy: roadmap · portfolio · rnd-alignment]
+        S2[Architecture: decision · stack-evaluation · migration]
+        S3[Metrics: dora · reliability · velocity · team-health · exec-reporting]
+        S4[Risk: audit · incident-response · disaster-recovery · resilience]
+        S5[GRC: universal 12 · regional 38 (USMCA/LATAM/APAC/EMEA)]
+        S6[Handover: risk-to-cro · grc-to-cco · … · standards-to-vpeng]
+        S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5 ~~~ S6
+    end
     C --> F
     F --> G
     G --> D
     G --> H
     G --> M
+    G --> FAM
     D --> O[/"/oauth2-setup"/]
     D --> P[/"/pentest-playbook-setup"/]
     E --> Q[/"/business-brain-setup"/]
@@ -104,6 +114,17 @@ OpenSpec specs/changes  →  Linear issue (Bilingual Layer)  →  /opsx-* flow
 | 10 | `playbook-authoring` | "write a playbook", "ops playbook", "decision tree", "playbook vs runbook", "escribe un playbook" | When/why playbook (decision tree + options) linking diagnose/recover runbooks |
 | 11 | `runbook-authoring` | "write a runbook", "incident runbook", "release runbook", "on-call procedure", "runbook de release" | Trigger-driven runbook (incident or operational) + paired diagnose/repair scripts + executable form |
 | 12 | `requirements-authoring` (shared: `shared/skills/requirements-authoring/`) | "PRD", "SRS", "requisitos", "29148", "IEEE 830", "spec for this feature" | Versioned PRD/SRS per ISO/IEEE 830 + ISO/IEC/IEEE 29148:2018 + OpenSpec derived + Linear Bilingual brief |
+
+### CTO domain families (authored per FFF — families × internal taxonomy)
+
+| Family | Skills | Purpose |
+|--------|--------|---------|
+| `strategy/` | roadmap · portfolio · rnd-alignment | Tech vision, roadmapping, portfolio, R&D alignment |
+| `architecture/` | decision · stack-evaluation · migration | ADRs, stack tradeoffs, migration guidance |
+| `metrics/` | dora · reliability · velocity · team-health · exec-reporting | DORA, SLO/SLI, engineering velocity, team health, exec narrative |
+| `risk/` | audit · incident-response · disaster-recovery · resilience | Security audit framing, IR, DR, resilience |
+| `handover/` | risk-to-cro · grc-to-cco · metrics-to-vpeng · architecture-to-principal · strategy-to-board · engagement-to-board · process-to-ops · requirements-to-cpo · standards-to-vpeng | Ownership transfer to organic executives (CRO/CCO/VP Eng/...) |
+| `grc/` | universal (12) + regional USMCA/LATAM/APAC/EMEA (38) | Compliance frameworks: ISO/NIST/SOC2/PCI/SWIFT/CIS/WCAG + jurisdiction-specific |
 
 ## Commands
 
