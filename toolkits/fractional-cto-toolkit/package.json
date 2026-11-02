@@ -95,7 +95,13 @@
         "strategy/portfolio",
         "strategy/rnd-alignment",
         "strategy/roadmap",
-        "takeover-assessment"
+        "takeover-assessment",
+        "threat-defense/ai-defense",
+        "threat-defense/mitre-atlas",
+        "threat-defense/mitre-attack",
+        "threat-defense/mitre-d3fend",
+        "threat-defense/owasp-nhi-top10",
+        "threat-defense/owasp-top10"
       ]
     }
   ]

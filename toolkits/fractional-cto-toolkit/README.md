@@ -36,8 +36,9 @@ flowchart TD
         S3[Metrics: dora · reliability · velocity · team-health · exec-reporting]
         S4[Risk: audit · incident-response · disaster-recovery · resilience]
         S5[GRC: universal 12 · regional 38 (USMCA/LATAM/APAC/EMEA)]
-        S6[Handover: risk-to-cro · grc-to-cco · … · standards-to-vpeng]
-        S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5 ~~~ S6
+        S6[Threat/Defense: owasp-top10 · owasp-nhi-top10 · mitre-* · ai-defense]
+        S7[Handover: risk-to-cro · grc-to-cco · … · standards-to-vpeng]
+        S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5 ~~~ S6 ~~~ S7
     end
     C --> F
     F --> G
@@ -125,6 +126,7 @@ OpenSpec specs/changes  →  Linear issue (Bilingual Layer)  →  /opsx-* flow
 | `risk/` | audit · incident-response · disaster-recovery · resilience | Security audit framing, IR, DR, resilience |
 | `handover/` | risk-to-cro · grc-to-cco · metrics-to-vpeng · architecture-to-principal · strategy-to-board · engagement-to-board · process-to-ops · requirements-to-cpo · standards-to-vpeng | Ownership transfer to organic executives (CRO/CCO/VP Eng/...) |
 | `grc/` | universal (12) + regional USMCA/LATAM/APAC/EMEA (38) | Compliance frameworks: ISO/NIST/SOC2/PCI/SWIFT/CIS/WCAG + jurisdiction-specific |
+| `threat-defense/` | owasp-top10 · owasp-nhi-top10 · mitre-atlas · mitre-attack · mitre-d3fend · ai-defense | Threat & defense: OWASP Top10/NHI, MITRE ATLAS/ATT&CK/D3FEND, AI-defense controls |
 
 ## Commands
 
