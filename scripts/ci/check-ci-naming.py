@@ -15,11 +15,11 @@ jobs (deploy, review bots, policy propagation, aggregator linters) are outside
 the check-naming contract and are excluded from reporting (see `infra_jobs`).
 
 Usage:
-  python3 scripts/ci/check-ci-naming.py                      # scan .github/workflows/*.yml
-  python3 scripts/ci/check-ci-naming.py FILE [FILE ...]      # scan explicit workflow files
-  python3 scripts/ci/check-ci-naming.py --names NAME [...]   # validate literal names
-  python3 scripts/ci/check-ci-naming.py --allow-legacy  # permit recorded legacy names
-  python3 scripts/ci/check-ci-naming.py --selftest          # unit tests (exit 0/1)
+  python3 scripts/ci/check-ci-naming.py          # scan .github/workflows/*.yml
+  python3 scripts/ci/check-ci-naming.py FILE ...  # scan explicit workflow files
+  python3 scripts/ci/check-ci-naming.py --names NAME [...]  # validate literal names
+  python3 scripts/ci/check-ci-naming.py --allow-legacy  # permit legacy names
+  python3 scripts/ci/check-ci-naming.py --selftest  # unit tests (exit 0/1)
 
 Exit codes: 0 = all names conform (or are recorded legacy / infra); 1 = violations.
 """
@@ -81,7 +81,7 @@ INFRA_JOBS = {
     "megalinter",   # megalinter.yml
     "propagate",    # propagate-policies.yml
     "debrand",      # vendor-invariants.yml
-    "toolkit-lint", # vendor-invariants.yml
+    "toolkit-lint",  # vendor-invariants.yml
 }
 
 
@@ -144,7 +144,10 @@ def run_selftest() -> int:
     def expect(name: str, expect_ok: bool, allow_legacy: bool = False) -> None:
         ok, _ = validate_name(name, allow_legacy)
         if ok != expect_ok:
-            failures.append(f"validate_name({name!r}, allow_legacy={allow_legacy}) -> ok={ok}, expected {expect_ok}")
+            failures.append(
+                f"validate_name({name!r}, allow_legacy={allow_legacy}) -> "
+                f"ok={ok}, expected {expect_ok}"
+            )
 
     for name in (
         "scan-security-dependencies",
@@ -177,9 +180,9 @@ def run_selftest() -> int:
         "check--double",     # empty segment
         "check-lint-",       # trailing hyphen
         "check-lint",        # 2 segments
-        "deploy-migrations", # 2 segments (normalized to deploy-db-migrations)
+        "deploy-migrations",   # 2 segments (normalized to deploy-db-migrations)
         "guard-secrets",     # 2 segments (normalized to guard-secrets-repo)
-        "publish-chromatic", # 2 segments (normalized to publish-ui-chromatic)
+        "publish-chromatic",   # 2 segments (normalized to publish-ui-chromatic)
     ):
         expect(name, False)
     expect("scan-security", True, allow_legacy=True)
@@ -213,10 +216,14 @@ def run_selftest() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="*", help="workflow YAML files (default: .github/workflows/*.yml)")
-    parser.add_argument("--names", nargs="+", help="validate literal check names (no file scanning)")
-    parser.add_argument("--allow-legacy", action="store_true", help="permit recorded legacy names")
-    parser.add_argument("--selftest", action="store_true", help="run unit tests and exit")
+    parser.add_argument("files", nargs="*",
+                        help="workflow YAML files (default: .github/workflows/*.yml)")
+    parser.add_argument("--names", nargs="+",
+                        help="validate literal check names (no file scanning)")
+    parser.add_argument("--allow-legacy", action="store_true",
+                        help="permit recorded legacy names")
+    parser.add_argument("--selftest", action="store_true",
+                        help="run unit tests and exit")
     args = parser.parse_args()
 
     if args.selftest:
@@ -236,7 +243,8 @@ def main() -> int:
         print(f"naming OK: {len(args.names)} name(s)")
         return 0
 
-    paths = [Path(f) for f in args.files] if args.files else sorted(DEFAULT_WORKFLOWS.glob("*.yml"))
+    paths = ([Path(f) for f in args.files] if args.files
+             else sorted(DEFAULT_WORKFLOWS.glob("*.yml")))
     if not paths:
         print("no workflow files found to scan", file=sys.stderr)
         return 1
@@ -246,7 +254,8 @@ def main() -> int:
         print("CI CHECK NAMING VIOLATIONS:")
         for p in problems:
             print("  -", p)
-        print(f"{len(problems)} violation(s) across {checked} jobs (infra jobs excluded)")
+        print(f"{len(problems)} violation(s) across {checked} jobs "
+              f"(infra jobs excluded)")
         return 1
     print(f"ci check naming OK: {checked} jobs scanned (infra jobs excluded)")
     return 0

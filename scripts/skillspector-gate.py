@@ -10,7 +10,8 @@ Usage: python3 scripts/skillspector-gate.py [--no-llm]
 """
 
 import json
-import subprocess
+# subprocess is required to run the real scanner CLI (bandit B404).
+import subprocess  # nosec
 import sys
 from pathlib import Path
 
@@ -59,7 +60,10 @@ def scan(d: Path, extra: list[str]) -> dict:
     if baseline.exists():
         cmd += ["--baseline", str(baseline)]
     cmd += extra
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    # cmd is built from fixed args/paths, not untrusted input (bandit B603).
+    r = subprocess.run(  # nosec
+        cmd, capture_output=True, text=True
+    )
     try:
         return json.loads(r.stdout or "{}")
     except json.JSONDecodeError:
