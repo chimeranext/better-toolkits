@@ -1359,6 +1359,13 @@
       ]
     },
     {
+      "name": "sweep-unstaged",
+      "version": "1",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "sync",
       "version": "1",
       "files": [
