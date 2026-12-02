@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (no longer hard-defaults interactive output to `es`). Language-routed gate —
   English → `asd-ste100-lint.py`; Spanish → `esp-ts-lint.py`. Dogfood +
   verify-evidence share the same routing.
+- **`/verify-evidence` skill frontmatter:** verdict labels align with protocol SSOT — `PASS` / `FAIL` / `NOT VERIFIABLE` (stale `PASSA` / `FALLA` / `NO-VERIFICABLE` remained in `SKILL.md` description after the protocol fix).
 - **Local PR review:** bootstrap `/local-pr-review` + skill symlink; Gemini only via
   Heimdall `--provider gemini` / `gemini-direct` (protocol SSOT). Removed
   `/make-no-mistakes:gemini-code-review` command and `gemini-code-review.sh`.
@@ -45,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Repo lint: `check_no_stale_deprecated_shims` + hook guard for stale agent shims.
 
 ### Added
+- **`/sweep-unstaged` skill twin** (`skills/sweep-unstaged/SKILL.md` + `package.json` skills list): Cursor/Claude skill inventories index `skills/*/SKILL.md` only; command-only packaging left agents unable to discover `/sweep-unstaged`.
 - **`/sync-advisor` command** (`commands/sync-advisor.md`): the skill now has a
   slash-command entry like `merge-advisor`; measures checkout drift, recommends
   the smallest sync, read-only.

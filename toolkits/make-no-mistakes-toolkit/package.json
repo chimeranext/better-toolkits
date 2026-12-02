@@ -107,6 +107,7 @@
         "subagents-claude",
         "subagents-opencode",
         "sweep-pending-opsx",
+        "sweep-unstaged",
         "sync",
         "sync-advisor",
         "systematic-debugging",
