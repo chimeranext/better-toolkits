@@ -1,6 +1,8 @@
 # /sweep-unstaged — protocol SSOT
 
-Harness-agnostic body. Thin entry: `commands/sweep-unstaged.md`.
+Harness-agnostic body. Thin entries: `commands/sweep-unstaged.md` (slash) and
+`skills/sweep-unstaged/SKILL.md` (Cursor / Claude skill inventory — required so
+agents discover `/sweep-unstaged`; command-only packaging is invisible to skill search).
 
 ---
 
