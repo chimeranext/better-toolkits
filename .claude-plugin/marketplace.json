@@ -28,7 +28,11 @@
     {
       "name": "make-no-mistakes",
       "description": "The disciplined dev lifecycle \u2014 implement issues, review PRs, sync releases, test E2E, manage sessions, stash secrets, and enforce manifest-driven tool-call hooks. Includes /evaluate-agent-skills (NVIDIA SkillSpector/SkillEvaluator wrappers). OpenCode stderr: better-toolkits-bootstrap /toolkits-initial-setup.",
+<<<<<<< HEAD
       "version": "1.39.35",
+=======
+      "version": "1.39.34",
+>>>>>>> fb70db6b (chore(marketplace): bump fractional-cto for standards refs)
       "source": "./toolkits/make-no-mistakes-toolkit",
       "category": "workflow",
       "keywords": [
@@ -201,7 +205,11 @@
     {
       "name": "fractional-cto-toolkit",
       "description": "Operational toolkit for freelance and fractional CTOs \u2014 contracts, project-takeover SOPs, process-engineering + requirements-first pipelines, ops playbook/runbook authoring, clean-code standards (DSMS/IFS/CPS/PRDS/BrS/QT4L), and multi-harness PRDS pre-push hooks.",
+<<<<<<< HEAD
       "version": "1.4.22",
+=======
+      "version": "1.4.23",
+>>>>>>> fb70db6b (chore(marketplace): bump fractional-cto for standards refs)
       "source": "./toolkits/fractional-cto-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
