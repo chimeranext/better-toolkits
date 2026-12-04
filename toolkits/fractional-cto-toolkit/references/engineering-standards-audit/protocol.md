@@ -12,7 +12,7 @@ when adding/editing materially — never authorize mass refactors outside scope)
 
 | Practice | SSOT |
 | --- | --- |
-| Index (adoption order, scope, all 32 practices) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
+| Index (adoption order, scope; full catalog — includes Stellar **STC** / Soroban **SOR**) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
 | DSMS / IFS / CPS | [engineering-standards/dsms-ifs-cps.md](../../../../shared/references/engineering-standards/dsms-ifs-cps.md) |
 | DDD | [engineering-standards/domain-driven-design.md](../../../../shared/references/engineering-standards/domain-driven-design.md) |
 | PRDS | [engineering-standards/prds.md](../../../../shared/references/engineering-standards/prds.md) |

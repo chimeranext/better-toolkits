@@ -1,4 +1,4 @@
-# Engineering standards — index (36 practices) — SSOT
+# Engineering standards — index (43 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -49,6 +49,8 @@
 | **39. EARS** | Easy Approach to Requirements Syntax | Structure gate for requirement statements and behavioral issue AC (`shall` / `debe`). Run **before** STE/ESP-TS. Pack `shared/references/ears/`; mechanical gate `ears-lint.py`; BIB `detect.py` lints AC candidates. | [../ears/README.md](../ears/README.md) |
 | **40. BDD-assert** | BDD scenario lint | Given/When/Then (Dado/Cuando/Entonces) structure for verification / dogfood / OpenSpec scenarios. Pack `shared/references/bdd/`; mechanical gate `bdd-lint.py`. After EARS, before STE/ESP-TS when scenarios are present. | [../bdd/README.md](../bdd/README.md) |
 | **41. Pandoc-export** | Vault-first PDF export | Client PDFs: engagement `_templates/export/*.tex` first; neutral `better.tex` as SSOT/fallback (+ setup cache). Resolver `resolve-template.sh`. | [../pandoc-export/README.md](../pandoc-export/README.md) |
+| **42. STC** | Stellar TypeScript client (dApp) | Single SDK config, Horizon+RPC, `contract.Client`, no classic+contract ops in one tx, wallet UX, DSMS placement for `@stellar/stellar-sdk`. | [stellar-typescript-conventions.md](stellar-typescript-conventions.md) |
+| **43. SOR** | Soroban Rust smart contracts | `#![no_std]`, `wasm32v1-none`, `stellar contract build`, constructor/auth/TTL/events/errors, SDK major ↔ protocol, testutils. | [soroban-rust-conventions.md](soroban-rust-conventions.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
@@ -98,6 +100,9 @@ flowchart TD
     S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
     S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29
     S29 --> S30 --> S31 --> S32 --> S33 --> S34
+    S35[STC — Stellar TypeScript Client]
+    S36[SOR — Soroban Rust Contracts]
+    S34 --> S35 --> S36
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.
