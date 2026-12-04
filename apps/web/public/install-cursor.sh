@@ -77,6 +77,31 @@ ensure_clone() {
 	git clone --depth 1 --branch main "${MARKETPLACE_URL}.git" "${CLONE_DIR}"
 }
 
+install_commands() {
+	# Slash commands for Cursor live in ~/.cursor/commands/<name>.md (flat).
+	# Symlink every command from the clone (bootstrap + make-no-mistakes) so
+	# /sweep-unstaged etc. appear in the Cursor UI. Idempotent.
+	local src_dir dest cmd
+	CURSOR_COMMANDS_DIR="${HOME}/.cursor/commands"
+	mkdir -p "${CURSOR_COMMANDS_DIR}"
+	for src_dir in "${CLONE_DIR}/shared/bootstrap/commands" "${CLONE_DIR}/toolkits/make-no-mistakes-toolkit/commands"; do
+		if [[ ! -d "${src_dir}" ]]; then
+			continue
+		fi
+		for src in "${src_dir}"/*.md; do
+			[[ -e "${src}" ]] || continue
+			cmd="$(basename "${src}")"
+			dest="${CURSOR_COMMANDS_DIR}/${cmd}"
+			if [[ -L "${dest}" && "$(readlink "${dest}")" == "${src}" ]]; then
+				continue
+			fi
+			rm -f "${dest}"
+			ln -s "${src}" "${dest}"
+			echo "[cursor] command -> ${dest}"
+		done
+	done
+}
+
 install_hooks_from_clone() {
 	local src_bi src_upd
 	src_bi="${CLONE_DIR}/shared/hooks/bilingual/adapters/cursor-before-shell.sh"
@@ -238,6 +263,7 @@ install_mcps
 register_mcp_json
 
 if ensure_clone; then
+	install_commands
 	install_hooks_from_clone
 	wire_workspace_open
 	export BETTER_TOOLKITS_ROOT="${CLONE_DIR}"
