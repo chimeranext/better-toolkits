@@ -10,7 +10,7 @@ Change: `2026-12-06-solution-interview-psm` · Domain: `area:toolkit` · `toolki
 - [x] Add the analysis note (P1∩P2 → OPP; P3∩P4 → acceptable range)
 - [x] Keep the 3 price-model options and the preference question unchanged
 - [x] Validate with `openspec validate 2026-12-06-solution-interview-psm`
-- [ ] Open draft PR against `main`
+- [x] Open draft PR against `main` (PR #196)
 
 ## Phase B — Review
 
