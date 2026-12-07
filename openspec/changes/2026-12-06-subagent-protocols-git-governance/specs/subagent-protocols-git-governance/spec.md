@@ -39,14 +39,36 @@ disciplines as the opencode protocol.
 - THEN it SHALL work in `.agents/worktrees/<slug>`
 - AND the main working tree SHALL remain clean on the trunk
 
+### Requirement: subagents-cursor protocol Git governance
+
+The `subagents-cursor` protocol SHALL document the same Git governance
+disciplines as the opencode and claude protocols, and SHALL note that in Cursor
+the subordinate is generated with the native `/create-subagent` command. It
+SHALL ship with a `SKILL.md`, a `references/subagents-cursor/protocol.md`, and a
+`commands/subagents-cursor.md` shim; the toolkit `package.json` skills catalog
+SHALL list `subagents-cursor`.
+
+#### Scenario: merging delegated work
+
+- WHEN the coordinator merges a pull request
+- THEN the merge method SHALL be a merge commit (`--merge`)
+- AND SHALL NOT be `--rebase` or `--squash`
+
+#### Scenario: Cursor subordinate generation
+
+- WHEN a Cursor agent scaffolds the subordinate
+- THEN it SHALL use the native `/create-subagent` command
+- AND the protocol SHALL describe the resulting subordinate
+
 ### Requirement: parallel-subagents protocol Git governance
 
-The `parallel-subagents` protocol (harness-agnostic, covering Cursor and generic
-agents) SHALL document the full Git governance discipline and SHALL reference
-the per-harness entry points.
+The `parallel-subagents` protocol (harness-agnostic, covering generic agents)
+SHALL document the full Git governance discipline and SHALL reference the
+per-harness entry points.
 
-#### Scenario: Cursor / generic harness coverage
+#### Scenario: generic harness coverage
 
 - WHEN a harness-agnostic agent uses the parallel-subagents protocol
 - THEN it SHALL find the Git governance discipline in the protocol
-- AND SHALL NOT require a new Cursor-specific subagent skill
+- AND SHALL reference the per-harness protocols (`subagents-opencode`,
+  `subagents-claude`, `subagents-cursor`)

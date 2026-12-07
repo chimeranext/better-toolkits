@@ -9,15 +9,17 @@ The Better profile (`shared/bootstrap/agents/better.md`, change
 `2026-12-06-better-git-governance`) now records three Git governance
 disciplines: merge via merge commit, patch-equivalence merged-branch detection,
 and a clean main working tree with worktree-only work. The **make-no-mistakes
-subagent protocols** — `subagents-opencode`, `subagents-claude`, and the
-harness-agnostic `parallel-subagents` — do not yet carry these rules. Agents
-following those protocols therefore lack the same guardrails when they stage,
-merge, or push delegated work.
+subagent protocols** — `subagents-opencode`, `subagents-claude`, `subagents-cursor`,
+and the harness-agnostic `parallel-subagents` — do not yet all carry these rules.
+Agents following those protocols therefore lack the same guardrails when they
+stage, merge, or push delegated work.
 
 ## Proposed change
 
-Add a **Git governance (mandatory)** section to each of the three MNM protocol
-files, mirroring the Better-profile disciplines in the protocol's tone:
+Add a **Git governance (mandatory)** section to each MNM protocol file,
+mirroring the Better-profile disciplines in the protocol's tone. The
+`subagents-cursor` protocol is a dedicated peer (Cursor native `/create-subagent`)
+of the opencode and claude protocols.
 
 1. **Merge discipline** — merge with a merge commit (`--merge`), never
    `--rebase`/`--squash`; local rebase only to update a branch; HITL Yes/No
@@ -42,9 +44,13 @@ instead of duplicating them.
 
 - `openspec validate 2026-12-06-subagent-protocols-git-governance` passes.
 - The three disciplines are present in `subagents-opencode/protocol.md`,
-  `subagents-claude/protocol.md`, and `parallel-subagents/protocol.md`.
-- Cursor / generic agents are covered via the `parallel-subagents` protocol; no
-  new "subagents-cursor" skill is invented.
+  `subagents-claude/protocol.md`, `subagents-cursor/protocol.md`, and
+  `parallel-subagents/protocol.md`.
+- `subagents-cursor` ships with `SKILL.md`, `references/subagents-cursor/protocol.md`,
+  and a `commands/subagents-cursor.md` shim; the protocol carries the Cursor note
+  that the subordinate is generated with the native `//create-subagent` command.
+- The `make-no-mistakes-toolkit` `package.json` skills catalog lists
+  `subagents-cursor`.
 - No duplication of the parity/HITL rules already present in the protocols.
 
 ## Non-goals
@@ -53,4 +59,5 @@ instead of duplicating them.
   referenced, not rewritten).
 - Changing `shared/bootstrap/agents/better.md` (that is the scope of the
   existing `2026-12-06-better-git-governance` change).
-- Adding a new "subagents-cursor" skill.
+- Adding harness-specific hooks or runtime integration for Cursor subagents
+  (the protocol documents the discipline; enforcement is per-repo hooks).
