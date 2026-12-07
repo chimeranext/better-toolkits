@@ -1,4 +1,4 @@
-# Engineering standards — index (43 practices) — SSOT
+# Engineering standards — index (44 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -51,6 +51,7 @@
 | **41. Pandoc-export** | Vault-first PDF export | Client PDFs: engagement `_templates/export/*.tex` first; neutral `better.tex` as SSOT/fallback (+ setup cache). Resolver `resolve-template.sh`. | [../pandoc-export/README.md](../pandoc-export/README.md) |
 | **42. STC** | Stellar TypeScript client (dApp) | Single SDK config, Horizon+RPC, `contract.Client`, no classic+contract ops in one tx, wallet UX, DSMS placement for `@stellar/stellar-sdk`. | [stellar-typescript-conventions.md](stellar-typescript-conventions.md) |
 | **43. SOR** | Soroban Rust smart contracts | `#![no_std]`, `wasm32v1-none`, `stellar contract build`, constructor/auth/TTL/events/errors, SDK major ↔ protocol, testutils. | [soroban-rust-conventions.md](soroban-rust-conventions.md) |
+| **44. TCC** | Toolchain Local/CI Consistency | Effective toolchain (libc ABI: glibc vs musl, runtime version) must be identical local and CI; native bindings compile against libc ABI — divergence yields `Cannot find native binding` and incompatible caches. Never mix Alpine/musl local with ubuntu-latest/glibc CI. Define the canonical toolchain once (`Containerfile`/central var) and reference it from local Makefile and `ci.yml` (`container:`/runner). Verify ABI match (`ldd --version`/`apk`/`apt`); guard against caches with the wrong binding variant (complements DPC). | [toolchain-local-ci-consistency.md](toolchain-local-ci-consistency.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
@@ -102,7 +103,8 @@ flowchart TD
     S29 --> S30 --> S31 --> S32 --> S33 --> S34
     S35[STC — Stellar TypeScript Client]
     S36[SOR — Soroban Rust Contracts]
-    S34 --> S35 --> S36
+    S37[TCC — Toolchain Local/CI Consistency]
+    S34 --> S35 --> S36 --> S37
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.
