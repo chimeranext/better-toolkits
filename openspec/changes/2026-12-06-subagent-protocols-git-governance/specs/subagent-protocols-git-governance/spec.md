@@ -72,3 +72,20 @@ per-harness entry points.
 - THEN it SHALL find the Git governance discipline in the protocol
 - AND SHALL reference the per-harness protocols (`subagents-opencode`,
   `subagents-claude`, `subagents-cursor`)
+
+### Requirement: enforced worktree build-artifact symlink gate in protocols
+
+Each subagent protocol (opencode, claude, cursor, parallel-subagents) SHALL
+document that a linked worktree's `node_modules` MUST be a symlink to the shared
+gitignored cache, and that the repo's pre-commit/pre-push guard (or central
+guard) SHALL reject a commit/push from a worktree missing that symlink. Each repo
+provides its own gate (e.g. `make symlink-build` or a `worktree-symlink-*`
+script); a `ERR_MODULE_NOT_FOUND` build failure SHALL be treated as a missing
+symlink, not bypassed.
+
+#### Scenario: delegated work in a worktree without a node_modules symlink
+
+- WHEN a protocol orchestrates work in a linked worktree whose `node_modules` is
+  not a symlink to the shared cache
+- THEN the guard SHALL reject the commit/push
+- AND the protocol SHALL require applying the symlink gate before retrying

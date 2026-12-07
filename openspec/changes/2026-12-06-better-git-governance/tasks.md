@@ -29,7 +29,22 @@
       `gitflow-trunk.md`, `main-protections-hitl.md`) without duplicating
       their full text.
 
-## T5 — Verify
+## T5 — Enforce the worktree build-artifact symlink gate
+
+- [ ] Rewrite the "Build-artifact symlink (BGI/WTD recurrence guard)" section in
+      `shared/bootstrap/agents/better.md` as **mandatory/enforced**: the repo's
+      pre-commit/pre-push guard (or central guard) SHALL reject a commit/push
+      from a linked worktree whose `node_modules` is not a symlink to the shared
+      gitignored cache.
+- [ ] Keep the section consumer-agnostic — no consumer-repo script path; mention
+      that each repo provides its own mechanism (e.g. `make symlink-build` or a
+      `worktree-symlink-*` script) and cite the shared gate as a generic example.
+- [ ] Keep `ERR_MODULE_NOT_FOUND` as the symptom of a missing symlink (Jidoka
+      stop, never bypass).
+- [ ] Reference **BGI** (`build-artifacts-gitignore.md`) and **WTD**
+      (`worktree-discipline.md`).
+
+## T6 — Verify
 
 - [ ] `openspec validate 2026-12-06-better-git-governance` passes.
 - [ ] `git diff` shows only `shared/bootstrap/agents/better.md` + the OpenSpec

@@ -80,3 +80,21 @@ uncommitted changes.
 - WHEN the profile attempts to push with uncommitted changes
 - THEN it SHALL stop and commit or stash the changes first
 - AND it SHALL NOT push while the working tree is dirty
+
+### Requirement: enforced worktree build-artifact symlink gate
+
+The Better profile SHALL require that in a linked worktree, `node_modules` is a
+symlink to the shared gitignored cache, and SHALL reject a commit or push from a
+worktree missing that symlink. The rejection is enforced by the repo's
+pre-commit/pre-push guard (or central guard); each repo provides its own gate
+(e.g. `make symlink-build` or a `worktree-symlink-*` script), invoked before the
+first install/build.
+
+#### Scenario: committing from a worktree without a node_modules symlink
+
+- WHEN the profile attempts to commit or push from a linked worktree whose
+  `node_modules` is not a symlink to the shared cache
+- THEN the pre-commit/pre-push guard SHALL reject the commit/push
+- AND the profile SHALL apply the symlink gate before retrying
+- AND a `ERR_MODULE_NOT_FOUND` build failure SHALL be treated as the symlink not
+  being applied, not bypassed

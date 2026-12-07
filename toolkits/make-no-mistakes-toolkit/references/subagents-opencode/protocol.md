@@ -60,9 +60,18 @@ below are mandatory.
 - **Clean working tree + worktree-only:** the main working tree stays on the
   trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
   push when `git status --porcelain` shows uncommitted changes.
+- **Worktree build-artifact symlink (enforced):** a linked worktree's
+  `node_modules` MUST be a symlink to the shared gitignored cache before any
+  build; the repo's pre-commit/pre-push guard SHALL reject a commit/push from a
+  worktree missing that symlink. Each repo provides its own mechanism (e.g.
+  `make symlink-build` or a `worktree-symlink-*` script). A
+  `ERR_MODULE_NOT_FOUND` failure means the symlink was not applied — apply the
+  gate, do not bypass it. Enforces **BGI** (`build-artifacts-gitignore.md`) and
+  **WTD** (`worktree-discipline.md`).
 - References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
   **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
-  **WTD** (`worktree-discipline.md`) under `shared/references/engineering-standards/`.
+  **WTD** (`worktree-discipline.md`), **BGI**
+  (`build-artifacts-gitignore.md`) under `shared/references/engineering-standards/`.
 
 ---
 

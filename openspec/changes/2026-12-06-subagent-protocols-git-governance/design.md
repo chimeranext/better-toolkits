@@ -44,7 +44,22 @@ discipline plus an explicit pointer that `subagents-opencode`,
 `subagents-claude`, and `subagents-cursor` repeat the same rules. It complements
 the existing "Human finishing (never auto-merge)" and "Isolation" sections.
 
-## Decision 2 — References
+## Decision 2 — Enforce the worktree build-artifact symlink gate
+
+A consumer-repo finding requires the BGI/WTD symlink rule to be **enforcement
+obligatorio** in the protocols too. Each "Git governance (mandatory)" section
+(opencode, claude, parallel) documents that:
+
+- A linked worktree's `node_modules` MUST be a symlink to the shared gitignored
+  cache; the repo's pre-commit/pre-push guard (or central guard) SHALL reject a
+  commit/push from a worktree missing that symlink.
+- The text stays consumer-agnostic (each repo provides its own gate, e.g.
+  `make symlink-build` or a `worktree-symlink-*` script); `ERR_MODULE_NOT_FOUND`
+  remains the symptom of a missing symlink.
+- **BGI** (`build-artifacts-gitignore.md`) and **WTD** (`worktree-discipline.md`)
+  are referenced in the section and the references line.
+
+## Decision 3 — References
 
 Reference the existing engineering standards rather than duplicating them:
 
@@ -53,6 +68,7 @@ Reference the existing engineering standards rather than duplicating them:
 - **MPH** — `main-protections-hitl.md`
 - **BrS** — `branching-strategy.md`
 - **WTD** — `worktree-discipline.md`
+- **BGI** — `build-artifacts-gitignore.md`
 
 ## Files touched
 

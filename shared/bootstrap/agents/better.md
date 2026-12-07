@@ -217,19 +217,28 @@ If there is no `+` line, the branch's content is already in `<base>`.
 - References: **WTD** (`worktree-discipline.md`), **BrS**
   (`branching-strategy.md`), **QT4L** (`qa-traceability-four-layers.md`).
 
-### Build-artifact symlink (BGI/WTD recurrence guard)
+### Build-artifact symlink (BGI/WTD recurrence guard) — enforced
 
-After creating a worktree (`.agents/worktrees/<slug>`), **symlink `node_modules`**
-to the shared gitignored cache so builds work without reinstall:
+In a linked worktree (`.agents/worktrees/<slug>`), **`node_modules` MUST be a
+symlink** to the shared gitignored cache so builds work without reinstall. This
+is **mandatory**, not advisory: the repo's pre-commit/pre-push hooks (or the
+central guard) SHALL **reject** a commit or push from a linked worktree whose
+`node_modules` is not a symlink to the shared cache. Work in a worktree without
+first applying the symlink gate is not allowed to land.
+
+Each repo provides its own mechanism — e.g. `make symlink-build`, a
+`worktree-symlink-*` script, or a `post-checkout` hook. Invoke your repo's gate
+when you create a worktree, before the first install/build:
 
 ```bash
-bash scripts/git-hooks/worktree-symlink-build-artifacts.sh .agents/worktrees/<slug>
+# consumer-agnostic example — use your repo's own gate
+make symlink-build
 ```
 
 If the first build in a fresh worktree fails with `ERR_MODULE_NOT_FOUND`, the
-symlink was not applied — run the gate before installing. This enforces BGI
-(build artifacts symlinked out of tracked tree) and WTD (worktrees transient,
-cheap rebuild).
+symlink was not applied — stop (Jidoka), apply the gate, and re-install; never
+bypass the guard. This enforces BGI (build artifacts symlinked out of the
+tracked tree) and WTD (worktrees transient, cheap rebuild).
 
 
 **Forbidden:** "just implement it directly in the current branch" or "skip the

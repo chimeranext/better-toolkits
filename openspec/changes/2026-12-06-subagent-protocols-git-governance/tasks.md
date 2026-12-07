@@ -49,7 +49,20 @@
       gitflow-trunk.md, main-protections-hitl.md, branching-strategy.md,
       worktree-discipline.md) without duplicating their full text.
 
-## T6 — Verify
+## T6 — Enforce the worktree build-artifact symlink gate in protocols
+
+- [ ] In each "Git governance (mandatory)" section (opencode, claude, parallel)
+      add the **enforced** worktree build-artifact symlink rule: a linked
+      worktree's `node_modules` MUST be a symlink to the shared gitignored cache,
+      and the repo's pre-commit/pre-push guard SHALL reject a commit/push from a
+      worktree missing that symlink.
+- [ ] Keep it consumer-agnostic (each repo provides its own gate, e.g.
+      `make symlink-build` or a `worktree-symlink-*` script); keep
+      `ERR_MODULE_NOT_FOUND` as the symptom of a missing symlink.
+- [ ] Reference **BGI** (`build-artifacts-gitignore.md`) and **WTD**
+      (`worktree-discipline.md`) in the sections and the references line.
+
+## T7 — Verify
 
 - [x] `openspec validate 2026-12-06-subagent-protocols-git-governance` passes.
 - [x] The three disciplines are present in the opencode, claude, cursor, and
