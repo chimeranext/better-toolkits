@@ -19,6 +19,11 @@ fi
 - **OpenCode** → `subagents-opencode` (herdr: TUI workers in separate processes).
 - **Claude Code** → `subagents-claude` (`.claude/agents`, `ListAgents`/`SendMessage`,
   `--worktree`).
+- **Cursor** → the subordinate is generated with Cursor's **native `/create-subagent`**
+  command (which produces the subagent Markdown). The companion **`subagents-cursor`**
+  skill/protocol documents the gobernance discipline for those subordinates. Provide
+  each subordinate the same self-contained prompt contract (scope, file references,
+  constraints, success criteria, expected output) as any other harness.
 
 ## Pattern (coordinator)
 
@@ -52,6 +57,10 @@ fi
   not pasted into prompts.
 - One implementer per task; the implementer does not dispatch subagents.
 - The coordinator does not auto-merge; integration is a human decision.
+- **Governance applies equally to every subordinate, regardless of harness or how it
+  was generated** (including Cursor subagents from `/create-subagent`): the merge
+  decision stays human (HITL, no auto-merge), patch-equivalence / review gates apply
+  to the produced diff, and clean worktree / worktree-only isolation rules hold.
 
 ## Git governance (mandatory)
 

@@ -24,6 +24,18 @@ La **ubicación canónica de worktrees independiente del harness** es:
 
 (según AGENTS.md de better-toolkits).
 
+## Cursor (vía nativa, sin protocol propio)
+
+Cursor **no** tiene un subagent preescrito ni un protocol dedicado: el subordinate se
+genera con el comando **nativo `/create-subagent`** (que produce el Markdown del
+subordinate). Por lo tanto:
+
+- **No** inventes un `subagents-cursor`/protocol nuevo.
+- La vía es `/create-subagent`; a cualquier subordinate generado por esa vía se le
+  aplican **igual** las disciplinas de gobernanza de `/parallel-subagents`: merge
+  `--merge`/HITL (decisión humana, nunca auto-merge), patch-equivalence / review gates
+  sobre el diff, y clean worktree / worktree-only isolation.
+
 ## Cómo usar
 
 - **Subagents**: un worker por tarea, contexto aislado (despacho desde el controlador).
