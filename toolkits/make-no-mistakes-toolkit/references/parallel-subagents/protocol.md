@@ -53,6 +53,31 @@ fi
 - One implementer per task; the implementer does not dispatch subagents.
 - The coordinator does not auto-merge; integration is a human decision.
 
+## Git governance (mandatory)
+
+This protocol is the harness-agnostic home of the Git governance discipline
+(covering Cursor and other generic agents). It mirrors what the Better profile
+documents and is repeated in the per-harness protocols (`subagents-opencode`,
+`subagents-claude`). It applies to every wave and to the final integration.
+
+- **Merge discipline:** merge the pull request with a merge commit (`--merge`)
+  — never `--rebase` nor `--squash`. A local rebase is allowed only to *update*
+  a branch; it does not change how the PR is merged.
+- **HITL before every merge:** require an explicit human OK (plan + Yes/No
+  question) before every merge. Never auto-merge. Trunk→release integration
+  (e.g. `dev` → `main`) requires explicit authorization and is never left
+  pending as an open task.
+- **Detecting a merged branch (patch-equivalence):** do not rely on ancestry
+  (`git merge-base --is-ancestor`) — squash/rebase rewrite hashes, producing
+  false positives. Use `git cherry <base> <branch>`; no `+` line means the
+  branch's content is already in `<base>`.
+- **Clean working tree + worktree-only:** the main working tree stays on the
+  trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
+  push when `git status --porcelain` shows uncommitted changes.
+- References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
+  **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
+  **WTD** (`worktree-discipline.md`) under `shared/references/engineering-standards/`.
+
 ## Wave gate (detail)
 
 Between waves: run the test suite. If it fails, do not advance until green. The commit

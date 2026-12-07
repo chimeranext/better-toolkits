@@ -39,6 +39,31 @@ CLI `herdr` (not `rtk herdr`).
 - The controller keeps its context to coordinate. Artifacts pass as files, not
   pasted into the prompt.
 
+## Git governance (mandatory)
+
+The controller owns git-state mutations and applies the same discipline the
+Better profile documents (merge via merge commit, patch-equivalence detection,
+clean main working tree). Pushes and merges are controller plus HITL; the rules
+below are mandatory.
+
+- **Merge discipline:** merge the pull request with a merge commit (`--merge`)
+  — never `--rebase` nor `--squash`. A local rebase is allowed only to *update*
+  a branch; it does not change how the PR is merged.
+- **HITL before every merge:** require an explicit human OK (plan + Yes/No
+  question) before every merge. Never auto-merge. Trunk→release integration
+  (e.g. `dev` → `main`) requires explicit authorization and is never left
+  pending as an open task.
+- **Detecting a merged branch (patch-equivalence):** do not rely on ancestry
+  (`git merge-base --is-ancestor`) — squash/rebase rewrite hashes, producing
+  false positives. Use `git cherry <base> <branch>`; no `+` line means the
+  branch's content is already in `<base>`.
+- **Clean working tree + worktree-only:** the main working tree stays on the
+  trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
+  push when `git status --porcelain` shows uncommitted changes.
+- References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
+  **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
+  **WTD** (`worktree-discipline.md`) under `shared/references/engineering-standards/`.
+
 ---
 
 ## herdr orchestration (operational reference)
