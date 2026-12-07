@@ -86,6 +86,26 @@ stellar contract invoke --id CONTRACT_ID -- ...
 - **Verify builds** on mainnet-bound releases: SEP-0055 metadata + CI attestation
   (see smart-contracts skill — `stellar contract build --meta`).
 
+### Docker images (official base for contract builds)
+
+Prefer the **official Stellar Foundation image** for any containerized contract
+build — it is SEP-58-compatible and self-contained:
+
+- Image: `docker.io/stellar/stellar-cli:<version>` (Docker Hub), built from
+  [`stellar/stellar-cli-docker`](https://github.com/stellar/stellar-cli-docker).
+- Ships: Rust toolchain + `wasm32v1-none` target, the `stellar` CLI, and the
+  runtime libs it needs (`libdbus-1-3`, `libssl3`, `libudev1`). Using a bare
+  `rust:<tag>` image fails at runtime with `libdbus-1.so.3: cannot open shared
+  object file` even though compilation succeeds.
+- Pin a version (e.g. `:30.0.1`); for verifiable SEP-58 builds pin the per-arch
+  digest `@sha256:…`.
+- Usage: bind-mount the repo root at `/source` (image `WORKDIR`), pass
+  `--user 0` so cargo can write `target/`, and select the entrypoint:
+  - `cargo check|test …` → `docker run --rm --user 0 --entrypoint cargo -v "$PWD:/source" stellar/stellar-cli:30.0.1 check --workspace`
+  - `stellar contract build` → `docker run --rm --user 0 -v "$PWD:/source" stellar/stellar-cli:30.0.1 contract build`
+- The image runs as user `stellar` (UID 1000); persist the cargo cache by
+  mounting a host dir at `/stellar/.cargo`.
+
 ---
 
 ## 6. Testing
