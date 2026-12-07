@@ -19,6 +19,11 @@ fi
 - **OpenCode** → `subagents-opencode` (herdr: TUI workers in separate processes).
 - **Claude Code** → `subagents-claude` (`.claude/agents`, `ListAgents`/`SendMessage`,
   `--worktree`).
+- **Cursor** → the subordinate is generated with Cursor's **native `/create-subagent`**
+  command (which produces the subagent Markdown). The companion **`subagents-cursor`**
+  skill/protocol documents the gobernance discipline for those subordinates. Provide
+  each subordinate the same self-contained prompt contract (scope, file references,
+  constraints, success criteria, expected output) as any other harness.
 
 ## Pattern (coordinator)
 
@@ -52,6 +57,44 @@ fi
   not pasted into prompts.
 - One implementer per task; the implementer does not dispatch subagents.
 - The coordinator does not auto-merge; integration is a human decision.
+- **Governance applies equally to every subordinate, regardless of harness or how it
+  was generated** (including Cursor subagents from `/create-subagent`): the merge
+  decision stays human (HITL, no auto-merge), patch-equivalence / review gates apply
+  to the produced diff, and clean worktree / worktree-only isolation rules hold.
+
+## Git governance (mandatory)
+
+This protocol is the harness-agnostic home of the Git governance discipline
+(covering Cursor and other generic agents). It mirrors what the Better profile
+documents and is repeated in the per-harness protocols (`subagents-opencode`,
+`subagents-claude`). It applies to every wave and to the final integration.
+
+- **Merge discipline:** merge the pull request with a merge commit (`--merge`)
+  — never `--rebase` nor `--squash`. A local rebase is allowed only to *update*
+  a branch; it does not change how the PR is merged.
+- **HITL before every merge:** require an explicit human OK (plan + Yes/No
+  question) before every merge. Never auto-merge. Trunk→release integration
+  (e.g. `dev` → `main`) requires explicit authorization and is never left
+  pending as an open task.
+- **Detecting a merged branch (patch-equivalence):** do not rely on ancestry
+  (`git merge-base --is-ancestor`) — squash/rebase rewrite hashes, producing
+  false positives. Use `git cherry <base> <branch>`; no `+` line means the
+  branch's content is already in `<base>`.
+- **Clean working tree + worktree-only:** the main working tree stays on the
+  trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
+  push when `git status --porcelain` shows uncommitted changes.
+- **Worktree build-artifact symlink (enforced):** a linked worktree's
+  `node_modules` MUST be a symlink to the shared gitignored cache before any
+  build; the repo's pre-commit/pre-push guard SHALL reject a commit/push from a
+  worktree missing that symlink. Each repo provides its own mechanism (e.g.
+  `make symlink-build` or a `worktree-symlink-*` script). A
+  `ERR_MODULE_NOT_FOUND` failure means the symlink was not applied — apply the
+  gate, do not bypass it. Enforces **BGI** (`build-artifacts-gitignore.md`) and
+  **WTD** (`worktree-discipline.md`). Each per-harness protocol mirrors this rule.
+- References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
+  **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
+  **WTD** (`worktree-discipline.md`), **BGI**
+  (`build-artifacts-gitignore.md`) under `shared/references/engineering-standards/`.
 
 ## Wave gate (detail)
 
