@@ -106,6 +106,24 @@ build — it is SEP-58-compatible and self-contained:
 - The image runs as user `stellar` (UID 1000); persist the cargo cache by
   mounting a host dir at `/stellar/.cargo`.
 
+### Local network / Quickstart
+
+Runa a local Stellar network with the official **Quickstart** image
+([`stellar/quickstart`](https://github.com/stellar/quickstart)).
+
+- The legacy `--enable-stellar-rpc` flag is **deprecated** — it no longer
+  exists in the current Quickstart (container aborts with
+  `Unknown container arg --enable-stellar-rpc`).
+- Use `--local --enable core,horizon,rpc` instead. Per the official README
+  ("Service Options"), in `--local` mode **core always runs** and **Horizon
+  stands up** whenever `rpc` is requested.
+- Example (podman/docker):
+
+  ```bash
+  podman run -d -p 127.0.0.1:8000:8000 \
+    docker.io/stellar/quickstart:latest --local --enable core,horizon,rpc
+  ```
+
 ---
 
 ## 6. Testing
