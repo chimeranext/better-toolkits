@@ -1,12 +1,12 @@
 # Evidence — btk-solidity (slice 3, better-toolkits)
 
 Worker TUI opencode, modo directo, sin subagents. Contrato:
-`/tmp/opencode/bsc-recovery-orchestration/subordinate-btk-solidity.md`.
+`subordinate-btk-solidity.md`.
 Fecha: 2026-12-12. **Sin commits, sin push, sin PR** (ver §6).
 
 Repo: `/home/kvttvrsis/Documentos/GitHub/chimeranext/better-toolkits`
 Logs StS (stdout+stderr combinados a archivo, nunca a null device):
-`/tmp/opencode/bsc-recovery-orchestration/logs-btk/`
+`logs-btk/`
 (status-before, status-after-branch, status-after, precedent-gitlog,
 precedent-show, validator-discovery, selfcheck, selfcheck2,
 address-fix-check, openspec-validate-baseline, openspec-validate-after-edits,
@@ -44,7 +44,7 @@ mui-before.sha256, mui-after.sha256, mui-compare.log)
 Leídos completos: `proposal.md`, `design.md`, `tasks.md`, `references.md`,
 `specs/shared/conventions-solidity-bsc/spec.md`, el record
 `shared/references/conventions/platform/solidity-bsc/README.md`, el reporte
-previo `/tmp/opencode/conventions-solidity-bsc-report.md`, el molde
+previo de la ronda que creó el scaffolding, el molde
 `shared/references/conventions/_template.md` y el índice
 `shared/references/conventions/README.md`.
 
