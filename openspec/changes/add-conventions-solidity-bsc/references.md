@@ -1,0 +1,19 @@
+# References — add-conventions-solidity-bsc
+
+Estado: `verified` = fetcheado (Context7 o fetch directo); `listed` = aportado,
+verificar en la tarea que lo extrae.
+
+| URL | Para | Estado |
+|---|---|---|
+| https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/ | endpoints JSON-RPC BSC (mainnet chainID 56, `bsc-dataseed.bnbchain.org`) | verified |
+| https://docs.bnbchain.org/bnb-smart-chain/developers/wallet-configuration/ | config wallet BSC (RPC, chainID, explorer) | verified |
+| https://eips.ethereum.org/EIPS/eip-55 | checksum mixto address | verified (fetch directo, 2026-12-12) |
+| https://book.getfoundry.sh/reference/config.html | `foundry.toml` (`auto_detect_solc`, `evm_version`) | verified (Context7 `/foundry-rs/book`, 2026-12-12) |
+| https://soldeer.com | Soldeer dependency manager (install, remappings, `soldeer.lock`) | listed |
+| https://docs.podman.io/en/latest/markdown/podman-run.1.html | Podman rootless `--userns=keep-id` | listed |
+| https://eips.ethereum.org/EIPS/eip-712 | typed data y domain separator | listed |
+| https://docs.safe.global/smart-account/signatures | Safe `{Tx}` hash y `v=1` pre-validada | listed |
+| https://bscscan.com/token/0x55d398326f99059fF775485246999027B3197955 | BSC bridged USDT (18 decimales) | listed |
+| https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d | BSC bridged USDC (18 decimales) | listed |
+| https://bscscan.com/address/0x0000000000000000000000000000000000001000 | Safe L2 BSC (contexto) | listed |
+| https://book.getfoundry.sh/reference/cast/cast-wallet-sign | `cast wallet sign` (firma local) | listed |
