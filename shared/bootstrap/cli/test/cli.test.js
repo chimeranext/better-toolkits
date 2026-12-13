@@ -105,9 +105,9 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 7 servers", () => {
+  it("defines exactly the canonical 8 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "linear", "notion", "slack", "stitch"].sort());
+    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "linear", "notion", "slack", "stitch"].sort());
   });
 
   it("never embeds secrets in clear", () => {

@@ -1,4 +1,4 @@
-/** MCP phase: wire the canonical 7 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
+/** MCP phase: wire the canonical 8 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
  * (user provides it via /secret-input → mcp-secrets.env). Everything else is
@@ -54,6 +54,7 @@ export function canonicalServers(opts = {}) {
       environment: { PATH: nodePath },
     },
     context7: { type: "remote", url: "https://mcp.context7.com/mcp" },
+    deepwiki: { type: "remote", url: "https://mcp.deepwiki.com/mcp" },
     stitch: {
       type: "local",
       command: [nodeBin, "-y", "google-stitch-mcp@latest"],

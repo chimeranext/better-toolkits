@@ -258,8 +258,8 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 7 MCP servers (`slack`, `linear`, `notion`, `chrome-devtools-mcp`,
-   `context7`, `stitch`, `dart`) into `mcp.servers` — idempotent merge, secrets
+7. Wire the canonical 8 MCP servers (`slack`, `linear`, `notion`, `chrome-devtools-mcp`,
+   `context7`, `deepwiki`, `stitch`, `dart`) into `mcp.servers` — idempotent merge, secrets
    only as `{env:}` refs. CLI: `setup install [--slack-client-id <id>]`.
    Browser-OAuth servers (`slack`, `linear`, `notion`) still need the user's `/mcps`
    sign-in afterwards; that step is never automatable.
@@ -405,13 +405,14 @@ The list below is now the single source of truth.
 | `notion` | remote `https://mcp.notion.com/mcp` | OAuth default (no secret, no client_id) | browser OAuth (`opencode mcp auth notion`) — Streamable HTTP; SSE fallback `https://mcp.notion.com/sse` only if client lacks Streamable HTTP |
 | `chrome-devtools-mcp` | local `npx -y chrome-devtools-mcp@latest` (abs path) | + `environment.PATH` with node bin dir (see Node-PATH section above) | none |
 | `context7` | remote `https://mcp.context7.com/mcp` | no headers (anonymous rate limit); add `Authorization: Bearer {env:CONTEXT7_API_KEY}` only for higher limits | none (or API key) |
+| `deepwiki` | remote `https://mcp.deepwiki.com/mcp` | no headers for public repos; private repos use `https://mcp.devin.ai/mcp` with `Authorization: Bearer {env:DEVIN_API_KEY}` (never in clear JSON) | none (public) |
 | `stitch` | local `npx -y google-stitch-mcp@latest` | **disabled until auth is resolved**: `X-Goog-Api-Key` must never be exposed — pending proxy-with-env design | blocked |
 | `dart` | local `<abs-path>/dart mcp-server --force-roots-fallback` | absolute binary path (no npx/PATH dependency) | none |
 
 Rules:
 - Server key must be exactly `chrome-devtools-mcp` (never shortened).
 - Secrets only via `{env:VAR}` + 0600 env files (`/secret-input` → `/secret-use` → `/secret-clear`); never in clear JSON, chat, or logs.
-- Remote-without-key is acceptable where the vendor allows anonymous limits (context7); do not invent API keys.
+- Remote-without-key is acceptable where the vendor allows anonymous limits (context7, deepwiki for public repos); do not invent API keys.
 
 ## Deprecated command
 
