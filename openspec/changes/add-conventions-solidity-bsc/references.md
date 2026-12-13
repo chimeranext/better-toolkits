@@ -14,6 +14,6 @@ verificar en la tarea que lo extrae.
 | https://eips.ethereum.org/EIPS/eip-712 | typed data y domain separator | listed |
 | https://docs.safe.global/smart-account/signatures | Safe `{Tx}` hash y `v=1` pre-validada | listed |
 | https://bscscan.com/token/0x55d398326f99059fF775485246999027B3197955 | BSC bridged USDT (18 decimales) | listed |
-| https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d | BSC bridged USDC (18 decimales) | listed |
+| https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d | BSC bridged USDC (18 decimales) | verified (dogfood ethers on-chain `decimals()`=18 via BSC RPC, 2026-12-12) |
 | https://bscscan.com/address/0x0000000000000000000000000000000000001000 | Safe L2 BSC (contexto) | listed |
 | https://book.getfoundry.sh/reference/cast/cast-wallet-sign | `cast wallet sign` (firma local) | listed |
