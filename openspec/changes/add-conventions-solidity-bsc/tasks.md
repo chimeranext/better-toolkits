@@ -29,3 +29,10 @@
   `listed` en references.md.
 - [x] 2.2 Correr `openspec validate add-conventions-solidity-bsc --type change` y
   verificar que pasa
+- [x] 2.3 Auditoría DeepWiki `argotorg/solidity` (5.1–5.4, 6.2, 7.2, 7.4) vía MCP
+  oficial: extender R2 (pin optimizer/`via_ir`), agregar R12
+  (fuzz/invariant) y R13 (replay/fork), gates de paridad forge CI==local y de
+  análisis estático, tabla de equivalencias consumidor vs internals, pin de
+  optimizer en el dogfood re-verificado (build/test/SHA). Evidencia en
+  `evidence/evidence-btk-deepwiki.md`. Record sube a 0.2.0 (minor), status
+  sigue `draft`.
