@@ -15,8 +15,17 @@
 
 ## 2. Dogfood y cierre
 
-- [ ] 2.1 Dogfood: sample Solidity + Foundry (build/test) + ethers v6 en
+- [x] 2.1 Dogfood: sample Solidity + Foundry (build/test) + ethers v6 en
   browser (payload + `ecrecover`) con receipt y tree-check
-  Pendiente al 2026-12-12: no existe `_dogfood/solidity-bsc/`; RECEIPT sigue N/A.
+  Ejecutado al 2026-12-12 en
+  `shared/references/conventions/_dogfood/solidity-bsc/`: `forge build`
+  exit 0 (solc 0.8.39/paris), `forge test -vv` exit 0 (4/4) y script ethers v6
+  (node, no browser) `readUsdcDecimals.mjs` exit 0 con chainId 56 y USDC BSC
+  `decimals()` = 18 on-chain; receipt en el record + `receipt.md`/
+  `SHA256SUMS` del dogfood (`sha256sum -c` exit 0). Alcance ejecutado segun
+  el contrato subordinate: la parte browser payload+`ecrecover` (R5/R9/R11)
+  NO quedo ejercitada y sigue fuera del receipt. Nota 1.x/S7: el dogfood
+  confirma on-chain decimales=18 solo para USDC BSC (2026-12-12); USDT sigue
+  `listed` en references.md.
 - [x] 2.2 Correr `openspec validate add-conventions-solidity-bsc --type change` y
   verificar que pasa

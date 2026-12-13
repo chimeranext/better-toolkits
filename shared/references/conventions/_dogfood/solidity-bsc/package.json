@@ -1,0 +1,12 @@
+{
+  "name": "solidity-bsc-dogfood",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "read-usdc-decimals": "node script/readUsdcDecimals.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0"
+  }
+}

@@ -139,4 +139,36 @@ export OWNER_EOA=0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed
 
 ## RECEIPT
 
-N/A hasta dogfood de sample Solidity/BSC (`_dogfood/solidity-bsc/`).
+2026-12-12 — dogfood ejecutado en
+`shared/references/conventions/_dogfood/solidity-bsc/` (precedente
+`_dogfood/`: `receipt.md` + `SHA256SUMS` + `.gitignore` local + lockfile).
+Status: sigue `draft` (todos los records `platform/*` del indice estan en
+draft y el precedente `_dogfood` no define criterio de promocion a `active`;
+con receipt verde tampoco se promueve).
+
+- Versiones: forge/cast 1.10.1 (sha 7c15a1d), solc 0.8.39 pineado en
+  `foundry.toml` (`solc` + pragma exacto; cache local
+  `~/.local/share/svm/0.8.39/solc-0.8.39`), `evm_version = "paris"`,
+  `auto_detect_solc = true` (R2; verificado empiricamente: forge 1.10.1
+  compila con Solc 0.8.39 con ese pin), node v26.8.2, ethers `^6.17.0`
+  (6.17.0 exacto instalado, `pnpm-lock.yaml` en el dogfood).
+- Comandos (cwd `_dogfood/solidity-bsc/`, `PATH` con `~/.foundry/bin`):
+  `forge build` → exit 0, "Compiling 2 files with Solc 0.8.39";
+  `forge test -vv` → exit 0, 4 passed / 0 failed (determinismo CREATE2,
+  cambio-al-cambiar-salt R10, cambio-al-cambiar-deployer, constantes
+  EIP-55 R1 REFERENCE/USDC_BSC);
+  `node --check script/readUsdcDecimals.mjs` → exit 0;
+  `node script/readUsdcDecimals.mjs` → exit 0,
+  `{"rpcUrl":"https://bsc-dataseed.bnbchain.org","chainId":"56","usdc":"0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d","decimals":18}`;
+  `sha256sum -c SHA256SUMS` → exit 0 (5 archivos OK).
+  `openspec validate add-conventions-solidity-bsc --type change --no-interactive`
+  se corro tras el dogfood (ver tasks 2.2).
+- Cubre: R1 (literales EIP-55 validos compilan y `getAddress()` no lanza),
+  R2 (build reproducible atribuible a solc 0.8.39/paris), R6 (RPC canonico
+  responde, chainId 56), R7 (USDC BSC `decimals()` = 18 leido on-chain el
+  2026-12-12; nunca asumido), R10 (mecanica CREATE2/salt determinista;
+  sin afirmar el incidente S8).
+- No cubre: R3 (sin forge-std/Soldeer: binario `soldeer` ausente; dogfood
+  con cero dependencias Solidity externas, desviacion declarada en el
+  `receipt.md` del dogfood), R4 Podman, R5/R9/R11 firma Safe/EIP-712/
+  `ecrecover`/browser. Verdict del dogfood: APPROVE (tier 1).
