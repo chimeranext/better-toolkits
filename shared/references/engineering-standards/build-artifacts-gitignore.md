@@ -19,6 +19,10 @@ tracked tree. Every repo vendors the ignore patterns from the canonical catalog
    Compiled outputs (`dist`, `target`, `build`, `out`, `.next`, `bin`, `obj`)
    always stay local to the worktree: relocated artifacts resolve modules by
    ancestor paths and fail far from the cause (`ERR_MODULE_NOT_FOUND`).
+   Cache entries created as symlinks to the shared cache are ignored with
+   slash-less catalog patterns (trailing-slash patterns do not match symlink
+   files) and must never be tracked; subordinate scratch notes
+   (`subordinate-*.md`) follow the same untracked rule.
 3. **Local/per-project files are not committed.** `.env`, `.env.*`, slack
    config, and local-only design-history directories (`.private/`) are ignore
    patterns; every contributor keeps their own copy.
