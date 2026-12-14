@@ -62,6 +62,8 @@ const execFileAsync = promisify(execFile);
 const REMOTE_RE = /^[A-Za-z0-9_-]+$/;
 const DEFAULT_REMOTE_JSON = () =>
   join(homedir(), ".config", "google-workspace", ".rclone-config.json");
+const REMOTES_TOML = () =>
+  join(homedir(), ".config", "google-workspace", "remotes.toml");
 
 export function rcloneConfigPath(env = process.env) {
   if (env.RCLONE_CONFIG?.trim()) return env.RCLONE_CONFIG.trim();
@@ -99,15 +101,65 @@ export function loadDefaultRemote(configJsonPath = DEFAULT_REMOTE_JSON()) {
   }
 }
 
+/**
+ * Workspace alias map (multi-workspace selection layer, no secrets).
+ * ~/.config/google-workspace/remotes.toml (flat):
+ *   default = "personal"
+ *   personal = "gdrive-personal"     # alias -> rclone remote section
+ *   work = "gdrive-work"
+ * Secrets/tokens stay ONLY in rclone.conf.
+ */
+export function loadWorkspaceRemotes(tomlPath = REMOTES_TOML()) {
+  if (!existsSync(tomlPath)) return {};
+  const out = {};
+  for (const raw of readFileSync(tomlPath, "utf8").split(/\r?\n/)) {
+    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
+    if (m) out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
 export function resolveRemote(
   explicit,
-  { confPath = rcloneConfigPath(), env = process.env, configJsonPath = DEFAULT_REMOTE_JSON() } = {},
+  {
+    confPath = rcloneConfigPath(),
+    env = process.env,
+    configJsonPath = DEFAULT_REMOTE_JSON(),
+    remotesTomlPath = REMOTES_TOML(),
+    workspace,
+  } = {},
 ) {
   const remotes = loadRemotes(confPath);
-  const wanted =
-    (typeof explicit === "string" && explicit.trim()) ||
-    env.RCLONE_REMOTE?.trim() ||
-    loadDefaultRemote(configJsonPath);
+  const aliases = loadWorkspaceRemotes(remotesTomlPath);
+  const aliasNames = Object.keys(aliases).filter((k) => k !== "default");
+
+  const pickAlias = (name) => {
+    if (!name) return "";
+    if (aliases[name]) return aliases[name];
+    return "";
+  };
+
+  // explicit remote param wins as a real rclone remote name
+  let wanted = (typeof explicit === "string" && explicit.trim()) || "";
+  // workspace alias param maps to a remote name
+  if (!wanted && typeof workspace === "string" && workspace.trim()) {
+    const ws = workspace.trim();
+    const mapped = pickAlias(ws);
+    if (mapped) {
+      wanted = mapped;
+    } else if (remotes.includes(ws) || aliasNames.length === 0) {
+      // allow passing a real remote name as workspace for convenience
+      wanted = ws;
+    } else {
+      throw new UserError(
+        `Unknown workspace "${ws}" (available workspaces: ${aliasNames.join(", ") || "none"}; rclone remotes: ${remotes.join(", ") || "none"})`,
+      );
+    }
+  }
+  if (!wanted) wanted = env.RCLONE_REMOTE?.trim() || "";
+  if (!wanted) wanted = pickAlias(aliases.default) || (aliases.personal ? aliases.personal : "");
+  if (!wanted) wanted = loadDefaultRemote(configJsonPath);
+
   if (wanted) {
     if (!REMOTE_RE.test(wanted)) {
       throw new UserError(
@@ -120,16 +172,18 @@ export function resolveRemote(
       );
     }
     if (!remotes.includes(wanted)) {
+      const hint = aliasNames.length ? `; workspaces: ${aliasNames.join(", ")}` : "";
       throw new UserError(
-        `Unknown rclone remote "${wanted}" (available: ${remotes.join(", ")})`,
+        `Unknown rclone remote "${wanted}" (available: ${remotes.join(", ")}${hint})`,
       );
     }
     return wanted;
   }
   if (remotes.length === 1) return remotes[0];
   if (remotes.length > 1) {
+    const hint = aliasNames.length ? ` Workspaces: ${aliasNames.join(", ")}.` : "";
     throw new UserError(
-      `Multiple rclone remotes available (${remotes.join(", ")}): pass the "remote" parameter or set RCLONE_REMOTE`,
+      `Multiple rclone remotes available (${remotes.join(", ")}).${hint} Pass "workspace" or "remote", or set RCLONE_REMOTE / remotes.toml default (personal).`,
     );
   }
   throw new UserError(
@@ -181,7 +235,13 @@ const remoteParam = z
   .string()
   .regex(REMOTE_RE, "use letters, numbers, _ or -")
   .optional()
-  .describe("rclone remote name (section in rclone.conf, e.g. gdrive). Default: RCLONE_REMOTE env, .rclone-config.json, or the single configured remote");
+  .describe("rclone remote name (section in rclone.conf, e.g. gdrive-personal). Prefer 'workspace' alias when using remotes.toml.");
+
+const workspaceParam = z
+  .string()
+  .regex(REMOTE_RE, "use letters, numbers, _ or -")
+  .optional()
+  .describe("Workspace alias from ~/.config/google-workspace/remotes.toml (e.g. personal, work). Default: toml default (personal) / RCLONE_REMOTE / .rclone-config.json.");
 
 const server = new ViteMCP({ name: "google-apps-multi-workspace", version: "0.1.0" });
 
@@ -196,10 +256,11 @@ server.addTool({
       .optional()
       .describe("Remote destination file path (default: the file's basename at the remote root)"),
     remote: remoteParam,
+    workspace: workspaceParam,
   }),
-  execute: async ({ srcPath, remotePath, remote }) => {
+  execute: async ({ srcPath, remotePath, remote, workspace }) => {
     const confPath = rcloneConfigPath();
-    const resolved = resolveRemote(remote, { confPath });
+    const resolved = resolveRemote(remote, { confPath, workspace });
     const dest = remotePath || basename(srcPath);
     const args = buildRcloneArgs({
       confPath,
@@ -218,10 +279,11 @@ server.addTool({
   parameters: z.object({
     path: z.string().optional().describe("Remote folder path (default: root)"),
     remote: remoteParam,
+    workspace: workspaceParam,
   }),
-  execute: async ({ path, remote }) => {
+  execute: async ({ path, remote, workspace }) => {
     const confPath = rcloneConfigPath();
-    const resolved = resolveRemote(remote, { confPath });
+    const resolved = resolveRemote(remote, { confPath, workspace });
     const folder = path || "";
     const args = buildRcloneArgs({
       confPath,
@@ -246,10 +308,11 @@ server.addTool({
       .optional()
       .describe("Local destination path (default: ~/Downloads/<basename>)"),
     remote: remoteParam,
+    workspace: workspaceParam,
   }),
-  execute: async ({ remotePath, localPath, remote }) => {
+  execute: async ({ remotePath, localPath, remote, workspace }) => {
     const confPath = rcloneConfigPath();
-    const resolved = resolveRemote(remote, { confPath });
+    const resolved = resolveRemote(remote, { confPath, workspace });
     const dest = localPath || join(homedir(), "Downloads", basename(remotePath));
     const args = buildRcloneArgs({
       confPath,
@@ -270,10 +333,11 @@ server.addTool({
   parameters: z.object({
     remotePath: z.string().min(1).describe("Remote file path to delete"),
     remote: remoteParam,
+    workspace: workspaceParam,
   }),
-  execute: async ({ remotePath, remote }) => {
+  execute: async ({ remotePath, remote, workspace }) => {
     const confPath = rcloneConfigPath();
-    const resolved = resolveRemote(remote, { confPath });
+    const resolved = resolveRemote(remote, { confPath, workspace });
     const args = buildRcloneArgs({
       confPath,
       operation: "deletefile",
@@ -290,10 +354,11 @@ server.addTool({
   parameters: z.object({
     remotePath: z.string().min(1).describe("Remote folder path to create"),
     remote: remoteParam,
+    workspace: workspaceParam,
   }),
-  execute: async ({ remotePath, remote }) => {
+  execute: async ({ remotePath, remote, workspace }) => {
     const confPath = rcloneConfigPath();
-    const resolved = resolveRemote(remote, { confPath });
+    const resolved = resolveRemote(remote, { confPath, workspace });
     const args = buildRcloneArgs({
       confPath,
       operation: "mkdir",

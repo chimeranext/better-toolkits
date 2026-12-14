@@ -14,15 +14,33 @@ comandos shell con el `client_secret` interpolado en argv).
 
 ## Resolución de remote (por llamada, nunca al arrancar)
 
-1. parámetro `remote` explícito;
-2. env `RCLONE_REMOTE`;
-3. campo `remote` de `~/.config/google-workspace/.rclone-config.json`;
-4. el único remote definido en el config;
-5. si hay varios y ninguno elegido → error listando los nombres disponibles.
+1. parámetro `remote` explícito (nombre real de sección rclone);
+2. parámetro `workspace` (alias lógico en `remotes.toml`) → mapea a remote;
+3. env `RCLONE_REMOTE`;
+4. `default` de `~/.config/google-workspace/remotes.toml` (convención: `personal`);
+5. campo `remote` de `~/.config/google-workspace/.rclone-config.json` (compat);
+6. el único remote definido en el config;
+7. si hay varios y ninguno elegido → error listando workspaces/remotes disponibles.
 
 El config se busca en: env `RCLONE_CONFIG` >
 `~/.config/google-workspace/rclone.conf` > `~/.config/rclone/rclone.conf`.
 El binario: env `RCLONE_BIN` > `~/.local/bin/rclone` > `rclone` en PATH.
+
+## Multi-workspace (selección por capa, sin secretos)
+
+`~/.config/google-workspace/remotes.toml` (opcional) mapea alias → remote rclone:
+
+```toml
+# default SIEMPRE personal
+default = "personal"
+personal = "gdrive-personal"
+chimeranext = "gdrive-chimeranext"
+cliente-x = "gdrive-cliente-x"
+```
+
+- **Sin secretos aquí.** Los `client_id/client_secret/token` viven solo en la sección del remote en `rclone.conf` (SSOT, rclone los refresca).
+- Un mismo client_id GCP puede reusarse en varios remotes tuyos; para aislamiento, un proyecto GCP/client por remote.
+- Setup (`/toolkits-initial-setup` / `google-workspace-oauth-setup`): preguntar si se desea **preservar el workspace `personal`** y configurar adicionales; `default` queda en `personal` salvo elección explícita.
 
 ## Credenciales: client propio por remote (evidencia)
 

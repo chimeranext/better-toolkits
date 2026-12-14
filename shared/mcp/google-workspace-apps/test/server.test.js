@@ -10,6 +10,7 @@ import {
   buildRemoteTarget,
   buildRcloneArgs,
   runRclone,
+  loadWorkspaceRemotes,
 } from "../server.js";
 
 const CONF = join(tmpdir(), "google-apps-test-rclone.conf");
@@ -17,6 +18,7 @@ const CONF_SINGLE = join(tmpdir(), "google-apps-test-rclone-single.conf");
 const CFG_JSON = join(tmpdir(), "google-apps-test-default.json");
 const OAUTH_JSON = join(tmpdir(), "google-apps-test-oauth.json");
 const NOPE = join(tmpdir(), "google-apps-test-nonexistent.conf");
+const WS_TOML = join(tmpdir(), "google-apps-test-remotes.toml");
 const DUMMY_TOKEN_VALUE = "token-value-should-not-leak";
 const DUMMY_SECRET = "dummy-secret";
 
@@ -45,7 +47,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const p of [CONF, CONF_SINGLE, CFG_JSON]) rmSync(p, { force: true });
+  for (const p of [CONF, CONF_SINGLE, CFG_JSON, WS_TOML]) rmSync(p, { force: true });
 });
 
 describe("loadRemotes", () => {
@@ -94,6 +96,28 @@ describe("resolveRemote — precedence", () => {
     assert.throws(
       () => resolveRemote("gdrive", { confPath: NOPE, env: {}, configJsonPath: NOPE }),
       new RegExp(`No rclone remotes found in ${NOPE.replace(/\//g, "\\/")}`),
+    );
+  });
+});
+
+describe("workspace aliases (remotes.toml)", () => {
+  it("maps workspace alias to rclone remote and defaults to personal", () => {
+    writeFileSync(WS_TOML, 'default = "personal"\npersonal = "gdrive"\nwork = "gdrive-team"\n');
+    const opts = { confPath: CONF, env: {}, configJsonPath: NOPE, remotesTomlPath: WS_TOML };
+    assert.deepEqual(loadWorkspaceRemotes(WS_TOML), { default: "personal", personal: "gdrive", work: "gdrive-team" });
+    assert.equal(resolveRemote(undefined, { ...opts, workspace: "work" }), "gdrive-team");
+    assert.equal(resolveRemote(undefined, opts), "gdrive"); // default=personal
+  });
+  it("explicit remote still wins over workspace/default", () => {
+    writeFileSync(WS_TOML, 'default = "personal"\npersonal = "gdrive"\nwork = "gdrive-team"\n');
+    const opts = { confPath: CONF, env: {}, configJsonPath: NOPE, remotesTomlPath: WS_TOML };
+    assert.equal(resolveRemote("gdrive-team", { ...opts, workspace: "personal" }), "gdrive-team");
+  });
+  it("unknown workspace fails listing workspaces and remotes", () => {
+    writeFileSync(WS_TOML, 'default = "personal"\npersonal = "gdrive"\n');
+    assert.throws(
+      () => resolveRemote(undefined, { confPath: CONF, env: {}, configJsonPath: NOPE, remotesTomlPath: WS_TOML, workspace: "nope" }),
+      /Unknown workspace "nope".*workspaces: personal/,
     );
   });
 });

@@ -73,11 +73,16 @@ rclone listremotes
 rclone lsf <remote>:
 ```
 
-### Paso 6 — Seleccionar default (opcional, multi-workspace)
-```bash
-export RCLONE_REMOTE=gdrive
-# o ~/.config/google-workspace/.rclone-config.json -> {"remote":"gdrive"}
+### Paso 6 — Seleccionar default (multi-workspace; default = personal)
+Crear `~/.config/google-workspace/remotes.toml`:
+```toml
+# default SIEMPRE personal
+default = "personal"
+personal = "gdrive-personal"
+# work = "gdrive-work"
 ```
+Regla de setup: **preguntar si se desea preservar el workspace `personal` y configurar adicionales**. No reemplazar `personal` salvo confirmación explícita; agregar workspaces nuevos como alias extra.
+Compat: también sirve `RCLONE_REMOTE` o `.rclone-config.json` (`remote`).
 
 ## Resultado esperado
 - Cada remote tiene `client_id`/`client_secret` propios en su sección de `rclone.conf` (no en blanco).
