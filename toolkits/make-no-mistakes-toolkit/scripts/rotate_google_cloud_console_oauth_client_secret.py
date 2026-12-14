@@ -4,7 +4,9 @@
 Reads the staged secret via env var GOOGLE_CLIENT_SECRET (staged with
 toolkits/make-no-mistakes-toolkit/scripts/secret-store.sh via /secret-input,
 consumed with /secret-use) and writes it into the local Google Workspace
-credential files used by the google-for-rclone MCP + gdrive.sh wrapper:
+credential files used by the google-apps-multi-workspace MCP ecosystem
+(legacy google-oauth-client.json path; the server reads section credentials
+from rclone.conf — rotate those via `rclone config`):
 
   - ~/.config/google-workspace/google-oauth-client.json  -> installed.client_secret
   - ~/.config/google-workspace/client_secret              -> plain secret

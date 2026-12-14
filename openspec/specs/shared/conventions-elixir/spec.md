@@ -1,11 +1,10 @@
-# Spec Delta — shared/conventions-elixir
+# Shared / Conventions Elixir Specification
 
 ## Purpose
 
 Primera instancia ejemplar para dogfooding del método y prueba del árbol: record `language/elixir` + hijo `frameworks/phoenix`. Cubre "¿está bien escrito?" (lenguaje) y "¿bien organizado según el framework?" (Phoenix). Excluye arquitectura MQTT/mMTC (va a OpenSpec en el monorepo vertivo) y Ash (siguiente framework).
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Records language/elixir + frameworks/phoenix
 
 El sistema SHALL proveer `language/elixir/README.md` v0.1.0 `draft` y `language/elixir/frameworks/phoenix.md` v0.1.0 `draft`, el segundo referenciando los gates del primero sin duplicarlos.

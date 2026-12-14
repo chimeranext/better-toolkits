@@ -1,11 +1,10 @@
-# Spec Delta — shared/conventions-typescript
+# Shared / Conventions Typescript Specification
 
 ## Purpose
 
 Cuarto ejemplar: `language/typescript` (sin hijo framework en esta change). Typecheck sin build como primer gate — calza con bun direct-run del engine — y la lección seed real del backtick que rompió la suite Heimdall.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record language/typescript con typecheck sin build
 
 El sistema SHALL proveer `language/typescript/README.md` con SOURCES: handbook `type-checking-javascript-files` + `Mearman/typecheck-files` (load-bearing) + MegaLinter typescript (eslint/prettier, context); GATES `tsc --noEmit`/checkJs + eslint + prettier pineados.

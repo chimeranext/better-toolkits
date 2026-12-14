@@ -23,6 +23,9 @@
  */
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 const API = "https://api.linear.app/graphql";
 
@@ -36,6 +39,46 @@ export function requireEnv(name) {
     throw new UserError(`${name} is not set in the server environment`);
   }
   return v.trim();
+}
+
+/**
+ * Multi-workspace credentials: ~/.config/linear/credentials.toml holds one
+ * personal API key per Linear workspace/project plus a `default` workspace
+ * name. Resolution order: explicit `workspace` param -> LINEAR_API_KEY env ->
+ * credentials.toml default. The file is flat key = "value" (no tables).
+ * Override the path with LINEAR_CREDENTIALS_FILE (used by tests).
+ */
+export function credentialsFile() {
+  return (
+    process.env.LINEAR_CREDENTIALS_FILE ||
+    join(homedir(), ".config", "linear", "credentials.toml")
+  );
+}
+
+export function loadLinearCredentials(file = credentialsFile()) {
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
+    if (m) out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+export function resolveLinearKey(workspace) {
+  const creds = loadLinearCredentials();
+  const names = Object.keys(creds).filter((k) => k !== "default");
+  if (workspace) {
+    if (!creds[workspace]) {
+      throw new UserError(
+        `Unknown Linear workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
+      );
+    }
+    return creds[workspace];
+  }
+  if (process.env.LINEAR_API_KEY?.trim()) return process.env.LINEAR_API_KEY.trim();
+  if (creds.default && creds[creds.default]) return creds[creds.default];
+  throw new UserError("LINEAR_API_KEY is not set in the server environment");
 }
 
 /** Shared Issue field selection for reads (works for both issue and search). */
@@ -66,8 +109,8 @@ export const QUERIES = {
  * Throws a UserError on: missing API key, GraphQL errors, or a decline payload
  * (`success: false`). Throws an Error on non-2xx HTTP / non-JSON responses.
  */
-export async function gql(query, variables = {}, { fetchFn = fetch } = {}) {
-  const key = requireEnv("LINEAR_API_KEY");
+export async function gql(query, variables = {}, { fetchFn = fetch, workspace } = {}) {
+  const key = resolveLinearKey(workspace);
   const res = await fetchFn(API, {
     method: "POST",
     headers: {
@@ -120,15 +163,15 @@ export function mapIssue(node) {
   };
 }
 
-const server = new ViteMCP({ name: "linear-chimeranext", version: "0.1.0" });
+const server = new ViteMCP({ name: "linear-multi-workspace", version: "0.1.0" });
 
 server.addTool({
   name: "team_list",
   description:
     "List Linear teams (id, name, key). Useful to resolve the teamId needed by issue_create. Needs LINEAR_API_KEY.",
-  parameters: z.object({}),
-  execute: async () => {
-    const data = await gql(QUERIES.teams);
+  parameters: z.object({ workspace: z.string().optional().describe("Linear workspace/project key from credentials.toml (default: env or toml default)") }),
+  execute: async ({ workspace } = {}) => {
+    const data = await gql(QUERIES.teams, {}, { workspace });
     const teams = (data.teams?.nodes ?? []).map((t) => ({ id: t.id, name: t.name, key: t.key ?? null }));
     return { content: [{ type: "text", text: JSON.stringify(teams, null, 2) }] };
   },
@@ -140,9 +183,10 @@ server.addTool({
     "Fetch one Linear issue by UUID or human identifier (e.g. ENG-123). Needs LINEAR_API_KEY.",
   parameters: z.object({
     id: z.string().describe("Issue UUID or identifier (e.g. 'ENG-123')"),
+    workspace: z.string().optional().describe("Linear workspace/project key from credentials.toml"),
   }),
-  execute: async ({ id }) => {
-    const data = await gql(QUERIES.issueById, { id });
+  execute: async ({ id, workspace }) => {
+    const data = await gql(QUERIES.issueById, { id }, { workspace });
     const issue = mapIssue(data.issue);
     if (!issue) throw new UserError(`No issue found for id: ${id}`);
     return { content: [{ type: "text", text: JSON.stringify(issue, null, 2) }] };
@@ -155,9 +199,10 @@ server.addTool({
   parameters: z.object({
     term: z.string().describe("Search term"),
     first: z.number().int().min(1).max(250).default(25).describe("Max results (default 25)"),
+    workspace: z.string().optional().describe("Linear workspace/project key from credentials.toml"),
   }),
-  execute: async ({ term, first }) => {
-    const data = await gql(QUERIES.searchIssues, { term, first });
+  execute: async ({ term, first, workspace }) => {
+    const data = await gql(QUERIES.searchIssues, { term, first }, { workspace });
     const issues = (data.searchIssues?.nodes ?? []).map(mapIssue);
     return { content: [{ type: "text", text: JSON.stringify(issues, null, 2) }] };
   },
@@ -175,6 +220,7 @@ server.addTool({
     labelIds: z.array(z.string()).optional().describe("Label UUIDs to attach"),
     stateId: z.string().optional().describe("Workflow state UUID"),
     priority: z.number().int().min(0).max(4).optional().describe("0-4"),
+    workspace: z.string().optional().describe("Linear workspace/project key from credentials.toml"),
   }),
   execute: async (args) => {
     const input = { teamId: args.teamId, title: args.title };
@@ -183,7 +229,7 @@ server.addTool({
     if (args.labelIds !== undefined) input.labelIds = args.labelIds;
     if (args.stateId !== undefined) input.stateId = args.stateId;
     if (args.priority !== undefined) input.priority = args.priority;
-    const data = await gql(QUERIES.issueCreate, { input });
+    const data = await gql(QUERIES.issueCreate, { input }, { workspace: args.workspace });
     const res = data.issueCreate;
     if (!res?.success) throw new UserError("Linear issueCreate reported success: false");
     return { content: [{ type: "text", text: JSON.stringify(mapIssue(res.issue), null, 2) }] };

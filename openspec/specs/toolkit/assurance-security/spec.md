@@ -1,11 +1,10 @@
-# Spec Delta — toolkit/assurance-security
+# Toolkit / Assurance Security Specification
 
 ## Purpose
 
 Security transversal with its own runner in assurance-toolkit: pentesting and finding triage with a cadence and verdicts separate from functional testing.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Pentest with its own cadence and a separate report
 
 The system SHALL provide `/assurance:pentest-runner` and `/assurance:pentest-playbook-setup` from `assurance-toolkit` (shims in the old toolkit), with a per-release cadence (not per PR) and a security report separate from the test report.

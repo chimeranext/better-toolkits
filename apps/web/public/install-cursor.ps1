@@ -289,9 +289,9 @@ actions.append(upsert("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "${env:POSTHOG_PROJECT_ID}",
     },
 }))
-actions.append(upsert("google-workspace-apps", {
-    "command": "npx",
-    "args": ["-y", "tsx", f"{dest}/google-workspace-apps/google-for-rclone.ts"],
+actions.append(upsert("google-apps-multi-workspace", {
+    "command": "node",
+    "args": [f"{dest}/google-workspace-apps/server.js"],
 }))
 actions.append(upsert("social-media-ads-mcp", {
     "command": "npx",
@@ -341,9 +341,9 @@ print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
         POSTHOG_PROJECT_ID       = '${env:POSTHOG_PROJECT_ID}'
       }
     }
-    "google-workspace-apps" = @{
-      command = "npx"
-      args    = @("-y", "tsx", "$destUnix/google-workspace-apps/google-for-rclone.ts")
+    "google-apps-multi-workspace" = @{
+      command = "node"
+      args    = @("$destUnix/google-workspace-apps/server.js")
     }
     "social-media-ads-mcp" = @{
       command = "npx"

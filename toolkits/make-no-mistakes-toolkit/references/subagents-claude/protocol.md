@@ -71,6 +71,39 @@ git worktree add .agents/worktrees/<slug> -b <branch> <base-ref>
   state.
 - Prefer **new files** over shared edits when possible.
 
+## Git governance (mandatory)
+
+The coordinator owns git-state mutations and applies the same discipline the
+Better profile documents. Pushes and merges are coordinator plus HITL; the rules
+below are mandatory.
+
+- **Merge discipline:** merge the pull request with a merge commit (`--merge`)
+  — never `--rebase` nor `--squash`. A local rebase is allowed only to *update*
+  a branch; it does not change how the PR is merged.
+- **HITL before every merge:** require an explicit human OK (plan + Yes/No
+  question) before every merge. Never auto-merge. Trunk→release integration
+  (e.g. `dev` → `main`) requires explicit authorization and is never left
+  pending as an open task.
+- **Detecting a merged branch (patch-equivalence):** do not rely on ancestry
+  (`git merge-base --is-ancestor`) — squash/rebase rewrite hashes, producing
+  false positives. Use `git cherry <base> <branch>`; no `+` line means the
+  branch's content is already in `<base>`.
+- **Clean working tree + worktree-only:** the main working tree stays on the
+  trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
+  push when `git status --porcelain` shows uncommitted changes.
+- **Worktree build-artifact symlink (enforced):** a linked worktree's
+  `node_modules` MUST be a symlink to the shared gitignored cache before any
+  build; the repo's pre-commit/pre-push guard SHALL reject a commit/push from a
+  worktree missing that symlink. Each repo provides its own mechanism (e.g.
+  `make symlink-build` or a `worktree-symlink-*` script). A
+  `ERR_MODULE_NOT_FOUND` failure means the symlink was not applied — apply the
+  gate, do not bypass it. Enforces **BGI** (`build-artifacts-gitignore.md`) and
+  **WTD** (`worktree-discipline.md`).
+- References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
+  **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
+  **WTD** (`worktree-discipline.md`), **BGI**
+  (`build-artifacts-gitignore.md`) under `shared/references/engineering-standards/`.
+
 ## Verification
 
 - Treat the worker's output as untrusted until verified (Jidoka).

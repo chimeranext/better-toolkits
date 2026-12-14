@@ -39,6 +39,40 @@ CLI `herdr` (not `rtk herdr`).
 - The controller keeps its context to coordinate. Artifacts pass as files, not
   pasted into the prompt.
 
+## Git governance (mandatory)
+
+The controller owns git-state mutations and applies the same discipline the
+Better profile documents (merge via merge commit, patch-equivalence detection,
+clean main working tree). Pushes and merges are controller plus HITL; the rules
+below are mandatory.
+
+- **Merge discipline:** merge the pull request with a merge commit (`--merge`)
+  — never `--rebase` nor `--squash`. A local rebase is allowed only to *update*
+  a branch; it does not change how the PR is merged.
+- **HITL before every merge:** require an explicit human OK (plan + Yes/No
+  question) before every merge. Never auto-merge. Trunk→release integration
+  (e.g. `dev` → `main`) requires explicit authorization and is never left
+  pending as an open task.
+- **Detecting a merged branch (patch-equivalence):** do not rely on ancestry
+  (`git merge-base --is-ancestor`) — squash/rebase rewrite hashes, producing
+  false positives. Use `git cherry <base> <branch>`; no `+` line means the
+  branch's content is already in `<base>`.
+- **Clean working tree + worktree-only:** the main working tree stays on the
+  trunk and clean; all new work lives in `.agents/worktrees/<slug>`. Reject a
+  push when `git status --porcelain` shows uncommitted changes.
+- **Worktree build-artifact symlink (enforced):** a linked worktree's
+  `node_modules` MUST be a symlink to the shared gitignored cache before any
+  build; the repo's pre-commit/pre-push guard SHALL reject a commit/push from a
+  worktree missing that symlink. Each repo provides its own mechanism (e.g.
+  `make symlink-build` or a `worktree-symlink-*` script). A
+  `ERR_MODULE_NOT_FOUND` failure means the symlink was not applied — apply the
+  gate, do not bypass it. Enforces **BGI** (`build-artifacts-gitignore.md`) and
+  **WTD** (`worktree-discipline.md`).
+- References: **NSQ** (`no-squash-merge.md`), **GGT** (`gitflow-trunk.md`),
+  **MPH** (`main-protections-hitl.md`), **BrS** (`branching-strategy.md`),
+  **WTD** (`worktree-discipline.md`), **BGI**
+  (`build-artifacts-gitignore.md`) under `shared/references/engineering-standards/`.
+
 ---
 
 ## herdr orchestration (operational reference)
@@ -108,6 +142,14 @@ non-zero exit means the start failed. Read the root pane
 (`pane read <pane_id> --source visible`) before retrying. Verify the label with
 `herdr tab list --workspace "$HERDR_WORKSPACE_ID"`. When the label defaults,
 run `tab rename <tab_id> "opus: fix loops"`.
+
+**Verify subordination before continuing.** The initial subordinate MUST be
+passed as argv in `agent start` (see above). Starting bare and sending the task
+afterwards with `agent prompt` creates a top-level session (`parent_id` null),
+not a subordinate. After start, confirm the worker session is subordinate to
+this controller (via `herdr agent list` / `agent explain <pane_id> --json`):
+if it came up top-level, retire it and restart with the subordinate as argv —
+do not send the task as a follow-up prompt to a bare session.
 
 > Note: `--kind` supports `opencode`, `claude`, `codex`, and so on. See
 > `herdr agent start --help`. The opencode flag for unattended workers comes from
@@ -296,21 +338,32 @@ temp dir and reply with the path. Then read the file.
 
 ## Retire workers
 
-A delegation ends when the worker is retired, with its tab closed. Keep a worker
-that reported available while you review or integrate its result, if follow-ups
-come. Retire it when you record the disposition and finish that work:
+A delegation ends when the worker is retired. Retiring is three steps — closing
+the herdr tab alone is NOT enough (it persists the OpenCode session and dirties
+the global session list):
 
-```bash
-herdr tab close <tab_id>
-```
+1. **Record the disposition in the canonical ledger** (`progress.md`): status
+   `retired`, final disposition (accepted / rejected / superseded / blocked),
+   report text, line refs, and command output. Record first, before closing.
+2. **Close the herdr tab** — ends the TUI session and its scrollback:
 
-Closing the tab ends the TUI session and its scrollback. Record first what the
-ledger needs (report text, line refs, command output). Files, diffs, and
-worktrees survive on disk. A worker stays open while it runs, is blocked, or
-waits for planned integration follow-ups. It also stays open when its screen
-shows evidence of an unresolved failure, or when the user asks to inspect it.
-Record the reason. The orchestration completes only when `herdr agent list` shows
-no live workers from this controller.
+   ```bash
+   herdr tab close <tab_id>
+   ```
+
+3. **Delete the reviewed worker's OpenCode session**:
+
+   ```bash
+   opencode session delete <session_id>
+   ```
+
+Files, diffs, and worktrees survive on disk. Keep a worker that reported
+available while you review or integrate its result, if follow-ups come. A
+worker stays open while it runs, is blocked, or waits for planned integration
+follow-ups. It also stays open when its screen shows evidence of an unresolved
+failure, or when the user asks to inspect it. Record the reason. The
+orchestration completes only when `herdr agent list` shows no live workers from
+this controller AND the worker session is gone from `opencode session list`.
 
 ## Stopping conditions
 
