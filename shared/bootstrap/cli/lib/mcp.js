@@ -30,7 +30,7 @@ export function whichBin(name, fallback, pathEnv = process.env.PATH) {
 }
 
 /** Canonical set — mirrors the SSOT table in setup-opencode.md.
- * 11 MCPs: 7 workspace-scoped (multi-workspace, ViteMCP stateless) + 4 non-workspace.
+ * 12 MCPs: 7 workspace-scoped (multi-workspace, ViteMCP stateless) + 5 non-workspace.
  * SSOT lives in shared/mcp/*; ~/.config/opencode/opencode.json is a replica.
  */
 export function canonicalServers(opts = {}) {
@@ -87,12 +87,16 @@ export function canonicalServers(opts = {}) {
       type: "local",
       command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
       environment: {
-        PATH: "/home/kvttvrsis/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
       },
     },
     "context7": {
       type: "remote",
       url: "https://mcp.context7.com/mcp",
+    },
+    "deepwiki": {
+      type: "remote",
+      url: "https://mcp.deepwiki.com/mcp",
     },
     "open-ontologies": {
       type: "local",
