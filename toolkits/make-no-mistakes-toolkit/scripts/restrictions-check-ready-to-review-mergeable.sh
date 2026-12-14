@@ -4,11 +4,14 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RESTRICTIONS_JSON="$SCRIPT_DIR/restrictions-ready-to-review-mergeable.json"
+
 VERIFIED_PASSES="§1 §2 §2b-testing §2b-security §2b-governance §2b-liveness §2c §3a"
 PENDING="§3b §3c"
 BLOCKED="§5"
 
-if [ -f "restrictions-ready-to-review-mergeable.json" ]; then
+if [ -f "$RESTRICTIONS_JSON" ]; then
   echo "RESTRICTION ENFORCED (restrictions-ready-to-review-mergeable.json active):"
   SCHEMA="toolkits/make-no-mistakes-toolkit/references/ready-to-review-mergeable/restrictions.schema.json"
   if [ -f "${SCHEMA}" ]; then
@@ -19,7 +22,7 @@ try:
 except ImportError:
     print('  schema check: jsonschema module not installed — structural validation skipped (evidence-only)')
     sys.exit(0)
-data = json.load(open('restrictions-ready-to-review-mergeable.json'))
+data = json.load(open('$RESTRICTIONS_JSON'))
 schema = json.load(open('${SCHEMA}'))
 jsonschema.validate(data, schema)
 print('  schema check: PASS (${SCHEMA})')
@@ -30,7 +33,7 @@ print('  schema check: PASS (${SCHEMA})')
   fi
   python3 -c "
 import json, sys
-r=json.load(open('restrictions-ready-to-review-mergeable.json'))
+r=json.load(open('$RESTRICTIONS_JSON'))
 for s,v in r['verified_states'].items():
     print(f'  {s}: {v}')
 if 'PENDING' in r['verified_states'].values():
