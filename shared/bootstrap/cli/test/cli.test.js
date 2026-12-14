@@ -105,16 +105,11 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 11 servers", () => {
+  it("defines exactly the canonical 6 stateless ViteMCP servers", () => {
     const names = Object.keys(canonicalServers({}));
     assert.deepEqual(
       names.sort(),
       [
-        "chrome-devtools-mcp",
-        "context7",
-        "dart",
-        "deepwiki",
-        "google-workspace-apps",
         "linear-multi-workspace",
         "notion-chimeranext",
         "posthog-chimeranext",
@@ -288,10 +283,9 @@ describe("node path autodetect (#54)", () => {
   it("canonicalServers prefers PATH binaries, keeps explicit overrides", () => {
     const dir = fakeBinDir();
     const wanted = canonicalServers({ pathEnv: dir });
-    assert.equal(wanted["chrome-devtools-mcp"].command[0], join(dir, "npx"));
-    assert.ok(wanted["chrome-devtools-mcp"].environment.PATH.startsWith(`${dir}:`));
+    assert.equal(wanted["social-media-ads-mcp"].command[0], join(dir, "npx"));
     const custom = canonicalServers({ nodeBin: "/custom/npx" });
-    assert.equal(custom["chrome-devtools-mcp"].command[0], "/custom/npx");
+    assert.equal(custom["social-media-ads-mcp"].command[0], "/custom/npx");
   });
 });
 

@@ -1,4 +1,4 @@
-/** MCP phase: wire the canonical 11 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
+/** MCP phase: wire the canonical 6 stateless ViteMCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
  * (user provides it via /secret-input → mcp-secrets.env). Everything else is
@@ -34,8 +34,6 @@ export function canonicalServers(opts = {}) {
   const home = homedir();
   const nodeBin =
     opts.nodeBin || whichBin("npx", join(home, ".local", "node-v22", "bin", "npx"), opts.pathEnv);
-  const dartBin = opts.dartBin || whichBin("dart", join(home, "flutter", "bin", "dart"), opts.pathEnv);
-  const nodePath = opts.nodePath || `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`;
   const mcpDest =
     opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
@@ -65,10 +63,6 @@ export function canonicalServers(opts = {}) {
         POSTHOG_PROJECT_ID: "{env:POSTHOG_PROJECT_ID}",
       },
     },
-    "google-workspace-apps": {
-      type: "local",
-      command: [nodeBin, "-y", "tsx", join(mcpDest, "google-workspace-apps", "google-for-rclone.ts")],
-    },
     "social-media-ads-mcp": {
       type: "local",
       command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
@@ -80,17 +74,6 @@ export function canonicalServers(opts = {}) {
         STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
         STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
       },
-    },
-    "chrome-devtools-mcp": {
-      type: "local",
-      command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
-      environment: { PATH: nodePath },
-    },
-    context7: { type: "remote", url: "https://mcp.context7.com/mcp" },
-    deepwiki: { type: "remote", url: "https://mcp.deepwiki.com/mcp" },
-    dart: {
-      type: "local",
-      command: [dartBin, "mcp-server", "--force-roots-fallback"],
     },
   };
 }

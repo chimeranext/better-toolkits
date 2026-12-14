@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext google-workspace-apps social-media-ads-mcp stitch-chimeranext"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext"
 
 mkdir -p "${MCP_DEST}"
 
@@ -103,10 +103,6 @@ servers.setdefault("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "{env:POSTHOG_PROJECT_ID}",
     },
 })
-servers.setdefault("google-workspace-apps", {
-    "type": "local",
-    "command": ["npx", "-y", "tsx", dest + "/google-workspace-apps/google-for-rclone.ts"],
-})
 servers.setdefault("social-media-ads-mcp", {
     "type": "local",
     "command": ["npx", "-y", "tsx", dest + "/social-media-ads-mcp/src/server.ts"],
@@ -123,7 +119,7 @@ with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
 PY
-	echo "[opencode] 7 MCP servers registered in ${CONFIG}"
+	echo "[opencode] 6 MCP servers registered in ${CONFIG}"
 fi
 
 echo "[opencode] done. Restart OpenCode to load the catalog and MCP servers."

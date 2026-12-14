@@ -1,15 +1,6 @@
 {
   "mcp": {
     "servers": {
-      "google-workspace-apps": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "tsx",
-          "shared/mcp/google-workspace-apps/google-for-rclone.ts"
-        ]
-      },
       "social-media-ads-mcp": {
         "type": "local",
         "command": [
