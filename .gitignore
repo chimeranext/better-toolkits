@@ -45,3 +45,6 @@ graphify-out/
 .claude/rules/
 .cursor/rules/*
 !.cursor/rules/hitl-doctrine.mdc
+
+# Subordinate/worker scratch notes (never committed)
+subordinate-*.md
