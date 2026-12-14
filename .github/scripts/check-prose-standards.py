@@ -38,7 +38,8 @@ def hard_count(path: pathlib.Path) -> int:
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"STE linter gave no JSON for {path}: {exc}") from exc
+        detail = proc.stderr.strip()[-300:]
+        raise RuntimeError(f"STE linter gave no JSON for {path}: {exc}; stderr: {detail}") from exc
     return int(data.get("hard_count", len(data.get("violations", []))))
 
 
