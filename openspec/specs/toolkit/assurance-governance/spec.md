@@ -1,11 +1,10 @@
-# Spec Delta — toolkit/assurance-governance
+# Toolkit / Assurance Governance Specification
 
 ## Purpose
 
 Evidence governance for assurance-toolkit: outcome-based metrics, per-stage gates, and traceable receipts that turn test runs into defensible release decisions.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Outcome-based metrics (DORA / DER / MTTD)
 
 The system SHALL measure outcomes, not activity: DORA (deployment frequency, lead time, change fail rate, failed deployment recovery time, rework rate) plus DER/DRE, MTTD/MTTR, and flaky rate. The test-results ↔ tracker join uses `found_env` and `commit_sha` (Sentry/PagerDuty/rollbacks enter with `found_env=production` automatically); a 14-day attribution window and `unattributed` defects as their own signal. Anti-gaming: ratios and trends, no individual targets, coverage as a diagnostic (Goodhart).

@@ -12,7 +12,7 @@ cat <<'TXT'
 ==========================================
   google-workspace-apps — OAuth setup (client propio, OBLIGATORIO)
 
-  El MCP (google-apps-multi-workspace) usa rclone. Cada remote debe tener
+  El MCP (google-multi-workspace) usa rclone. Cada remote debe tener
   TU PROPIO client_id/client_secret en su sección de rclone.conf.
   El client compartido de rclone se retira y dejará de funcionar en 2026.
 
@@ -40,7 +40,6 @@ cat <<'TXT'
 ==========================================
 TXT
 
-CONFIG_JSON="$HOME/.config/google-workspace/.rclone-config.json"
 CONFIG_RCLONE_GW="$HOME/.config/google-workspace/rclone.conf"
 CONFIG_RCLONE_STD="$HOME/.config/rclone/rclone.conf"
 RCLONE_BIN="${RCLONE_BIN:-$HOME/.local/bin/rclone}"

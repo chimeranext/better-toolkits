@@ -38,18 +38,18 @@ to the existing `google-oauth-client.json` injected via child env only.
   A live check proved that forcing the legacy `google-oauth-client.json`
   client breaks token refresh (`unauthorized_client`) for tokens issued
   under rclone's shared client, so that file is no longer read.
-- Re-register the server in the canonical set as `google-apps-multi-workspace`
+- Re-register the server in the canonical set as `google-multi-workspace`
   (7th stateless viteMCP server): bootstrap `canonicalServers()`, installers
   (opencode/cursor sh + ps1), publish script + tarball, setup docs, repo
   `opencode.json`, and the `gdrive-mcp` command doc.
-- Registered name `google-apps-multi-workspace`; source folder stays
+- Registered name `google-multi-workspace`; source folder stays
   `shared/mcp/google-workspace-apps` (same pattern as
   `linear-chimeranext` folder -> `linear-multi-workspace` name).
 
 ## Capabilities
 
 ### New Capabilities
-- `google-apps-multi-workspace`: stateless viteMCP server over rclone with
+- `google-multi-workspace`: stateless viteMCP server over rclone with
   zod-validated tools and per-call remote (workspace) resolution.
 
 ### Modified Capabilities

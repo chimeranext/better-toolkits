@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * google-apps-multi-workspace — local stateless ViteMCP server (stdio) over
+ * google-multi-workspace — local stateless ViteMCP server (stdio) over
  * rclone for Google Drive.
  *
  * Why this exists: the previous hand-rolled server resolved one remote at
@@ -243,7 +243,7 @@ const workspaceParam = z
   .optional()
   .describe("Workspace alias from ~/.config/google-workspace/remotes.toml (e.g. personal, work). Default: toml default (personal) / RCLONE_REMOTE / .rclone-config.json.");
 
-const server = new ViteMCP({ name: "google-apps-multi-workspace", version: "0.1.0" });
+const server = new ViteMCP({ name: "google-multi-workspace", version: "0.1.0" });
 
 server.addTool({
   name: "upload",

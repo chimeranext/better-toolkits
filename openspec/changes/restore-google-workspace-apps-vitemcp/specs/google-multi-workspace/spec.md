@@ -1,4 +1,4 @@
-# google-apps-multi-workspace Specification
+# google-multi-workspace Specification
 
 ## Purpose
 Stateless viteMCP+zod MCP server that exposes Google Drive file operations
@@ -80,10 +80,10 @@ binary or config SHALL surface as a per-call UserError naming what is missing.
 ### Requirement: Canonical registration
 
 The server SHALL be registered in the canonical MCP set under the name
-`google-apps-multi-workspace`, sourced from `shared/mcp/google-workspace-apps/`,
+`google-multi-workspace`, sourced from `shared/mcp/google-workspace-apps/`,
 so installers and the publish pipeline treat it as the seventh stateless
 viteMCP server.
 
 #### Scenario: Canonical set includes the server
 - **WHEN** `canonicalServers()` is evaluated
-- **THEN** it contains `google-apps-multi-workspace` pointing at `google-workspace-apps/server.js` in the global MCP destination
+- **THEN** it contains `google-multi-workspace` pointing at `google-workspace-apps/server.js` in the global MCP destination

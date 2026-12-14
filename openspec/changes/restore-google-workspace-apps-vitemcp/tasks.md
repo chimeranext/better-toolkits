@@ -13,11 +13,11 @@
 
 ## 3. Canonical registration (6 -> 7)
 
-- [x] 3.1 `shared/bootstrap/cli/lib/mcp.js`: add `google-apps-multi-workspace`; update count comments; `shared/bootstrap/cli/test/cli.test.js`: exact-set test + title
+- [x] 3.1 `shared/bootstrap/cli/lib/mcp.js`: add `google-multi-workspace`; update count comments; `shared/bootstrap/cli/test/cli.test.js`: exact-set test + title
 - [x] 3.2 `shared/bootstrap/references/toolkits-initial-setup/adapters/setup-opencode.md`: table row + count prose
 - [x] 3.3 Installers: `apps/web/public/install-opencode.sh`, `install-cursor.sh`, `install-cursor.ps1` (MCP_SERVERS folder + registration key + count text)
 - [x] 3.4 Publish: `shared/bootstrap/scripts/publish-better-toolkits-update.sh` (server entry + count), publish adapter docs, regenerate tarballs (`--only mcp`) so `google-workspace-apps.tar.gz` exists again
-- [x] 3.5 Repo `opencode.json`: register `google-apps-multi-workspace` (folder stays `google-workspace-apps`)
+- [x] 3.5 Repo `opencode.json`: register `google-multi-workspace` (folder stays `google-workspace-apps`)
 - [x] 3.6 `toolkits/make-no-mistakes-toolkit/commands/gdrive-mcp.md`: server name + `remote` parameter docs
 
 ## 4. Verification and dogfood

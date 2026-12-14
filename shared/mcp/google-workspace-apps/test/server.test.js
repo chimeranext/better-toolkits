@@ -1,4 +1,4 @@
-/** google-apps-multi-workspace tests — run with: node --test test/ (no network, no real token) */
+/** google-multi-workspace tests — run with: node --test test/ (no network, no real token) */
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync, rmSync } from "node:fs";

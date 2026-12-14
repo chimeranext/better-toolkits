@@ -7,7 +7,7 @@ status: active
 
 ## ¿Para qué sirven estos valores?
 
-Este MCP (`google-apps-multi-workspace`, `server.js`) opera Google Drive vía
+Este MCP (`google-multi-workspace`, `server.js`) opera Google Drive vía
 `rclone` y resuelve el **remote** por llamada. Cada remote necesita **tu propio**
 `client_id` y `client_secret` (OAuth 2.0 de Google Drive) guardados en la
 sección del remote en `rclone.conf`. El server **no** inyecta ni embebe

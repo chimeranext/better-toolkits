@@ -79,7 +79,7 @@ path, dest = sys.argv[1], sys.argv[2]
 with open(path, encoding="utf-8") as fh:
     doc = json.load(fh)
 servers = doc.setdefault("mcp", {}).setdefault("servers", {})
-servers.setdefault("notion-chimeranext", {
+servers.setdefault("notion-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/notion-chimeranext/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
@@ -94,7 +94,7 @@ servers.setdefault("slack-multi-workspace", {
     "command": ["node", dest + "/slack-chimeranext/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
 })
-servers.setdefault("posthog-chimeranext", {
+servers.setdefault("posthog-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/posthog-chimeranext/server.js"],
     "environment": {
@@ -103,11 +103,11 @@ servers.setdefault("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "{env:POSTHOG_PROJECT_ID}",
     },
 })
-servers.setdefault("social-media-ads-mcp", {
+servers.setdefault("ads-multi-workspace", {
     "type": "local",
     "command": ["npx", "-y", "tsx", dest + "/social-media-ads-mcp/src/server.ts"],
 })
-servers.setdefault("stitch-chimeranext", {
+servers.setdefault("stitch-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/stitch-chimeranext/server.js"],
     "environment": {
@@ -115,7 +115,7 @@ servers.setdefault("stitch-chimeranext", {
         "STITCH_PROJECT_ID": "{env:STITCH_PROJECT_ID}",
     },
 })
-servers.setdefault("google-apps-multi-workspace", {
+servers.setdefault("google-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/google-workspace-apps/server.js"],
 })

@@ -2,8 +2,7 @@
 
 Change: `2026-10-30-disk-cleanup-podman-stage`
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Native podman image stage
 
 `disk-cleanup.sh` SHALL provide a subcommand that prunes Podman images by

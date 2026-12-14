@@ -4,8 +4,7 @@
 
 Define what each per-network adapter owns, so that the differences between Meta, TikTok, LinkedIn, Google Ads, YouTube and Spotify stop at the adapter boundary and never reach the tool contract.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: One adapter per network with a declared hierarchy mapping
 
 Each network SHALL be implemented by exactly one adapter that declares, in a machine-readable map, how its native entities correspond to the normalized model `Account → Campaign → AdGroup → Ad/Creative`. The mapping SHALL be applied on reads and on writes.
