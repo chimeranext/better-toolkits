@@ -4,8 +4,7 @@
 
 Schematic capture and PCB layout domain for startups building hardware/IoT products. Covers KiCad project structure, schematic design rules, PCB layout guidelines, design rule checks, manufacturing outputs, and netlist comparison.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: KiCad project structure reference
 
 The toolkit SHALL provide a structured reference for KiCad project structure including schematic files (.kicad_sch), PCB files (.kicad_pcb), symbol libraries (.kicad_sym), and output files.

@@ -1,7 +1,6 @@
 # toolkits-initial-setup — delta spec
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Bootstrap plugin is marketplace entry
 
 The `better-toolkits` marketplace SHALL register a bootstrap plugin at `shared/bootstrap` named

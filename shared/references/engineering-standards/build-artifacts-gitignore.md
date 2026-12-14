@@ -61,7 +61,7 @@ slack-config.json
 
 ## References
 
-- The catalog `vendored-gitignore.toml` (referenced by the standards index).
+- The catalog `shared/references/engineering-standards/vendored-gitignore.toml` (referenced by the standards index).
 - Related: `worktree-discipline.md` (worktrees transient), `checksum-hygiene.md`
   (release artifacts verified, not committed).
 - **DPC** (`dependency-caching.md`): how the pnpm store (shared across

@@ -1,4 +1,4 @@
-# linear-chimeranext — local stateless Linear MCP (GraphQL)
+# linear-multi-workspace (linear-chimeranext) — local stateless Linear MCP (GraphQL)
 
 Local stdio ViteMCP server que reemplaza al MCP remoto `linear-project` por
 una versión local, stateless, que habla directo con la API pública de Linear

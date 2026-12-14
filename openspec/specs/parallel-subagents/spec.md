@@ -2,8 +2,7 @@
 
 Change: `2026-10-30-parallel-subagents`
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Harness detection and routing
 
 `/parallel-subagents` SHALL detect the active harness and route to the matching
