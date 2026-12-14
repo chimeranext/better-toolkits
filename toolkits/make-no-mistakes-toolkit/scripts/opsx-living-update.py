@@ -786,7 +786,8 @@ def build_audit_section(existing_audit: str, all_records: list[dict[str, str]]) 
     lines.append("")
     lines.append(
         "Normas: **ISO/IEC/IEEE 29148:2018**, **IEEE 29119-3**, **ISO 31000:2018** — "
-        "celdas `pass` / `partial` / `fail` / `not-assessed` según `toolkits/make-no-mistakes-toolkit/scripts/opsx_living_standards.py` "
+        "celdas `pass` / `partial` / `fail` / `not-assessed` según "
+        "`toolkits/make-no-mistakes-toolkit/scripts/opsx_living_standards.py` "
         "(recalculadas cada corrida)."
     )
     lines.append("")

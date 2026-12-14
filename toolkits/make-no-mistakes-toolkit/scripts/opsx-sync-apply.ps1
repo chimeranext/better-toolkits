@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
-# opsx-sync-apply.ps1 — apply delta specs into main specs (shared engine, Windows).
+# opsx-sync-apply.ps1 - apply delta specs into main specs (shared engine, Windows).
 #
-# Equivalent of toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh — used by BOTH /opsx-sync and
+# Equivalent of toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh - used by BOTH /opsx-sync and
 # /sweep-unstaged (mandatory when drift detected). Applies the delta of every
 # active change under openspec/changes/ into openspec/specs/ WITHOUT archiving.
 #
@@ -51,7 +51,7 @@ if ($change) {
 $FAIL = 0
 $APPLIED = 0
 
-function Apply-Delta {
+function Invoke-Delta {
     param([string]$Delta, [string]$ChangeDir)
 
     if (-not (Test-Path -LiteralPath $Delta -PathType Leaf)) { return }
@@ -97,11 +97,11 @@ function Compare-Spec {
 
 foreach ($cdir in $ChangeDirs) {
     Get-ChildItem -LiteralPath (Join-Path $cdir 'specs') -Recurse -Filter 'spec.md' -File |
-        ForEach-Object { Apply-Delta -Delta $_.FullName -ChangeDir $cdir }
+        ForEach-Object { Invoke-Delta -Delta $_.FullName -ChangeDir $cdir }
 }
 
 if ($FAIL -ne 0) {
-    Write-Error "opsx-sync-apply: FAILURES — partial apply."
+    Write-Error "opsx-sync-apply: FAILURES - partial apply."
     exit 1
 }
 Write-Output "opsx-sync-apply: applied=$APPLIED"

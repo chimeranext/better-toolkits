@@ -6,7 +6,8 @@ frontmatter YAML, `name` (regex, no '--', <=64, matches parent dir), `descriptio
 (non-empty, <=1024), `compatibility` (<=500). Docs: agentskills.io/specification.
 
 Usage:
-  python3 toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py [roots...]   # default: shared/skills + toolkits/*/skills
+  python3 toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py [roots...]
+  # default roots: shared/skills + toolkits/*/skills
 
 Exit: 0 = all OK; 1 = problems found; 2 = PyYAML missing.
 """

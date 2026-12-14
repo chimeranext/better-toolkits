@@ -10,10 +10,8 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 TPL_DIR = Path(__file__).resolve().parent / "templates"
@@ -51,7 +49,7 @@ def main() -> int:
 
     repo = Path(args.repo).resolve()
 
-    slug = args.repo_slug
+    slug: str | None = args.repo_slug
     owner = ""
     if slug is None and repo.is_dir():
         r = subprocess.run(
@@ -60,9 +58,9 @@ def main() -> int:
         )
         if r.returncode == 0 and r.stdout.strip():
             url = r.stdout.strip().removesuffix(".git")
-            slug = url.rstrip("/").split("/")[-2:]  # [owner, name]
-            if len(slug) == 2:
-                owner, name = slug
+            parts = url.rstrip("/").split("/")[-2:]  # [owner, name]
+            if len(parts) == 2:
+                owner, name = parts
                 slug = f"{owner}/{name}"
     if slug is None:
         slug = "?/?"
@@ -107,7 +105,7 @@ def main() -> int:
     audit_src = here.parent / "audit-bypass.sh"
     audit_dst = repo / "scripts" / "ci" / "audit-bypass.sh"
     if audit_dst.exists() and not args.force:
-        print(f"assurance-setup: exists (skip) scripts/ci/audit-bypass.sh")
+        print("assurance-setup: exists (skip) scripts/ci/audit-bypass.sh")
     else:
         audit_dst.parent.mkdir(parents=True, exist_ok=True)
         audit_dst.write_text(audit_src.read_text(encoding="utf-8"), encoding="utf-8")
@@ -124,7 +122,11 @@ def main() -> int:
         )
     subprocess.run(["bash", str(here / "ensure-audit-repo.sh"), args.audit_repo])
 
-    print(f"assurance-setup: state repo={slug} stack_ts={stack['ts']} python={stack['python']} ruleset={'skip' if args.no_ruleset else 'ensure'}")
+    ruleset_mode = "skip" if args.no_ruleset else "ensure"
+    print(
+        f"assurance-setup: state repo={slug} stack_ts={stack['ts']} "
+        f"python={stack['python']} ruleset={ruleset_mode}"
+    )
     return 0
 
 

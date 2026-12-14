@@ -20,7 +20,10 @@ WATCH_SUFFIXES = {".md", ".sh"}
 COMMAND_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("command title MOVED (shim)", re.compile(r"#\s+/[^\n]+\s+MOVED\s*\(shim\)", re.IGNORECASE)),
     ("thin shim callout", re.compile(r"\bthin shim\b", re.IGNORECASE)),
-    ("deprecated alias in frontmatter", re.compile(r"^description:\s*[^\n]*deprecated\s+alias", re.IGNORECASE | re.MULTILINE)),
+    (
+        "deprecated alias in frontmatter",
+        re.compile(r"^description:\s*[^\n]*deprecated\s+alias", re.IGNORECASE | re.MULTILINE),
+    ),
     ("command title (deprecated)", re.compile(r"^#\s+/[^\n]+\(deprecated\)", re.IGNORECASE | re.MULTILINE)),
 ]
 
@@ -153,7 +156,8 @@ def check_paths(paths: list[Path], *, strict_touched: bool) -> list[str]:
         key = rel(path)
         if strict_touched:
             failures.append(
-                f"{key}: {', '.join(hits)} — do not add or extend deprecated shims; update references and delete aliases",
+                f"{key}: {', '.join(hits)} — do not add or extend deprecated shims; "
+                "update references and delete aliases",
             )
         elif key not in baseline:
             failures.append(f"{key}: {', '.join(hits)} (not in baseline)")
@@ -163,7 +167,11 @@ def check_paths(paths: list[Path], *, strict_touched: bool) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", action="store_true", help="Scan all watched paths; allow baseline only")
-    parser.add_argument("--range", metavar="REV..REV", help="Fail on any changed watched file that matches shim patterns")
+    parser.add_argument(
+        "--range",
+        metavar="REV..REV",
+        help="Fail on any changed watched file that matches shim patterns",
+    )
     parser.add_argument("files", nargs="*", help="Explicit paths (pre-commit)")
     args = parser.parse_args()
 

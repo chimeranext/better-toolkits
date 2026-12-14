@@ -339,7 +339,8 @@ def format_checker_details(assessments: list[ChangeAssessment]) -> str:
     lines = [
         "### Checker de normas (esta corrida)",
         "",
-        "Heurística sobre los artefactos del change (`toolkits/make-no-mistakes-toolkit/scripts/opsx_living_standards.py`). "
+        "Heurística sobre los artefactos del change "
+        "(`toolkits/make-no-mistakes-toolkit/scripts/opsx_living_standards.py`). "
         "No es una auditoría certificada. Las tres columnas de la tabla se **recalculan** "
         "en cada `/opsx-living` (no son historial append-only).",
         "",
