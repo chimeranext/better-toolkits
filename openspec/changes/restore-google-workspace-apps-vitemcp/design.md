@@ -68,14 +68,17 @@ set wiring (`mcp.js`, installers, setup adapter).
    `~/.config/google-workspace/rclone.conf` >
    `~/.config/rclone/rclone.conf`. Binary: `RCLONE_BIN` env >
    `~/.local/bin/rclone` > `rclone` on PATH.
-6. **Credentials precedence:** (a) the remote section's own
-   `client_id`/`client_secret` — child env untouched; (b) fallback
-   `google-oauth-client.json` (`installed.client_id/secret`) injected into
-   the child env as `RCLONE_DRIVE_CLIENT_ID`/`RCLONE_DRIVE_CLIENT_SECRET`
-   (rclone's documented env vars), never argv, never logged; (c) neither —
-   rclone defaults (shared client; README directs the own-client migration).
-   The fallback exists because existing deployments (including the reference
-   machine) rely on it; it is documented as the legacy path.
+6. **Credentials: section only, zero injection.** Early design had a
+   fallback injecting `google-oauth-client.json` via child env; live
+   verification killed it: the reference machine's stored token was issued
+   under rclone's shared client, and forcing the JSON's own client makes
+   refresh fail `unauthorized_client`, while the section alone works
+   (exit 0 with rclone's shared-client retirement NOTICE). The server
+   therefore injects nothing; users who need custom credentials put them in
+   the section (preferred, per rclone guidance) or in the harness env as
+   `RCLONE_DRIVE_CLIENT_ID`/`RCLONE_DRIVE_CLIENT_SECRET`, which rclone
+   honors natively — matching client to token issuer is the user's config
+   responsibility, exactly as with plain `rclone` CLI usage.
 7. **`copyto`/`deletefile` for single-file ops.** The old `copy` treated the
    destination as a directory (upload default created a folder named like
    the file) and `delete` on a file path deletes contents, not the file.
@@ -94,9 +97,13 @@ set wiring (`mcp.js`, installers, setup adapter).
 - **Advanced Protection accounts:** forum reports own unverified clients may
   be blocked for sensitive `drive` scope under APP. Out of server scope;
   noted in README as a known platform constraint.
-- **Env-visible fallback:** child-env injection is visible via
-  `/proc/<pid>/environ` to the same user only — strictly better than argv
-  (world-readable in `ps`), and only used when the section lacks credentials.
+- **Deployments on the old global-client setup:** remotes that relied on
+  the old server's argv `--drive-client-id/secret` stop getting that client
+  injected. If their stored token was issued under that client, they must
+  either put `client_id`/`client_secret` in the section + `rclone config
+  reconnect`, or set `RCLONE_DRIVE_*` in the harness env. Verified live:
+  forcing a mismatched client breaks refresh, so no injection is the only
+  safe default.
 - **`copyto` semantics change** vs the old server: downloads/uploads now
   target the exact path given. Callers passing directory paths to `upload`
   get file semantics; the `gdrive-mcp` command doc is updated accordingly.

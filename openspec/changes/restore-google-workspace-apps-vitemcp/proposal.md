@@ -33,11 +33,11 @@ to the existing `google-oauth-client.json` injected via child env only.
   exported `buildRcloneArgs()`; single-file ops use `copyto`/`deletefile` so
   the destination is the exact file path. No startup side effects (no
   fabricated verify, no interactive `rclone config`).
-- Credentials: never on argv or logged. Primary source is each remote's own
-  section in rclone.conf (per rclone guidance). If the section has no
-  `client_id`, fall back to `~/.config/google-workspace/google-oauth-client.json`
-  injected into the child process env as `RCLONE_DRIVE_CLIENT_ID` /
-  `RCLONE_DRIVE_CLIENT_SECRET`.
+- Credentials: never on argv or logged, and never injected by the server:
+  only each remote's own section in rclone.conf counts (per rclone guidance).
+  A live check proved that forcing the legacy `google-oauth-client.json`
+  client breaks token refresh (`unauthorized_client`) for tokens issued
+  under rclone's shared client, so that file is no longer read.
 - Re-register the server in the canonical set as `google-apps-multi-workspace`
   (7th stateless viteMCP server): bootstrap `canonicalServers()`, installers
   (opencode/cursor sh + ps1), publish script + tarball, setup docs, repo

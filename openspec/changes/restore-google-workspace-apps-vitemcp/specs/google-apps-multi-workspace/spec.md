@@ -51,20 +51,17 @@ exact file, not a directory.
 
 ### Requirement: Credentials stay out of argv and logs
 
-The server SHALL NOT pass `client_id`/`client_secret` as rclone CLI flags and
-SHALL NOT include credential values in result or error text. When the target
-remote's section defines no `client_id`, the server MAY fall back to
-`~/.config/google-workspace/google-oauth-client.json`, injecting the values
-into the child process environment as `RCLONE_DRIVE_CLIENT_ID` /
-`RCLONE_DRIVE_CLIENT_SECRET` only.
+The server SHALL NOT pass `client_id`/`client_secret` as rclone CLI flags, SHALL
+NOT include credential values in result or error text, and SHALL NOT inject
+client credentials into the child environment: the remote section's own
+`client_id`/`client_secret` in rclone.conf are the only source (plus whatever
+the harness process env already carries, which rclone honors natively).
+Forcing a client other than the token's issuer breaks refresh with
+`unauthorized_client`, so no legacy OAuth JSON fallback exists.
 
-#### Scenario: Section credentials take precedence without injection
-- **WHEN** the remote section already defines `client_id`
-- **THEN** the child environment receives no injected client credentials
-
-#### Scenario: Fallback injects by env, never argv
-- **WHEN** the remote section has no `client_id` and the OAuth client JSON exists
-- **THEN** argv contains no credential values and the child env contains the two `RCLONE_DRIVE_*` keys
+#### Scenario: No injection ever
+- **WHEN** a tool runs against a remote whose section defines `client_id`, or defines none
+- **THEN** the child env is exactly the server process env and argv contains no credential values
 
 #### Scenario: Errors never leak secrets
 - **WHEN** rclone exits non-zero
