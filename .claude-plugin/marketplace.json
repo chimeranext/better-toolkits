@@ -562,6 +562,33 @@
       ]
     },
     {
+      "name": "malware-analysis-toolkit",
+      "description": "Defensive analysis of malicious samples \u2014 isolated detonation in sandboxes, off-host emulation (Dumpulator, mwemu, Speakeasy), network-service simulation (FakeNet-NG), malicious-document inspection (Didier Stevens Suite, oletools), memory-dump analysis (MemProcFS, Volatility 3), YARA/YARA-X classification, and configuration extraction with Malduck. Samples run only in isolated, disposable environments.",
+      "version": "0.1.1",
+      "source": "./toolkits/malware-analysis-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "malware-analysis",
+        "malware",
+        "sandbox",
+        "emulation",
+        "memory-forensics",
+        "yara",
+        "yara-x",
+        "document-inspection",
+        "configuration-extraction"
+      ]
+    },
+    {
       "name": "pricing-strategies-toolkit",
       "description": "Pricing strategies that price the feature or outcome, not the seat \u2014 9 flat skills: anchor pricing on cost/value/competition, price by outcome/feature (core decision), channel fee stacks and market-data APIs (market inputs), pricing psychology, subscription health (Paddle/ProfitWell definitions), annual review-and-raise, cross-border pricing (operations). Extends pricing-strategist; does not replace it.",
       "version": "0.1.0",
