@@ -152,7 +152,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 3b. **Code-smells** — add the `code-smells` pre-commit hook (`detect_code_smells.py`,
     `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
 3c. **Git workflow hooks (githooks)** — run the installer from this clone:
-    `bash scripts/ci/install-git-workflow-hooks.sh <consumer-repo>` (vendors
+    `bash shared/bootstrap/scripts/install-git-workflow-hooks.sh <consumer-repo>` (vendors
     `shared/hooks/git/githooks/` into the consumer's tracked `.githooks/`,
     guard + pre-commit/pre-push + reminders + sandbox tests), then activate
     per clone with `--activate` or by instructing the user to run
@@ -160,12 +160,21 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     framework hooks installed in `.git/hooks`, the installer refuses
     (exit 3): report the conflict and integrate the guard as local
     pre-commit/pre-push entries (HITL) instead of shadowing them.
-3d. **BGI symlink gate** — for each linked consumer worktree, run the gate from this
-    clone against that worktree path:
-    `bash scripts/git-hooks/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
-    The gate resolves its catalog from this repo root and links only dependency
-    directories (`node_modules`, venvs). Ensure the consumer `.gitignore` covers
-    those patterns from the vendored catalog. Never symlink compiled outputs.
+3d. **BGI symlink gate** — vendor it into the consumer repo first:
+    `bash shared/bootstrap/scripts/install-bgi-gate.sh <consumer-repo>`
+    (copies the gate plus its catalog SSOT; refuses to overwrite differing
+    files without `--force`). Then, for each linked consumer worktree, run
+    the vendored gate against that worktree path:
+    `bash <consumer-repo>/scripts/git-hooks/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
+    It links only dependency directories (`node_modules`, venvs). Ensure the
+    consumer `.gitignore` covers those patterns from the vendored catalog.
+    Never symlink compiled outputs.
+3e. **Sweep engine** — vendor the executable engine into the consumer repo:
+    `bash shared/bootstrap/scripts/install-sweep.sh <consumer-repo>`
+    (copies `sweep-unstaged` and `opsx-sync-apply` sh/ps1 into its
+    `scripts/ci/`). The slash-command protocol stays in better-toolkits and
+    arrives via the skill install; the vendored engine is what the command
+    executes inside the project.
 4. For OpenCode, run or guide `npx @chimeranext/better-toolkits setup` (same protocol. Use `--yes` only when user pre-approved).
 5. Never use `2>/dev/null` or bare `2>&1` without a log file — stderr hooks doctrine applies to the agent too.
 6. **Assurance local** — invoke `/assurance-local-setup` (`scripts/assurance-local-setup/ensure-local-hooks.sh` + `prepare-typecheck-deps.sh`).
@@ -186,9 +195,10 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 9. **Githooks probe** — `bash .githooks/tests/test-guard-merged-branch.sh` → 5 ok
    (run in the consumer repo after step 3c; before vendoring, run the SSOT copy
    under `shared/hooks/git/githooks/tests/` and report the vendoring as GAP).
-10. **Sweep probe** — run the sweep engine; the main worktree on `dev` must not be
-    flagged for missing PR coverage (long-lived bases `main`/`dev` are exempt;
-    uncommitted/unpushed/drift still count).
+10. **Sweep probe** — run the vendored sweep engine
+    (`bash <consumer-repo>/scripts/ci/sweep-unstaged.sh`); the main worktree
+    on `dev` must not be flagged for missing PR coverage (long-lived bases
+    `main`/`dev` are exempt; uncommitted/unpushed/drift still count).
 11. **Profile probe** — the installed better profile contains the canonical rules:
     main working tree on `dev`, post-merge deletion on both sides, and merge
     commits for PR merges (grep the synced `better.md` per harness).
@@ -222,10 +232,11 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - Ruleset `main-founders-only` on `refs/heads/main`: `allowed_merge_methods=["merge"]`,
      without `required_linear_history` (MPH).
    - **Provision script (primary, idempotent):**
-     `bash scripts/ci/provision-dev-branch.sh --repo <owner>/<repo>` — creates
-     `dev` if missing, sets the default branch, creates the `dev` ruleset if
-     missing, then audits. Run it inside a clone of the target repo. Manual
-     fallback for each step:
+     `bash shared/bootstrap/scripts/provision-dev-branch.sh --repo <owner>/<repo> --dir <target-clone>`
+     — creates `dev` if missing, sets the default branch, creates the `dev`
+     ruleset if missing, then audits. `--dir` selects the target clone used
+     for the push step, so it can run from this clone against any repo.
+     Manual fallback for each step:
    - **Create `dev` if missing** (idempotent): if
      `gh api repos/<owner>/<repo>/branches/dev` returns 404, run
      `git fetch origin main && git push origin origin/main:refs/heads/dev`.

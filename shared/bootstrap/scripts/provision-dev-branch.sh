@@ -2,7 +2,7 @@
 # provision-dev-branch.sh — provision the canonical GGT integration branch.
 #
 # Idempotent. Run inside a clone of the target repo:
-#   bash scripts/ci/provision-dev-branch.sh --repo OWNER/REPO [--from main]
+#   bash shared/bootstrap/scripts/provision-dev-branch.sh --repo OWNER/REPO [--from main] [--dir TARGET_DIR]
 #
 # Steps:
 #   1. Create and push `dev` from origin/<from> when missing.
@@ -14,11 +14,13 @@ set -u
 
 REPO=""
 FROM="main"
+DIR="."
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) REPO="${2:-}"; shift 2 ;;
     --from) FROM="${2:-}"; shift 2 ;;
-    -h|--help) echo "usage: $0 --repo OWNER/REPO [--from main]"; exit 0 ;;
+    --dir) DIR="${2:-}"; shift 2 ;;
+    -h|--help) echo "usage: $0 --repo OWNER/REPO [--from main] [--dir TARGET_DIR]"; exit 0 ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
@@ -31,8 +33,8 @@ trap 'rm -rf "$TMPD"' EXIT
 DEV_NAME="$(gh api "repos/$REPO/branches/dev" --jq .name || true)"
 if [ -z "$DEV_NAME" ]; then
   echo "provision: dev missing — creating from origin/$FROM"
-  git fetch origin "$FROM"
-  git push origin "origin/$FROM:refs/heads/dev"
+  git -C "$DIR" fetch origin "$FROM"
+  git -C "$DIR" push origin "origin/$FROM:refs/heads/dev"
 else
   echo "provision: dev exists ($DEV_NAME)"
 fi
@@ -82,8 +84,16 @@ esac
 
 # 4. audit when the sibling script ships with this clone
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -f "$SCRIPT_DIR/audit-repo-gitflow.sh" ]; then
-  bash "$SCRIPT_DIR/audit-repo-gitflow.sh" --repo "$REPO" --require-dev
+BTK_ROOT=""
+for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
+  cand_abs="$(cd "$cand" && pwd)"
+  if [ -f "$cand_abs/scripts/ci/audit-repo-gitflow.sh" ]; then
+    BTK_ROOT="$cand_abs"
+    break
+  fi
+done
+if [ -n "$BTK_ROOT" ]; then
+  bash "$BTK_ROOT/scripts/ci/audit-repo-gitflow.sh" --repo "$REPO" --require-dev
   exit $?
 fi
 echo "provision: done (audit script not found next to this script; run it separately)"

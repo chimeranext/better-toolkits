@@ -2,7 +2,7 @@
 # install-git-workflow-hooks.sh — vendor the GGT git hooks into a project repo.
 #
 # Usage:
-#   bash scripts/ci/install-git-workflow-hooks.sh <target-repo> [--activate]
+#   bash shared/bootstrap/scripts/install-git-workflow-hooks.sh <target-repo> [--activate]
 #
 # Copies shared/hooks/git/githooks/ into <target-repo>/.githooks/ (tracked in
 # the project, like PuraVida's .githooks). With --activate it also runs
@@ -18,9 +18,18 @@ if [ "${2:-}" = "--activate" ]; then ACTIVATE=1; fi
 [ -d "$TARGET" ] || { echo "error: target repo not found: $TARGET" >&2; exit 2; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BTK_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# Resolve the better-toolkits root from either supported location:
+# shared/bootstrap/scripts/ (this file) or scripts/ci/ (legacy copy).
+BTK_ROOT=""
+for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
+  cand_abs="$(cd "$cand" && pwd)"
+  if [ -d "$cand_abs/shared/hooks/git/githooks" ]; then
+    BTK_ROOT="$cand_abs"
+    break
+  fi
+done
+[ -n "$BTK_ROOT" ] || { echo "error: cannot locate better-toolkits root from $SCRIPT_DIR" >&2; exit 2; }
 SRC="$BTK_ROOT/shared/hooks/git/githooks"
-[ -d "$SRC" ] || { echo "error: githooks SSOT not found at $SRC" >&2; exit 2; }
 
 EXISTING_PATH="$(git -C "$TARGET" config --get core.hooksPath || true)"
 if [ -n "$EXISTING_PATH" ] && [ "$EXISTING_PATH" != ".githooks" ]; then

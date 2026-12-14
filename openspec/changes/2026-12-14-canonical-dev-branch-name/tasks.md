@@ -13,3 +13,4 @@
 - [x] Wire cascade into initial-setup: githooks vendoring (Phase 5), probes (Phase 6), explicit `dev` provisioning and docs alignment (Phase 7b).
 - [x] Block rebase and bare PR merges mechanically in the shared shell detector (SSOT plus vendored copies and tests).
 - [x] Add idempotent provision, githooks installer, and branch-name checker scripts; dogfood each one.
+- [x] Ship cascade installers under `shared/bootstrap/scripts/` (githooks, BGI gate, sweep engine, provision) so projects receive them via the bootstrap plugin instead of self-control scripts only; dogfood vendoring in a sandbox repo.
