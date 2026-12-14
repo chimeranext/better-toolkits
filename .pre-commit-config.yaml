@@ -41,6 +41,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: check-sss-shims
+        name: SSS shim placement and body shape (shrink-only baseline)
+        entry: python3 .github/scripts/check-sss-shims.py
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: skills-catalog-check-postcommit
         name: skills catalog post-commit advisory
         entry: python3 .github/scripts/check-skills-catalog-advisory.py
