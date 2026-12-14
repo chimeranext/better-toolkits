@@ -234,3 +234,11 @@ reproduced as the new shim pointer (same link target).
   byte-identical rule, after which both migrate trivially.
 - The final commit hash is not listed above (a commit cannot contain
   its own hash); it is reported to the controller with this branch.
+
+## Controller follow-up (post-subagent)
+
+- Quoted both blocked descriptions as folded block scalars (`description: >`).
+  YAML parses again. Migrated both skills with the same deterministic script.
+- Baseline regenerated at 0 entries. Gate: 513 skills, 0 violations.
+- Branch rebased onto `origin/dev` after PR #214 merged. Gate, catalog,
+  and make-no-mistakes validation re-verified green post-rebase.
