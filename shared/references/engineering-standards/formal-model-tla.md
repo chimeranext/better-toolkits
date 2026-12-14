@@ -1,4 +1,4 @@
-# TFM — Formal Model TLA+ (doctrina)
+# TFM — Formal Model TLA+ (doctrine)
 
 ## Purpose
 

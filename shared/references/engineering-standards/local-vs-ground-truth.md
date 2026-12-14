@@ -1,4 +1,4 @@
-# LTGT — Local Truth is not Ground Truth (doctrina)
+# LTGT — Local Truth is not Ground Truth (doctrine)
 
 ## Purpose
 

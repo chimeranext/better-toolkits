@@ -33,8 +33,9 @@ A worktree is ignorable because it is rebuildable from its branch. If a worktree
 Create each worktree from a fresh base (`git fetch origin dev` first; branch
 from `origin/dev`). When its PR merges, unlink it: remove the worktree and
 delete the branch locally and remotely, except long-lived `main`/`dev`.
-Remote auto-delete only covers the remote ref; local refs and worktree
-directories never delete themselves.
+Remote auto-delete only covers the remote ref (repo setting
+`delete_branch_on_merge=true`: lo setea el provisioner GGT y lo aserta su
+audit); local refs and worktree directories never delete themselves.
 
 ### 6. Evidence home
 

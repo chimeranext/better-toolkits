@@ -1,4 +1,4 @@
-# BGI — Build-Artifact Gitignore (doctrina)
+# BGI — Build-Artifact Gitignore (doctrine)
 
 ## Purpose
 
