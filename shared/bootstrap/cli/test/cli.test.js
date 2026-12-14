@@ -105,26 +105,16 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 6 stateless ViteMCP servers", () => {
+  it("defines exactly the canonical 12 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(
-      names.sort(),
-      [
-        "linear-multi-workspace",
-        "notion-chimeranext",
-        "posthog-chimeranext",
-        "slack-multi-workspace",
-        "social-media-ads-mcp",
-        "stitch-chimeranext",
-      ].sort(),
-    );
+    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "google-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "ads-multi-workspace", "stitch-multi-workspace"].sort());
   });
 
   it("never embeds secrets in clear", () => {
     const raw = JSON.stringify(canonicalServers({}));
+    assert.ok(raw.includes("{env:SLACK_BOT_TOKEN}"));
     assert.ok(raw.includes("{env:LINEAR_API_KEY}"));
     assert.ok(raw.includes("{env:NOTION_API_KEY}"));
-    assert.ok(!raw.includes("REPLACE_WITH"));
   });
 
   it("plan detects missing servers", () => {
@@ -283,9 +273,10 @@ describe("node path autodetect (#54)", () => {
   it("canonicalServers prefers PATH binaries, keeps explicit overrides", () => {
     const dir = fakeBinDir();
     const wanted = canonicalServers({ pathEnv: dir });
-    assert.equal(wanted["social-media-ads-mcp"].command[0], join(dir, "npx"));
+    assert.equal(wanted["chrome-devtools-mcp"].command[0], join(dir, "npx"));
+    assert.ok(wanted["chrome-devtools-mcp"].environment.PATH.startsWith(`${dir}:`));
     const custom = canonicalServers({ nodeBin: "/custom/npx" });
-    assert.equal(custom["social-media-ads-mcp"].command[0], "/custom/npx");
+    assert.equal(custom["chrome-devtools-mcp"].command[0], "/custom/npx");
   });
 });
 

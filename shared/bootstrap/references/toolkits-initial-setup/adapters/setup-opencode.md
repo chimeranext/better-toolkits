@@ -258,18 +258,20 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 6 stateless ViteMCP servers (the local better-toolkits
-   set below) into `mcp.servers` — idempotent merge, secrets only as `{env:}` refs.
-   CLI: `setup install`.
-   Browser-OAuth servers still need the user's `/mcps`
-   sign-in afterwards; that step is never automatable.
+7. Wire the canonical 12 MCP servers into `mcp.servers` (SSOT: `shared/mcp/*` +
+   `canonicalServers()` in `shared/bootstrap/cli/lib/mcp.js`) — idempotent merge,
+   secrets only as `{env:}` refs. CLI: `setup install [--slack-client-id <id>]`.
+   The 7 workspace-scoped servers use the `-multi-workspace` suffix and local
+   ViteMCP runtimes from `shared/mcp/*`; the 5 non-workspace servers keep their
+   plain names (`chrome-devtools-mcp`, `context7`, `deepwiki`, `open-ontologies`, `dart`).
+   Browser-OAuth servers (when a remote/OAuth variant is configured) still need
+   the user's `/mcps` sign-in afterwards; that step is never automatable.
    For Slack specifically, after wiring the server run §8–§10 of
    `opencode-mcp-config/protocol.md` **to completion and without exceptions**
    (fresh OAuth flow, `mcp list`/`debug`, kill any hung auth, verify
    `echo ${#SLACK_MCP_CLIENT_SECRET}` > 0, `opencode service restart`,
    relaunch with inherited env — no `2>/dev/null`, no HTTPS downgrade, no
-   skipped steps). This is mandatory, not a HITL option; only `linear`
-   falls back to a manual `/mcps` sign-in.
+   skipped steps). This is mandatory, not a HITL option.
 
    **Setup flow (agent-facing, Slack MCP):** before doing anything, ask the user
    one clean question with exactly these two options — never the technical
@@ -393,23 +395,31 @@ Reference: [chrome-devtools-mcp README](https://github.com/ChromeDevTools/chrome
 
 ## Canonical MCP set (SSOT — do not invent other lists)
 
-Every OpenCode session must converge on exactly these servers. This section
-exists because sessions diverged (one claimed `/toolkits-initial-setup`
-defines no MCP list — true at the time — while the user asserted five).
-The list below is now the single source of truth.
+Every OpenCode session must converge on exactly these 12 servers. The code SSOT is
+`canonicalServers()` in `shared/bootstrap/cli/lib/mcp.js`; each server has a
+versioned entry under `shared/mcp/<name>/`. `~/.config/opencode/opencode.json` is a
+replica (generated/merged by `setup install`), not the source of truth.
 
 | Server | Type | Config | Auth |
 |---|---|---|---|
-| `notion-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY: "{env:NOTION_API_KEY}"` — official Notion server (native remote notion is NOT canonical) | integration token (`/secret-input`) |
-| `linear-multi-workspace` | local `node ~/.local/share/better-toolkits/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY: "{env:LINEAR_API_KEY}"` | API key |
-| `slack-multi-workspace` | local `node ~/.local/share/better-toolkits/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}"` | bot token |
-| `posthog-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST` / `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` env refs | personal API key |
-| `social-media-ads-mcp` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/social-media-ads-mcp/src/server.ts` | vendor API keys via env | vendor keys |
-| `stitch-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` env refs | GCP project |
+| `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY` via `{env:}` |
+| `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
+| `google-multi-workspace` | local (ViteMCP) | `node shared/mcp/google-workspace-apps/server.js` | local rclone/OAuth config (no secret in JSON) |
+| `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY` via `{env:}` |
+| `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
+| `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
+| `ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
+| `chrome-devtools-mcp` | local (external runtime) | `npx -y chrome-devtools-mcp@latest` (abs npx path) + `environment.PATH` with node bin dir | none |
+| `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |
+| `deepwiki` | remote (external) | `https://mcp.deepwiki.com/mcp` | none for public repos (private repos use Devin endpoint + env key) |
+| `open-ontologies` | local (external runtime) | `~/.local/bin/open-ontologies serve` | none |
+| `dart` | local (external runtime) | `~/flutter/bin/dart mcp-server --force-roots-fallback` | none |
 
 Rules:
+- Multi-workspace servers keep the `-multi-workspace` suffix; the 5 non-workspace servers keep their plain names.
+- Server key must be exactly `chrome-devtools-mcp` (never shortened).
 - Secrets only via `{env:VAR}` + 0600 env files (`/secret-input` → `/secret-use` → `/secret-clear`); never in clear JSON, chat, or logs.
-- Only stateless ViteMCP servers are canonical; remote OAuth servers (native notion/slack/linear) are NOT wired by setup.
+- Remote-without-key is acceptable where the vendor allows anonymous limits (context7); do not invent API keys.
 
 ## Deprecated command
 

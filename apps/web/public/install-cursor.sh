@@ -185,7 +185,7 @@ def upsert(name, entry):
     return "kept"
 
 actions = []
-actions.append(upsert("notion-chimeranext", {
+actions.append(upsert("notion-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/notion-chimeranext/server.js"],
     "env": {"NOTION_API_KEY": "${env:NOTION_API_KEY}"},
@@ -200,7 +200,7 @@ actions.append(upsert("slack-multi-workspace", {
     "args": [f"{dest}/slack-chimeranext/server.js"],
     "env": {"SLACK_BOT_TOKEN": "${env:SLACK_BOT_TOKEN}"},
 }))
-actions.append(upsert("posthog-chimeranext", {
+actions.append(upsert("posthog-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/posthog-chimeranext/server.js"],
     "env": {
@@ -209,11 +209,11 @@ actions.append(upsert("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "${env:POSTHOG_PROJECT_ID}",
     },
 }))
-actions.append(upsert("social-media-ads-mcp", {
+actions.append(upsert("ads-multi-workspace", {
     "command": "npx",
     "args": ["-y", "tsx", f"{dest}/social-media-ads-mcp/src/server.ts"],
 }))
-actions.append(upsert("stitch-chimeranext", {
+actions.append(upsert("stitch-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/stitch-chimeranext/server.js"],
     "env": {

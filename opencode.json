@@ -1,7 +1,7 @@
 {
   "mcp": {
     "servers": {
-      "social-media-ads-mcp": {
+      "ads-multi-workspace": {
         "type": "local",
         "command": [
           "npx",
@@ -10,7 +10,7 @@
           "shared/mcp/social-media-ads-mcp/src/server.ts"
         ]
       },
-      "notion-chimeranext": {
+      "notion-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -20,7 +20,7 @@
           "NOTION_API_KEY": "{env:NOTION_API_KEY}"
         }
       },
-      "posthog-chimeranext": {
+      "posthog-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -43,7 +43,7 @@
           "LINEAR_API_KEY": "{env:LINEAR_API_KEY}"
         }
       },
-      "stitch-chimeranext": {
+      "stitch-multi-workspace": {
         "type": "local",
         "command": [
           "node",
