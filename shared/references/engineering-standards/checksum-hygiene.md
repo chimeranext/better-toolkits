@@ -38,7 +38,7 @@ setup scripts.**
 
 ## The linter
 
-`scripts/lint/detect_hardcoded_checksum.py` scans the bootstrap setup scripts
+`shared/scripts/lint/detect_hardcoded_checksum.py` scans the bootstrap setup scripts
 (`shared/bootstrap/scripts/setup-*.sh`) for bare 64-hex sha256 constants:
 
 - It matches 64-hex-character constants in an assignment-like context (the
@@ -52,13 +52,13 @@ setup scripts.**
 ### Wiring (pre-commit / pre-push gates)
 
 - `.pre-commit-config.yaml` declares the local hook `no-hardcoded-checksum`,
-  entry `python3 scripts/lint/detect_hardcoded_checksum.py`, scoped by `files`
+  entry `python3 shared/scripts/lint/detect_hardcoded_checksum.py`, scoped by `files`
   to `^shared/bootstrap/scripts/setup-.*\.sh$`.
 - Because the hook declares no `stages` restriction, it runs at every enabled
   stage: **pre-commit** (`pre-commit install`) and **pre-push**
   (`pre-commit install --hook-type pre-push`). A blocked push prints the deny
   reason to stderr and exits non-zero, aborting the push.
-- The git pre-push hook `scripts/git-hooks/pre-push-marketplace-versions.sh`
+- The git pre-push hook `shared/hooks/git/pre-push-marketplace-versions.sh`
   additionally runs the stale-shims linter; checksum detection itself is carried
   by the pre-commit framework hook above.
 

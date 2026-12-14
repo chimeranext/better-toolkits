@@ -13,9 +13,16 @@ tracked tree. Every repo vendors the ignore patterns from the canonical catalog
    `vendored-gitignore.toml` (venv, node_modules, target, build, caches). The
    catalog is the single source of truth; repos do not hand-author divergent
    ignore lists.
-2. **The symlink build-artifact policy.** Build artifacts (dist, target, build,
-   out) are either gitignored or symlinked out of the tracked tree. They are
-   never committed as first-class content.
+2. **The symlink build-artifact policy.** Build artifacts are gitignored and
+   never committed as first-class content. Only dependency directories
+   (`node_modules`, venvs) may be shared across worktrees via symlink.
+   Compiled outputs (`dist`, `target`, `build`, `out`, `.next`, `bin`, `obj`)
+   always stay local to the worktree: relocated artifacts resolve modules by
+   ancestor paths and fail far from the cause (`ERR_MODULE_NOT_FOUND`).
+   Cache entries created as symlinks to the shared cache are ignored with
+   slash-less catalog patterns (trailing-slash patterns do not match symlink
+   files) and must never be tracked; subordinate scratch notes
+   (`subordinate-*.md`) follow the same untracked rule.
 3. **Local/per-project files are not committed.** `.env`, `.env.*`, slack
    config, and local-only design-history directories (`.private/`) are ignore
    patterns; every contributor keeps their own copy.
@@ -54,8 +61,8 @@ slack-config.json
 
 - Vendor: `assurance-repo-setup` writes the repo's `.gitignore` by rendering the
   catalog (`vendored-gitignore.toml`).
-- Symlink policy: build-artifact directories are symlinked to a gitignored
-  location rather than committed.
+- Symlink policy: dependency directories (`node_modules`, venvs) are symlinked
+  to a gitignored shared cache; compiled outputs stay local (gitignored).
 - Audit: a repo-health check (RDP family or CI) verifies no tracked build
   artifact exists and the `.gitignore` covers the catalog.
 
@@ -76,8 +83,9 @@ The symlink doctrine needs an enforcement point. When a git worktree is created,
 its checkout has no `node_modules`/`dist`. Without a gate, the first build in
 the fresh worktree fails with `ERR_MODULE_NOT_FOUND` (a Jidoka stop we paid).
 
-- **Gate:** `scripts/git-hooks/worktree-symlink-build-artifacts.sh` symlinks a
-  worktree's `node_modules` to a shared, gitignored cache
+- **Gate:** `shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh` symlinks a
+  worktree's dependency dirs (`node_modules`, venvs) to a shared, gitignored
+  cache. It never relocates compiled outputs.
   (`~/.cache/better-toolkits/node_modules-<hash>`). Invoke it from a
   `post-checkout` / `post-worktree` hook.
 - **Relation to WTD:** `worktree-discipline.md` declares worktrees transient and

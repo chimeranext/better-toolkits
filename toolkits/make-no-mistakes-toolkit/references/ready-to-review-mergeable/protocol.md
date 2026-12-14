@@ -104,7 +104,7 @@ flowchart TD
 - **§2c `/assurance:e2e-test-builder` is mandatory** after aggregate §2b PASS — not optional for implementers. It materializes or extends `test-suite.json` from the testing pillar output (convention record + gates + scenario gaps).
 - **RACI (implementer vs QA):** implementers **do not** run **`/assurance:e2e-test-runner`** or **`/assurance:e2e-test-preview`** inside this command. Those are **QA analyst** steps after stage promotion (e.g. re-run Kiwi, execute the manifest). Preview is visual inspection, not an exit gate here.
 - `Remote gate pass?` is **§3c**. **`yes`** means §3b finished and the pass contract holds before §5. It is not a shortcut that skips tagging bots.
-- **§5b `/dogfood` verify** runs after §5 handoff: the restrictions script (`restrictions-check-ready-to-review-mergeable.sh`) exits 0, the protocol `Evidence format` section is present, `0 PENDING`, and no stale `/home/kvttvrsis` hardcodes remain in source. If any step fails → BLOCKED; do not claim ready.
+- **§5b `/dogfood` verify** runs after §5 handoff: the restrictions script (`toolkits/make-no-mistakes-toolkit/scripts/restrictions-check-ready-to-review-mergeable.sh`) exits 0, the protocol `Evidence format` section is present, `0 PENDING`, and no stale `/home/kvttvrsis` hardcodes remain in source. If any step fails → BLOCKED; do not claim ready.
 
 **Assurance liveness on PR:** default pillar config is **`skip`** (`readyToReview.assurance.pillars.liveness: "skip"`) — observability runs on schedule/daemon, not every PR. Set `required` only when the consumer repo opts in; the diagram still shows the branch when opted in.
 
@@ -116,7 +116,7 @@ flowchart TD
 | 2 | §2 `/implement` → Phase 3 **step 12** only | PR exists, CI green, mergeable; **steps 9–10 not run here** |
 | 3 | §2b `/assurance:triage pr` | **PASS** (or explicit config waiver). Testing output names the convention record and the gates that ran. |
 | 3b | §2c `/assurance:e2e-test-builder` | Suite written from that testing output. Do **not** run `/assurance:e2e-test-runner` here. |
-| 3c | §2d Stack/superset scope (fail-closed) | `scripts/ci/check-pr-stack-scope.sh` exits 0 (no accidental superset/undeclared stack). If FAIL/BLOCKED: retarget to declare real stack or resolve scope; do not proceed to §3. |
+| 3c | §2d Stack/superset scope (fail-closed) | `toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh` exits 0 (no accidental superset/undeclared stack). If FAIL/BLOCKED: retarget to declare real stack or resolve scope; do not proceed to §3. |
 | 4 | §3 Remote review | **§3b execute** then **§3c gate** = **yes** when remote is available |
 | 5 | §4a Gate fallback (local) | **Only** when §3c = `no, remote unavailable per §4a` |
 | 5b | §4b On-demand adversarial review (optional HITL) | Anytime the **human** asks — **does not** replace §3 or §4a for exit |
@@ -138,18 +138,18 @@ Implement-centric flow (same split, no duplicate steps 9–10):
 
 ### GGT awareness — merge method by target branch
 
-The merge method is **selected by the target branch** (GitFlow + trunk-based):
+The merge method is **always a merge commit** (GitFlow + trunk-based):
 
 | Target branch | Expected method | Why |
 | --- | --- | --- |
-| `develop` | **rebase** (linear) | feature→develop integration keeps linear history (GGT) |
-| `main` | **merge commit** | develop→main release lands as a merge commit (first-parent traceability) |
-| any | **never squash** | NSQ: `allow_squash_merge=false` everywhere |
+| `dev` | **merge commit** | feature→dev lands with first-parent traceability; approvals stay interpretable |
+| `main` | **merge commit** | dev→main release lands as a merge commit (first-parent traceability) |
+| any | **never rebase/squash PR merges** | NSQ + merge discipline; local rebase only updates a branch |
 
 This command never merges (exit = human review handoff). The §5 handoff and
 the expected merge method must state which method the human reviewer will use on
-GitHub: rebase for `develop`, merge commit for `main`. Never offer or expect
-squash.
+GitHub: merge commit (`--merge`) for `dev` and for `main`. Never offer or
+expect rebase or squash PR merges.
 
 ---
 
@@ -368,16 +368,16 @@ Output must list every step (§1 → §5) with PASS/FAIL/PROGRESS/BLOCKED per pi
 §2b ASSURANCE → PASS/FAIL paso a paso (normative order testing → security → governance → liveness; STOP first BLOCKED; no silent skips)
 §2c E2E BUILDER → PASS/FAIL (suite from testing; /assurance:e2e-test-builder; NOT runner — QA stage)
 §3a PRECOND → PASS/FAIL (Ready for review; .claude/.implement-prs; clean base; CI checks green — failing required checks routed via /ci-checks-verify)
-§3b EXECUTE → PASS/FAIL (execute remote; tag bots; wait verdict; fix/push/re-tag; never skip when available; BLOCKED if not executed; restrictions-check-ready-to-review-mergeable.sh exits 1)
+§3b EXECUTE → PASS/FAIL (execute remote; tag bots; wait verdict; fix/push/re-tag; never skip when available; BLOCKED if not executed; toolkits/make-no-mistakes-toolkit/scripts/restrictions-check-ready-to-review-mergeable.sh exits 1)
 §3c GATE → PASS/FAIL (APPROVED + 0 blockers + 0 P1 + 0 P2; BLOCKED if contract not met; NEVER §4a/§4b bypass when remote available)
 §4a FALLBACK → DOCUMENTED (only when remote unavailable; never claim §5 without §3 green or documented §4a)
 §4b ADVERSARIAL → OPTIONAL HITL (advisory only; never substitutes §3)
 §5 HANDOFF → BLOCKED until entry met (In Review; PR URL + verdict + human review; NEVER merge; NEVER Done; delete .claude/.implement-prs)
-Hard rules embedded: one tracker ID; §2b order fixed; §2c mandatory after §2b PASS; §3b before §3c; §3c green or §4a documented for §5; placeholders `REPLACE_WITH_*`; restrictions enforced (`restrictions-ready-to-review-mergeable.json` + `restrictions-check-ready-to-review-mergeable.sh` + `opencode-plugin.ts` + `claude-pre-bash.sh` / `cursor-before-shell.sh`).
+Hard rules embedded: one tracker ID; §2b order fixed; §2c mandatory after §2b PASS; §3b before §3c; §3c green or §4a documented for §5; placeholders `REPLACE_WITH_*`; restrictions enforced (`toolkits/make-no-mistakes-toolkit/scripts/restrictions-ready-to-review-mergeable.json` + `toolkits/make-no-mistakes-toolkit/scripts/restrictions-check-ready-to-review-mergeable.sh` + `opencode-plugin.ts` + `claude-pre-bash.sh` / `cursor-before-shell.sh`).
 
 ## SSOT correction note — verify remote reviewers are installed before assuming remote available (§3b error fixed)
 
-Before running §3b (tag bots), verify the repo actually has remote reviewers configured (`.github/` must contain bot review config such as `.greptile/`, `.coderabbit/`, or equivalent). If none exist, `remote unavailable` applies — do NOT tag non-existent bots; proceed to §4a (documented fallback: `/local-pr-review` via heimdall) then §4b (advisory adversarial review). The silent error in previous execution was assuming remote was available (`.reviews[*]`) without checking `.github/workflows/` for bot reviewers; after tagging, `.reviews[*]` returned `[]` confirming no bot reviewers installed. Restrictions file (`restrictions-ready-to-review-mergeable.json`) reflects this with `§3c: BLOCKED (remote unavailable)` and `§4b: PASS`. Nomenclature: `§4a` requires posted evidence (`review:ci`, GITHUB_TOKEN) — NOT `review:diff` (local-only, no gate evidence); `§4b` = advisory local (`review:diff`). Silent error fixed: `review:ci` is correct for §4a, `review:diff` is advisory-only for §4b.
+Before running §3b (tag bots), verify the repo actually has remote reviewers configured (`.github/` must contain bot review config such as `.greptile/`, `.coderabbit/`, or equivalent). If none exist, `remote unavailable` applies — do NOT tag non-existent bots; proceed to §4a (documented fallback: `/local-pr-review` via heimdall) then §4b (advisory adversarial review). The silent error in previous execution was assuming remote was available (`.reviews[*]`) without checking `.github/workflows/` for bot reviewers; after tagging, `.reviews[*]` returned `[]` confirming no bot reviewers installed. Restrictions file (`toolkits/make-no-mistakes-toolkit/scripts/restrictions-ready-to-review-mergeable.json`) reflects this with `§3c: BLOCKED (remote unavailable)` and `§4b: PASS`. Nomenclature: `§4a` requires posted evidence (`review:ci`, GITHUB_TOKEN) — NOT `review:diff` (local-only, no gate evidence); `§4b` = advisory local (`review:diff`). Silent error fixed: `review:ci` is correct for §4a, `review:diff` is advisory-only for §4b.
 
 ## Deprecated: branch-only mode
 

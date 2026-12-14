@@ -13,6 +13,6 @@ metadata:
 
 Read and follow [`references/sweep-pending-opsx/protocol.md`](../references/sweep-pending-opsx/protocol.md) (protocol SSOT).
 
-Engine: `scripts/ci/sweep-pending-opsx.sh` (in this repo).
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh` (in this repo).
 
 $ARGUMENTS is a repo path (default: current directory).

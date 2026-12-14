@@ -15,7 +15,7 @@ The sweep audits every worktree in the repository. This includes the main checko
 2. **Unpushed** — commits exist that are not on `origin/<branch>`.
 3. **PR coverage** — the branch has no open, non-draft, mergeable pull request.
 
-The sweep also detects OpenSpec drift. Active changes have delta specs at `openspec/changes/<change>/specs/**/spec.md`. The sweep checks whether main specs reflect these deltas. If not, the sweep applies a mandatory sync. It never leaves drift behind. The shared engine `scripts/ci/opsx-sync-apply.sh` (bash) or `opsx-sync-apply.ps1` (PowerShell) runs the sync.
+The sweep also detects OpenSpec drift. Active changes have delta specs at `openspec/changes/<change>/specs/**/spec.md`. The sweep checks whether main specs reflect these deltas. If not, the sweep applies a mandatory sync. It never leaves drift behind. The shared engine `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh` (bash) or `opsx-sync-apply.ps1` (PowerShell) runs the sync.
 
 ## What it does not do
 
@@ -34,10 +34,10 @@ The sweep prints one block per worktree. Each block shows branch, origin-branch,
 ## Usage
 
 ```bash
-bash scripts/ci/sweep-unstaged.sh            # text mode
-bash scripts/ci/sweep-unstaged.sh --json     # one JSON object per worktree
+bash toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh  # text mode
+bash toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh --json  # one JSON object per worktree
 # Windows / PowerShell:
-pwsh -File scripts/ci/sweep-unstaged.ps1
+pwsh -File toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.ps1
 ```
 
 Stderr is never discarded. Capture both streams in one log file, combined into a single sink.

@@ -263,7 +263,7 @@ the other five because it consumes their confirmed findings.
 - Each family SHALL be backed by a Specula (TLA+) model that proves its
   detector invariant (e.g. "no duplicated logical column", "no outward
   dependency", "every pattern owns ≥1 tracked file"). The TLA+ models live under
-  `scripts/tla/` (existing precedent: `BranchDefault.tla`,
+  `shared/references/tla/` (existing precedent: `BranchDefault.tla`,
   `AdoptionOrder.tla`), installed via `shared/bootstrap/scripts/setup-specula.sh`
   (see `formal-model-tla.md`). A family without a passing TLA+ model is
   **draft**, not validated.

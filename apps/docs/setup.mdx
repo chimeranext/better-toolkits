@@ -79,7 +79,7 @@ Produce explicit **diffs** and command lists:
   `hooks.json` matcher `mcp__.*linear.*__save_issue`), Cursor `adapters/cursor-before-shell.sh`,
   OpenCode plugin `adapters/opencode-bilingual.ts`, and CLI fallback `tooluse/enforce-bilingual.sh`.
   (MANDATORY: not opt-in. It does not read `.claude/config/hygiene-hooks.json`.)
-- **Code-smells detector** — add the `code-smells` pre-commit hook (`scripts/lint/detect_code_smells.py`,
+- **Code-smells detector** — add the `code-smells` pre-commit hook (`shared/scripts/lint/detect_code_smells.py`,
   `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
 - **Auto-update plugin (default ON)** — install the OpenCode discovery-dir plugin
   `better-toolkits-auto-update` + its mode sidecar. Register the Cursor `workspaceOpen`
@@ -140,7 +140,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     pre-hook in Claude's `hooks.json` (matcher `mcp__.*linear.*__save_issue`). Register the adapter
     `cursor-before-shell.sh` under `.cursor/hooks/`. Register the plugin `opencode-bilingual.ts` in the
     OpenCode plugins folder. Register `enforce-bilingual.sh` as a tooluse guard (via
-    `scripts/ci/install-tooluse-guards.sh`).
+    `shared/bootstrap/scripts/install-tooluse-guards.sh`).
 3b. **Code-smells** — add the `code-smells` pre-commit hook (`detect_code_smells.py`,
     `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
 4. For OpenCode, run or guide `npx @chimeranext/better-toolkits setup` (same protocol. Use `--yes` only when user pre-approved).
@@ -159,7 +159,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 6. **Assurance local** — `cd shared/hooks && npm run typecheck` passes. Git hooks active.
 
 7. **Bilingual probe** — run `python3 shared/hooks/bilingual/detect.py --body "x"` → exit 2. Verify each harness registers the matcher/plugin (Claude hooks.json, Cursor, OpenCode).
-8. **Code-smells probe** — `python3 scripts/lint/detect_code_smells.py` on changed files → exit 0 with no HARD.
+8. **Code-smells probe** — `python3 shared/scripts/lint/detect_code_smells.py` on changed files → exit 0 with no HARD.
 
 Report pass/fail per harness. If verify fails, propose rollback diffs (HITL again).
 
@@ -189,7 +189,7 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - `allow_squash_merge: false`, `allow_merge_commit: true`, `allow_rebase_merge: true` (NSQ).
    - Ruleset `main-founders-only` on `refs/heads/main`: `allowed_merge_methods=["merge"]`,
      without `required_linear_history` (MPH).
-2. **Audit**: `scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-develop]`
+2. **Audit**: `shared/bootstrap/scripts/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
    - Report PASS/FAIL per invariant. If FAIL → `GAP` (do not fake compliance).
 3. **Provision CODEOWNERS** (idempotent, only with permissions):
    - If `.github/CODEOWNERS` is missing or references only individual logins,

@@ -35,8 +35,8 @@ PY
 fi
 
 # 2. Hooks: install tool-use guards (stderr/bilingual fallback) via the shared script.
-if [ -f "scripts/ci/install-tooluse-guards.sh" ]; then
-	bash scripts/ci/install-tooluse-guards.sh
+if [ -f "shared/bootstrap/scripts/install-tooluse-guards.sh" ]; then
+	bash shared/bootstrap/scripts/install-tooluse-guards.sh
 	echo "[opencode] tool-use guards installed"
 else
 	echo "[opencode] WARN: install-tooluse-guards.sh not found in cwd (run from repo root)"

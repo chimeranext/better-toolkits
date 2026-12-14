@@ -19,7 +19,7 @@ sync. Leaving synced specs uncommitted is a protocol bug, not a deferred chore.
 
 | Layer | Artifact | Duty |
 | --- | --- | --- |
-| **Engine (script)** | `scripts/ci/sweep-unstaged.sh` / `.ps1` | Enumerate worktrees, measure predicates, run mandatory OpenSpec sync via `opsx-sync-apply`. Reports CLEAN/DIRTY. Does not invent commit messages or call `gh`. |
+| **Engine (script)** | `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh` / `.ps1` | Enumerate worktrees, measure predicates, run mandatory OpenSpec sync via `opsx-sync-apply`. Reports CLEAN/DIRTY. Does not invent commit messages or call `gh`. |
 | **Command (agent)** | this protocol via `commands/sweep-unstaged.md` | Run the engine, then **remediate** every DIRTY predicate that the CLEAN invariant requires — including commit + push of sync output and undrafting an open draft PR on the branch. Re-run the engine until CLEAN or until a human blocker remains (e.g. merge conflicts). |
 
 The script is the sensor + sync applicator. The slash command is the closed loop.
@@ -54,15 +54,15 @@ sync engine.
 
 | Harness | Path |
 | --- | --- |
-| bash / POSIX | `scripts/ci/sweep-unstaged.sh` |
-| Windows PowerShell | `scripts/ci/sweep-unstaged.ps1` |
+| bash / POSIX | `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh` |
+| Windows PowerShell | `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.ps1` |
 
 Shared engine (syncing delta specs into main specs):
 
 | Harness | Path |
 | --- | --- |
-| bash / POSIX | `scripts/ci/opsx-sync-apply.sh` |
-| Windows PowerShell | `scripts/ci/opsx-sync-apply.ps1` |
+| bash / POSIX | `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh` |
+| Windows PowerShell | `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.ps1` |
 
 The engine is also the backend of `/opsx-sync`. A change to the engine must keep
 both pairs in parity (same flags, same verdicts, same stderr discipline).
@@ -87,7 +87,7 @@ worktrees/*` / `.worktrees/*`.
 | --- | --- | --- |
 | **uncommitted** | `git status --porcelain` non-empty (untracked included) | work with no other copy |
 | **unpushed** | `git rev-list --count origin/<branch>..HEAD` > 0, or no origin/<branch> | work not on the remote |
-| **PR coverage** | `gh pr list --head <branch>` open, non-draft, `mergeable=MERGEABLE` | work excluded from review |
+| **PR coverage** | `gh pr list --head <branch>` open, non-draft, `mergeable=MERGEABLE` (long-lived bases `main`/`dev` exempt) | work excluded from review |
 | **OpenSpec drift** | for each `<change>/specs/**/spec.md`, the equivalent main spec must exist and match (`cmp`) | delta not reflected in main specs |
 
 ### 3. Engine verdict + mandatory sync

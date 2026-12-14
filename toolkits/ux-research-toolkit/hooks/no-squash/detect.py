@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Shared detector: block squash merges.
+"""Shared detector: block non-merge-commit PR merges.
 
-The repo forbids squash merges: `--squash` collapses a PR's commit history and
-review comments into one commit. Merges must keep history via `--merge` /
-`--rebase`. This detector recognizes the explicit squash flags:
+PR merges always land with an explicit merge commit (`gh pr merge --merge`).
+This detector blocks, for `gh pr merge` commands:
 
-  - `gh pr merge <n> --squash`  (and `-s` shorthand)
-  - `git merge --squash <branch>`  (and `--strategy squash`)
+  - `--squash` (and `-s` shorthand) — collapses commit history and review
+    comments into one commit
+  - `--rebase` — rewrites PR head history and dismisses approvals
+  - a bare merge without `--merge` (including `--auto` alone) — fail-closed:
+    the merge method must be stated explicitly
+
+Local operations stay allowed: `git pull --rebase`, interactive rebase, and
+plain `git merge <branch>` update branches locally; they do not merge a PR.
+`git merge --squash` (and `--strategy squash`) stays blocked as before.
 
 Used by Claude / Cursor / OpenCode adapters under hooks/no-squash/.
 
@@ -33,6 +39,8 @@ GIT_MERGE = re.compile(r"\bgit\s+(?:-[^\s]+\s+)*merge\b")
 SQUASH_FLAG = re.compile(r"(?:\A|[\s|&;(])(?:-[^\s]*)?--squash(?:\s|$)")
 GIT_SQUASH_STRATEGY = re.compile(r"(?:\A|[\s|&;(])--strategy(?:\s*=\s*|\s+)squash(?:\s|$)")
 GH_SQUASH_SHORTHAND = re.compile(r"(?:\A|[\s|&;(])-s(?:\s|$)")
+GH_REBASE_FLAG = re.compile(r"(?:\A|[\s|&;(])--rebase(?:\s|$)")
+GH_MERGE_FLAG = re.compile(r"(?:\A|[\s|&;(])--merge(?:\s|$)")
 
 # Executors: when a command delegates to a shell (eval / xargs / sh -c), we do
 # NOT strip quotes — the nested command is the real thing being run.
@@ -41,9 +49,11 @@ EXECUTOR = re.compile(
 )
 
 REASON = (
-    "squash merges are forbidden: `--squash` collapses commit history and drops "
-    "per-commit review comments. Use `--merge` or `--rebase` (or "
-    "`gh pr merge` without `--squash`) so every commit and its discussion is preserved."
+    "PR merges must use an explicit merge commit: pass `--merge` to "
+    "`gh pr merge`. `--squash` collapses commit history and `--rebase` "
+    "rewrites PR head history (dismissing approvals); a bare `gh pr merge` "
+    "without `--merge` is not fail-closed. Local rebase to update a branch "
+    "remains allowed."
 )
 
 
@@ -89,7 +99,10 @@ def deny_reason(command: str) -> str | None:
     is_git_merge = bool(GIT_MERGE.search(scan))
 
     if is_gh_merge and (
-        SQUASH_FLAG.search(scan) or GH_SQUASH_SHORTHAND.search(scan)
+        SQUASH_FLAG.search(scan)
+        or GH_SQUASH_SHORTHAND.search(scan)
+        or GH_REBASE_FLAG.search(scan)
+        or not GH_MERGE_FLAG.search(scan)
     ):
         return REASON
 

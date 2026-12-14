@@ -5,7 +5,7 @@
 # throughout its documentation. This repo must not carry those names.
 #
 # The check is the SAME program that applies the rebrand
-# (`scripts/vendor-sync/idt-debrand.py`), run with `--check`. That is the point:
+# (`.github/scripts/idt-debrand.py`), run with `--check`. That is the point:
 # a separate checker would be a second implementation of the mapping, and two
 # implementations of one mapping drift. A file the transform would still
 # rewrite is exactly a file that still carries the upstream brand.
@@ -20,13 +20,13 @@ on:
   pull_request:
     paths:
       - "toolkits/instructional-design-toolkit/**"
-      - "scripts/vendor-sync/**"
+      - ".github/scripts/idt-debrand.py"
       - ".github/workflows/vendor-invariants.yml"
   push:
     branches: [main]
     paths:
       - "toolkits/instructional-design-toolkit/**"
-      - "scripts/vendor-sync/**"
+      - ".github/scripts/idt-debrand.py"
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
 
       - name: Vendored IDT carries no upstream brand
-        run: python3 scripts/vendor-sync/idt-debrand.py --check
+        run: python3 .github/scripts/idt-debrand.py --check
 
   toolkit-lint:
     # The upstream ships its own three checks. Running them here catches a sync

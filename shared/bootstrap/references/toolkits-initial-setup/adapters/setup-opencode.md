@@ -85,7 +85,7 @@ For any script that downloads a release asset (`shared/bootstrap/scripts/setup-*
   hardcoded hash is a fragile pin: it goes stale when a release is rebuilt, and
   it creates a second source of truth that drifts.
 
-Enforced by `scripts/lint/detect_hardcoded_checksum.py` (pre-commit hook
+Enforced by `shared/scripts/lint/detect_hardcoded_checksum.py` (pre-commit hook
 `no-hardcoded-checksum`).
 
 ## Install the stderr baseline (discovery dir, no config entry)

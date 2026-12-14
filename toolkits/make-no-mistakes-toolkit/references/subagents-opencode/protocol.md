@@ -212,13 +212,16 @@ convention puts worktrees in `.agents/worktrees/<slug>`.
 
 ### Subordinate location and naming (mandatory)
 
-Write every **subordinate** (delegation contract) and its resulting evidence
-**inside the work tree of the work**, never in the repo root or the main
-checkout:
+Write every **subordinate** (delegation contract) **inside the work tree of
+the work**, never in the repo root or the main checkout. Its resulting
+**evidence is durable**: write it at its final repo path *inside* the
+worktree, mirroring the layout it will have after integration — never at the
+worktree root (the worktree root becomes the repo root when the branch lands):
 
 ```text
-.agents/worktrees/<slug>/subordinate-<task>.md
-.agents/worktrees/<slug>/evidence-<task>.md
+.agents/worktrees/<slug>/subordinate-<task>.md                      (scratch, gitignored, never committed)
+.agents/worktrees/<slug>/openspec/changes/<change>/evidence/evidence-<task>.md   (change-bound work)
+.agents/worktrees/<slug>/toolkits/<toolkit>/evidence/evidence-<task>.md          (toolkit-bound work)
 ```
 
 Rules:
@@ -227,9 +230,12 @@ Rules:
   start argv or via prompt.
 - Naming is fixed: `subordinate-<task>.md` (kebab-case). Do not invent other
   names. An earlier ad-hoc scheme was discarded.
-- Never put subordinates or subagent artifacts in `$REPO_ROOT/` (root) or
-  outside `.agents/worktrees/`. When the work belongs to a branch or PR, its
+- Never put subordinates in `$REPO_ROOT/` (root) or outside
+  `.agents/worktrees/`. When the work belongs to a branch or PR, its
   subordinate lives in that worktree.
+- Evidence never lands at the worktree root: a root-level `evidence-*.md` in
+  the worktree becomes a root-level file in the repo after integration. The
+  git hook and code-smells detector reject that placement (see WTD).
 - The controller ledger `progress.md` stays in the canonical protocol location
   (next to this file). Do not duplicate it in worktrees.
 
