@@ -524,6 +524,42 @@
         "flutter",
         "winui"
       ]
+    },
+    {
+      "name": "hide-and-seek-toolkit",
+      "description": "Hide & seek toolkit — code obfuscation techniques (renaming, string encryption, control-flow flattening, packers, anti-tamper, anti-LLM obfuscation) and the authorized reverse-engineering workflow that undoes them, including the Dart/Flutter stealth_enum case.",
+      "version": "0.1.0",
+      "source": "./toolkits/hide-and-seek-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "workflow",
+      "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "hide-and-seek",
+        "obfuscation",
+        "deobfuscation",
+        "reverse-engineering",
+        "decompilation",
+        "android",
+        "managed-code",
+        "dotnet",
+        "javascript",
+        "flutter",
+        "dart",
+        "stealth-enum",
+        "blutter",
+        "control-flow-flattening",
+        "string-encryption",
+        "packers",
+        "anti-tamper",
+        "anti-debugging"
+      ]
     }
   ]
 }
