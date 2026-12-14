@@ -296,6 +296,36 @@ def deny_message(missing: list[str], context: str) -> str:
     )
 
 
+def _find_repo_script(rel: str, cwd: str | None) -> Path | None:
+    root = Path(cwd) if cwd else Path.cwd()
+    for parent in [root, *root.parents]:
+        cand = parent / rel
+        if cand.is_file():
+            return cand
+    return None
+
+
+def stack_scope_deny(command: str, cwd: str | None) -> str | None:
+    """Fail-closed on accidental superset/undeclared stack; fail-open on tooling errors."""
+    if os.environ.get("FCTO_DISABLE_STACK_SCOPE_HOOK", "").strip() in {"1", "true", "yes"}:
+        return None
+    script = _find_repo_script("scripts/ci/check-pr-stack-scope.sh", cwd)
+    if script is None:
+        return None
+    base = extract_base_from_gh_command(command)
+    cmd = [str(script)]
+    if base:
+        cmd.extend(["--base", base])
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode == 1:
+        out = (proc.stdout or proc.stderr or "stack-scope check failed").strip()
+        return "STACK-SCOPE: " + out
+    return None
+
+
 def evaluate(command: str, cwd: str | None = None) -> str | None:
     """Return deny reason or None to allow."""
     if BYPASS.search(command):
@@ -304,6 +334,9 @@ def evaluate(command: str, cwd: str | None = None) -> str | None:
         return None
 
     if GH_PR_WRITE.search(command):
+        stack_reason = stack_scope_deny(command, cwd)
+        if stack_reason:
+            return stack_reason
         body = extract_body_from_gh_command(command)
         if body is None:
             return (

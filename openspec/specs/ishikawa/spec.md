@@ -1,4 +1,4 @@
-# Spec Delta
+# Ishikawa Specification
 
 ## Purpose
 
@@ -6,8 +6,7 @@ Provides a structured fishbone (Ishikawa / 6M) + Five-Whys root-cause analysis
 so anomalies are resolved by fixing both the systemic root cause and the
 visible symptom, in that order.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: 6M classification practice
 The skill SHALL classify candidate causes of an anomaly across six categories:
 Man, Machine, Material, Method, Measurement, and Environment (Mother Nature).

@@ -1,0 +1,8 @@
+{
+  "name": "dart",
+  "workspaceScoped": false,
+  "type": "local",
+  "runtime": "external-binary",
+  "command": ["~/flutter/bin/dart", "mcp-server", "--force-roots-fallback"],
+  "ssot": "shared/mcp/dart"
+}

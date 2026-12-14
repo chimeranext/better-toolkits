@@ -13,7 +13,7 @@ client repo.
 
 | Practice | SSOT |
 | --- | --- |
-| Index (adoption order, scope, all 32 practices) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
+| Index (adoption order, scope, all 42 practices) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
 | DSMS / IFS / CPS | [engineering-standards/dsms-ifs-cps.md](../../../../shared/references/engineering-standards/dsms-ifs-cps.md) |
 | DDD | [engineering-standards/domain-driven-design.md](../../../../shared/references/engineering-standards/domain-driven-design.md) |
 | PRDS | [engineering-standards/prds.md](../../../../shared/references/engineering-standards/prds.md) |
@@ -21,13 +21,13 @@ client repo.
 | QT4L | [engineering-standards/qa-traceability-four-layers.md](../../../../shared/references/engineering-standards/qa-traceability-four-layers.md) |
 | OST | [engineering-standards/openspec-store-pr-traceability.md](../../../../shared/references/engineering-standards/openspec-store-pr-traceability.md) |
 
-All **32 practices** are scaffoldable: each practice gets a pointer in the client
+All **42 practices** are scaffoldable: each practice gets a pointer in the client
 `AGENTS.md` / `docs/process/engineering-standards.md` (see default outputs). The
 index is the single source of truth for scope and adoption order.
 
 ## Default outputs (in target `<repo>/`)
 
-- `AGENTS.md` — pointer block: **all requested standards** (default: all 32) + PR template + QA traceability; rule "read before opening a PR".
+- `AGENTS.md` — pointer block: **all requested standards** (default: all 42) + PR template + QA traceability; rule "read before opening a PR".
 - `docs/process/engineering-standards.md` — local index (table of the requested practices + adoption order) linking to toolkit SSOT paths or vendored copies.
 - `.github/PULL_REQUEST_TEMPLATE.md` — PRDS template ([prds.md](../../../../shared/references/engineering-standards/prds.md)).
 - `docs/process/qa-traceability.md` — QT4L mini-guide: when the `tasks.md` section is mandatory + scenario → verification table stub.
@@ -35,8 +35,8 @@ index is the single source of truth for scope and adoption order.
 
 Optional with `--branching`: `docs/process/branching.md` from BrS.
 
-`--standards dsms,ddd,ifs,cps,ccc,clh,cvc,clg,pch,prds,brs,wtd,jidoka,sts,ggt,qt4l,afif,ost,rdp,chh,semver,mph,bgi,odt,nsq,tfm,cis,rel,fff,ltgt,no-deprecated-agent-shims,codeowners-replication`
-restricts subset; default all 32.
+`--standards dsms,ddd,ifs,cps,ccc,clh,cvc,clg,pch,prds,brs,wtd,jidoka,sts,ggt,qt4l,afif,ost,rdp,chh,semver,mph,bgi,odt,nsq,tfm,cis,rel,fff,ltgt,no-deprecated-agent-shims,codeowners-replication,bib,tas,dpc,cfm,esp-ts,asd-ste100,ears,bdd-assert,pandoc-export,dss`
+restricts subset; default all 42.
 `--dry-run`: report only, no writes.
 
 ## Orchestration flow (Mermaid)
@@ -45,7 +45,7 @@ restricts subset; default all 32.
 flowchart TD
     A(["/engineering-standards-setup <repo>"]) --> B["Inspect target repo<br/>AGENTS.md · docs/process · PR template · stack · branches"]
     B --> C{"--standards given?"}
-    C -- no --> D["Select all 32 practices"]
+    C -- no --> D["Select all 42 practices"]
     C -- yes --> E["Select subset from arg"]
     D --> F
     E --> F["For each selected practice<br/>resolve SSOT path"]

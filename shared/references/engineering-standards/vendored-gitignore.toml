@@ -1,0 +1,65 @@
+# Canonical build-artifact / local-only ignore catalog (BGI SSOT).
+# Repos derive their .gitignore from these patterns. Do not hand-author
+# divergent lists; extend the catalog, then re-vendor.
+#
+# Ambiguous names (bin/, lib/, obj/, vendor/) are intentionally NOT listed
+# globally because they may be source directories. Add them per-repo only when
+# confirmed as build output.
+
+[patterns]
+language_build = [
+  "node_modules/",
+  "dist/",
+  "build/",
+  ".build/",
+  "out/",
+  "target/",
+  ".next/",
+  ".turbo/",
+  "__pycache__/",
+  "*.py[cod]",
+  ".zig-cache/",
+  "zig-cache/",
+  "zig-out/",
+  ".stack-work/",
+  "dist-newstyle/",
+  ".gradle/",
+  "DerivedData/",
+  "nimcache/",
+  ".nimble/",
+  ".bundle/",
+  ".julia/",
+  ".shards/",
+  "rocks/",
+  ".settings/"
+]
+
+local_env = [
+  ".env",
+  ".env.*",
+  ".env.local",
+  ".env.*.local",
+  ".local/",
+  ".DS_Store",
+  "Thumbs.db",
+  "*.swp",
+  ".idea/",
+  ".vscode/",
+  "slack-config.json",
+  ".private/"
+]
+
+agent_worktrees = [
+  ".agents/",
+  ".claude/worktrees/",
+  ".worktrees/",
+  ".wt-*/"
+]
+
+runtime_generated = [
+  "graphify-out/",
+  "subordinate-*.md",
+  ".claude/rules/",
+  ".cursor/rules/*",
+  "!.cursor/rules/hitl-doctrine.mdc"
+]

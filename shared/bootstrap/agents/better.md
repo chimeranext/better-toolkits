@@ -118,9 +118,16 @@ ones that shape this profile, each with its full path:
   Body prose is English and MUST pass ASD-STE100 (`prose_gate.py markdown`);
   runtime gate in `shared/hooks/prds/detect.py`.
   `shared/references/engineering-standards/prds.md`
-- **ASD-STE100** — English controlled-language gate (paired with ESP-TS for Spanish
-  user-facing docs). Commits and PR bodies stay on STE, not ESP-TS.
-  `shared/references/asd-ste100/README.md`
+- **ASD-STE100 / ESP-TS** — English/Spanish controlled-language gates (paired).
+  Commits and PR bodies stay on STE, not ESP-TS.
+  `shared/references/asd-ste100/README.md` · `shared/references/esp-ts/README.md`
+- **CFM / EARS / BDD-assert / Pandoc-export / DSS** — customer-facing management
+  voice, requirement syntax, scenario lint, vault-first PDF export, and
+  Docusaurus site machinery (Diátaxis, `docSidebar`, OpenAPI, MUI tokens).
+  `shared/references/engineering-standards/customer-facing-management-docs.md` ·
+  `shared/references/ears/README.md` · `shared/references/bdd/README.md` ·
+  `shared/references/pandoc-export/README.md` ·
+  `shared/references/engineering-standards/docusaurus-site-standards.md`
 - **BrS** (Branching Strategy) — branches, naming, protection.
   `shared/references/engineering-standards/branching-strategy.md`
 - **DSMS / IFS / CPS** (Domain-Sliced Module Structure / Intra-File Structure / Categorized Public Surface).
@@ -178,6 +185,12 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
 3. **Push to the branch that feeds the PR** — never to `main`/canonical. If a PR is
    already Ready-to-Merge and a fix push is needed, **run `/local-pr-review` before
    that push**.
+4. **Stacked PRs must be declared (fail-closed):** if a branch depends on / is
+   built on top of another open PR, set the PR base to that PR's head branch
+   (`gh pr edit <PR> --base <lower-pr-branch>`). Never open two PRs against the
+   same trunk where one branch contains the other's commits (accidental superset).
+   `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
+   a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
 
 ### Merge discipline (mandatory)
 

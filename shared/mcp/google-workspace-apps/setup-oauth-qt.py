@@ -103,6 +103,7 @@ def run():
     for wline in [
         "• Trial gratuito: requiere tarjeta (crédito ~USD 30, 90 días; no se cobra si cancelas antes).",  # noqa: E501
         "• Google exige 2FA (MFA) para console.cloud.google.com; prepara Authenticator.",  # noqa: E501
+        "• rclone 2026: el client_id compartido se RETIRA. Usa TU propio client y luego `rclone config reconnect <remote>:` (refresh=Y).",  # noqa: E501
         "• Esto es para crear tu propio OAuth client. El MCP NO funciona sin ese paso.",
     ]:  # noqa: E501
         tk.Label(
@@ -148,6 +149,14 @@ def run():
         (
             "→ rclone.org/drive/#making-your-own-client-id",
             "https://rclone.org/drive/#making-your-own-client-id",
+        ),
+        (
+            "• rclone forum — ACTION REQUIRED: shared client_id retires 2026 (reconnect required)",
+            "https://forum.rclone.org/t/google-drive-and-google-photos-users-action-required/54005",
+        ),
+        (
+            "→ forum.rclone.org/.../54005 (reconnect + refresh token = Y)",
+            "https://forum.rclone.org/t/google-drive-and-google-photos-users-action-required/54005",
         ),
         (
             "• newscrewdriver — Limiting Google client-id exposure",

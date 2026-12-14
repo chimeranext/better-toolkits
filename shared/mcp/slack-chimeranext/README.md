@@ -1,4 +1,4 @@
-# slack-chimeranext — custom Slack MCP (Web API, stateless)
+# slack-multi-workspace (slack-chimeranext) — custom Slack MCP (Web API, stateless)
 
 Local stdio MCP server que habla directo con la Slack Web API pública
 (`https://slack.com/api/`) con auth Bearer. Sin dependencia de un MCP

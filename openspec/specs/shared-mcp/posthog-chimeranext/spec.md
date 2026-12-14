@@ -1,4 +1,4 @@
-# Spec Delta
+# Shared MCP / Posthog Chimeranext Specification
 
 ## Purpose
 
@@ -6,8 +6,7 @@ Provides a local, stateless ViteMCP server that lets agents query a
 self-hosted PostHog instance (insights/funnel/retention) without sending
 product data to the PostHog cloud.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Local stateless server registration
 The system SHALL register `posthog-chimeranext` as a **local** MCP server in
 `opencode.json` (type `local`) that runs `server.js` via `node`, so agents can
