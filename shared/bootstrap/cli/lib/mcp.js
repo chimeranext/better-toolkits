@@ -1,4 +1,4 @@
-/** MCP phase: wire the canonical 6 stateless ViteMCP servers into opencode.json(c) (setup-opencode.md SSOT).
+/** MCP phase: wire the canonical 7 stateless ViteMCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
  * (user provides it via /secret-input → mcp-secrets.env). Everything else is
@@ -74,6 +74,10 @@ export function canonicalServers(opts = {}) {
         STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
         STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
       },
+    },
+    "google-apps-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
     },
   };
 }

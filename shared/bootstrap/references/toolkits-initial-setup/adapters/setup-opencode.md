@@ -258,7 +258,7 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 6 stateless ViteMCP servers (the local better-toolkits
+7. Wire the canonical 7 stateless ViteMCP servers (the local better-toolkits
    set below) into `mcp.servers` — idempotent merge, secrets only as `{env:}` refs.
    CLI: `setup install`.
    Browser-OAuth servers still need the user's `/mcps`
@@ -406,6 +406,7 @@ The list below is now the single source of truth.
 | `posthog-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST` / `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` env refs | personal API key |
 | `social-media-ads-mcp` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/social-media-ads-mcp/src/server.ts` | vendor API keys via env | vendor keys |
 | `stitch-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` env refs | GCP project |
+| `google-apps-multi-workspace` | local `node ~/.local/share/better-toolkits/mcp/google-workspace-apps/server.js` | rclone remote's own credentials in rclone.conf sections; optional `RCLONE_CONFIG` / `RCLONE_REMOTE` env | own Google client_id per remote (`rclone config`) |
 
 Rules:
 - Secrets only via `{env:VAR}` + 0600 env files (`/secret-input` → `/secret-use` → `/secret-clear`); never in clear JSON, chat, or logs.

@@ -63,6 +63,13 @@
         "environment": {
           "SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"
         }
+      },
+      "google-apps-multi-workspace": {
+        "type": "local",
+        "command": [
+          "node",
+          "shared/mcp/google-workspace-apps/server.js"
+        ]
       }
     }
   }

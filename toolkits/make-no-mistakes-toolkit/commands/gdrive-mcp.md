@@ -1,18 +1,37 @@
 ---
-description: List GDrive root folders via rclone using local .json (client_id/secret) + .rclone-config.json (gdrive); verify() first (read .json with --drive-client-id/secret), loadRemote() second (read .rclone-config.json); no embedded client_id; deprecated rclone config avoided.
-argument-hint: "[optional: folder filter or remote name]"
+description: List GDrive root via the google-apps-multi-workspace MCP (viteMCP+zod over rclone). Per-call remote resolution (remote param > RCLONE_REMOTE env > .rclone-config.json > single configured remote); section-only credentials in rclone.conf, zero injection (forcing a mismatched client breaks refresh with unauthorized_client); execFile argv execution, no shell strings.
+argument-hint: "[optional: folder path or remote name]"
 priority: 70
 ---
 
-# /gdrive-mcp — GDrive list (future-proof, no embedded client_id)
+# /gdrive-mcp — GDrive list via google-apps-multi-workspace
 
-Mechanism (`gdrive.sh` wrapper + `.ts` `stdio`):
-- `verify()` → `.config/google-workspace/google-oauth-client.json` (522 B, private `client_id` / `client_secret`); runs `rclone --drive-client-id ... --drive-client-secret ... ls gdrive:`.
-- `loadRemote()` → `.config/google-workspace/.rclone-config.json` (`{"remote":"gdrive"}`); exclusive; never deprecated `rclone config`.
-- `gdrive.sh` executes the mechanism with no hidden `2>/dev/null`; error visible.
+Mechanism (`shared/mcp/google-workspace-apps/server.js`, viteMCP + zod):
+- Remote resolution is per tool call, never at startup: `remote` parameter >
+  `RCLONE_REMOTE` env > `remote` field of
+  `~/.config/google-workspace/.rclone-config.json` > the single remote in
+  the rclone config (`RCLONE_CONFIG` env >
+  `~/.config/google-workspace/rclone.conf` > `~/.config/rclone/rclone.conf`).
+- Execution is `execFile` with an argv array built by `buildRcloneArgs()`;
+  single-file ops use `copyto`/`deletefile` (exact file paths).
+- Credentials live only in the remote's rclone.conf section. The server
+  injects nothing into the child env and never puts secrets on argv or in
+  results/errors. The legacy `google-oauth-client.json` is not read.
+- `gdrive.sh` (same folder) is the read-only diagnostic wrapper: resolves
+  the remote the same way and runs `rclone ls <remote>:`.
 
-Evidence:
-- `.json` preserved (`~/.config/google-workspace/google-oauth-client.json`), `client_id` not in repo.
-- `.rclone-config.json` (`gdrive`) confirmed (`line 28` `.ts`).
-- `rclone ls gdrive:` `exit 0`; root folders visible (`Currículo/`, `Videos/`, `Editados/`, etc.).
-- `opencode.list_mcp_resources [google-workspace-apps]` = `[]` — server operates independently.
+Evidence (2026-12-13, reference machine):
+- `resolveRemote(undefined)` -> `gdrive` (single remote in
+  `~/.config/google-workspace/rclone.conf`; section has no `client_id`, so
+  rclone's shared client applies and prints its retirement NOTICE).
+- Dogfood through the installed server code paths: `list` OK (62 root
+  entries), `copyto` upload of a temp file, `copyto` download back
+  (`content_match=true`), `deletefile` cleanup (to trash, rclone default).
+- Unit tests: 15 pass (`node --test test/` in the server folder) covering
+  resolution precedence, ambiguous/unknown remote rejection, argv safety
+  for metacharacter paths, and env passthrough with zero injection.
+- Negative control: forcing the legacy oauth-json client (old server +
+  first viteMCP draft) fails token refresh with `unauthorized_client`
+  while the section alone succeeds — the reason zero injection is the
+  rule. Migration to own-client-per-remote + `rclone config
+  reconnect <remote>:` is documented in the server README.

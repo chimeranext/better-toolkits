@@ -105,11 +105,12 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 6 stateless ViteMCP servers", () => {
+  it("defines exactly the canonical 7 stateless ViteMCP servers", () => {
     const names = Object.keys(canonicalServers({}));
     assert.deepEqual(
       names.sort(),
       [
+        "google-apps-multi-workspace",
         "linear-multi-workspace",
         "notion-chimeranext",
         "posthog-chimeranext",

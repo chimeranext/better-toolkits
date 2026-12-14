@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # /publish-better-toolkits-update — editor-side publish command.
 #
-# Generates the 6 MCP server tarballs the one-liner curl install consumes,
+# Generates the 7 MCP server tarballs the one-liner curl install consumes,
 # bumps marketplace versions when release-relevant changes exist, and (with
 # --deploy) deploys the site so the assets land on toolkits.chimeranext.dev.
 #
@@ -39,6 +39,7 @@ MCP_SERVERS=(
   "posthog-chimeranext|shared/mcp/posthog-chimeranext"
   "social-media-ads-mcp|shared/mcp/social-media-ads-mcp"
   "stitch-chimeranext|shared/mcp/stitch-chimeranext"
+  "google-workspace-apps|shared/mcp/google-workspace-apps"
 )
 
 publish_mcp() {
