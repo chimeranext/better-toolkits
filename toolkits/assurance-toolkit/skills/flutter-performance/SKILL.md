@@ -7,9 +7,4 @@ description: >
 
 # flutter-performance — multi-harness entry (migrated)
 
-> Source: `flutter-boilerplate-monorepo-template/skills/flutter/performance`.
-> Protocol SSOT: `toolkits/assurance-toolkit/references/testing/e2e-protocol.md`.
-> Template copy retained as shim.
-
-Speed, smoothness and efficiency (rebuilds, lists, memory, images).
-Results → SLO baselines in liveness.
+Read and follow [`references/flutter-performance/protocol.md`](../../references/flutter-performance/protocol.md) (protocol SSOT). Scope: > Source: `flutter-boilerplate-monorepo-template/skills/flutter/performance`.
