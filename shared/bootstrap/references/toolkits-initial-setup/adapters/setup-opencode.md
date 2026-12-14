@@ -258,18 +258,19 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 8 MCP servers (`slack`, `linear`, `notion`, `chrome-devtools-mcp`,
-   `context7`, `deepwiki`, `stitch`, `dart`) into `mcp.servers` — idempotent merge, secrets
-   only as `{env:}` refs. CLI: `setup install [--slack-client-id <id>]`.
-   Browser-OAuth servers (`slack`, `linear`, `notion`) still need the user's `/mcps`
+7. Wire the canonical 14 MCP servers (`slack`, `linear`, `chrome-devtools-mcp`,
+   `context7`, `deepwiki`, `stitch`, `dart`, plus the 7 local better-toolkits
+   servers) into `mcp.servers` — idempotent merge, secrets only as `{env:}` refs.
+   CLI: `setup install [--slack-client-id <id>]`.
+   Browser-OAuth servers (`slack`, `linear`) still need the user's `/mcps`
    sign-in afterwards; that step is never automatable.
    For Slack specifically, after wiring the server run §8–§10 of
    `opencode-mcp-config/protocol.md` **to completion and without exceptions**
    (fresh OAuth flow, `mcp list`/`debug`, kill any hung auth, verify
    `echo ${#SLACK_MCP_CLIENT_SECRET}` > 0, `opencode service restart`,
    relaunch with inherited env — no `2>/dev/null`, no HTTPS downgrade, no
-   skipped steps). This is mandatory, not a HITL option; only `linear`/`notion`
-   fall back to a manual `/mcps` sign-in.
+   skipped steps). This is mandatory, not a HITL option; only `linear`
+   falls back to a manual `/mcps` sign-in.
 
    **Setup flow (agent-facing, Slack MCP):** before doing anything, ask the user
    one clean question with exactly these two options — never the technical
@@ -402,7 +403,13 @@ The list below is now the single source of truth.
 |---|---|---|---|
 | `slack` | remote `https://mcp.slack.com/mcp` | own-app OAuth: `client_id` + `client_secret: "{env:SLACK_MCP_CLIENT_SECRET}"` + `redirect_uri: http://localhost:3118/callback` | browser OAuth (`opencode mcp auth slack`); see `../opencode-mcp-config/protocol.md` |
 | `linear` | remote `https://mcp.linear.app/mcp` | OAuth default | browser OAuth (`opencode mcp auth linear`) |
-| `notion` | remote `https://mcp.notion.com/mcp` | OAuth default (no secret, no client_id) | browser OAuth (`opencode mcp auth notion`) — Streamable HTTP; SSE fallback `https://mcp.notion.com/sse` only if client lacks Streamable HTTP |
+| `notion-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY: "{env:NOTION_API_KEY}"` — official Notion server (native remote notion is NOT canonical) | integration token (`/secret-input`) |
+| `linear-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY: "{env:LINEAR_API_KEY}"` | API key |
+| `slack-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}"` | bot token |
+| `posthog-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST` / `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` env refs | personal API key |
+| `google-workspace-apps` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/google-workspace-apps/google-for-rclone.ts` | rclone own credentials | OAuth setup script |
+| `social-media-ads-mcp` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/social-media-ads-mcp/src/server.ts` | vendor API keys via env | vendor keys |
+| `stitch-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` env refs | GCP project |
 | `chrome-devtools-mcp` | local `npx -y chrome-devtools-mcp@latest` (abs path) | + `environment.PATH` with node bin dir (see Node-PATH section above) | none |
 | `context7` | remote `https://mcp.context7.com/mcp` | no headers (anonymous rate limit); add `Authorization: Bearer {env:CONTEXT7_API_KEY}` only for higher limits | none (or API key) |
 | `deepwiki` | remote `https://mcp.deepwiki.com/mcp` | no headers for public repos; private repos use `https://mcp.devin.ai/mcp` with `Authorization: Bearer {env:DEVIN_API_KEY}` (never in clear JSON) | none (public) |

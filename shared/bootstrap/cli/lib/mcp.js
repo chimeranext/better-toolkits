@@ -1,4 +1,4 @@
-/** MCP phase: wire the canonical 8 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
+/** MCP phase: wire the canonical 14 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
  * (user provides it via /secret-input → mcp-secrets.env). Everything else is
@@ -36,6 +36,8 @@ export function canonicalServers(opts = {}) {
     opts.nodeBin || whichBin("npx", join(home, ".local", "node-v22", "bin", "npx"), opts.pathEnv);
   const dartBin = opts.dartBin || whichBin("dart", join(home, "flutter", "bin", "dart"), opts.pathEnv);
   const nodePath = opts.nodePath || `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`;
+  const mcpDest =
+    opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
     slack: {
       type: "remote",
@@ -47,7 +49,48 @@ export function canonicalServers(opts = {}) {
       },
     },
     linear: { type: "remote", url: "https://mcp.linear.app/mcp" },
-    notion: { type: "remote", url: "https://mcp.notion.com/mcp" },
+    // Local better-toolkits servers (SSOT shared/mcp/*), installed globally by
+    // install-opencode.sh / publish assets — independent of any clone.
+    "notion-chimeranext": {
+      type: "local",
+      command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
+      environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
+    },
+    "linear-chimeranext": {
+      type: "local",
+      command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
+      environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
+    },
+    "slack-chimeranext": {
+      type: "local",
+      command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
+      environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
+    },
+    "posthog-chimeranext": {
+      type: "local",
+      command: ["node", join(mcpDest, "posthog-chimeranext", "server.js")],
+      environment: {
+        POSTHOG_HOST: "{env:POSTHOG_HOST}",
+        POSTHOG_PERSONAL_API_KEY: "{env:POSTHOG_PERSONAL_API_KEY}",
+        POSTHOG_PROJECT_ID: "{env:POSTHOG_PROJECT_ID}",
+      },
+    },
+    "google-workspace-apps": {
+      type: "local",
+      command: [nodeBin, "-y", "tsx", join(mcpDest, "google-workspace-apps", "google-for-rclone.ts")],
+    },
+    "social-media-ads-mcp": {
+      type: "local",
+      command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
+    },
+    "stitch-chimeranext": {
+      type: "local",
+      command: ["node", join(mcpDest, "stitch-chimeranext", "server.js")],
+      environment: {
+        STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
+        STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
+      },
+    },
     "chrome-devtools-mcp": {
       type: "local",
       command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],

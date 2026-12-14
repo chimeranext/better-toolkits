@@ -105,9 +105,27 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 8 servers", () => {
+  it("defines exactly the canonical 14 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "linear", "notion", "slack", "stitch"].sort());
+    assert.deepEqual(
+      names.sort(),
+      [
+        "chrome-devtools-mcp",
+        "context7",
+        "dart",
+        "deepwiki",
+        "google-workspace-apps",
+        "linear",
+        "linear-chimeranext",
+        "notion-chimeranext",
+        "posthog-chimeranext",
+        "slack",
+        "slack-chimeranext",
+        "social-media-ads-mcp",
+        "stitch",
+        "stitch-chimeranext",
+      ].sort(),
+    );
   });
 
   it("never embeds secrets in clear", () => {

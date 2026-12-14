@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext posthog-chimeranext google-workspace-apps social-media-ads-mcp stitch-chimeranext"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext google-workspace-apps social-media-ads-mcp stitch-chimeranext"
 
 mkdir -p "${MCP_DEST}"
 
@@ -84,6 +84,16 @@ servers.setdefault("notion-chimeranext", {
     "command": ["node", dest + "/notion-chimeranext/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
+servers.setdefault("linear-chimeranext", {
+    "type": "local",
+    "command": ["node", dest + "/linear-chimeranext/server.js"],
+    "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
+})
+servers.setdefault("slack-chimeranext", {
+    "type": "local",
+    "command": ["node", dest + "/slack-chimeranext/server.js"],
+    "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
+})
 servers.setdefault("posthog-chimeranext", {
     "type": "local",
     "command": ["node", dest + "/posthog-chimeranext/server.js"],
@@ -113,7 +123,7 @@ with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
 PY
-	echo "[opencode] 5 MCP servers registered in ${CONFIG}"
+	echo "[opencode] 7 MCP servers registered in ${CONFIG}"
 fi
 
 echo "[opencode] done. Restart OpenCode to load the catalog and MCP servers."
