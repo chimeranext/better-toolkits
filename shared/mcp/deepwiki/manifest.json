@@ -1,0 +1,8 @@
+{
+  "name": "deepwiki",
+  "workspaceScoped": false,
+  "type": "remote",
+  "runtime": "external-remote",
+  "url": "https://mcp.deepwiki.com/mcp",
+  "ssot": "shared/mcp/deepwiki"
+}

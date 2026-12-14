@@ -1,11 +1,10 @@
-# Spec Delta — toolkit/assurance-liveness
+# Toolkit / Assurance Liveness Specification
 
 ## Purpose
 
 Liveness pillar of assurance-toolkit: continuously verify that the system is still alive (readiness) with the observability ladder, independent of PR pace.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Observability-audit moved, with a liveness ladder
 
 The system SHALL provide `/assurance:observability-audit` from `assurance-toolkit` (shim in the old toolkit), evaluating probe/heartbeat/absence/synthetic as ordered levels.

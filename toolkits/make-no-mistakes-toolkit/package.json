@@ -105,6 +105,7 @@
         "spec-recommend",
         "spike-recommend",
         "subagents-claude",
+        "subagents-cursor",
         "subagents-opencode",
         "sweep-pending-opsx",
         "sweep-unstaged",

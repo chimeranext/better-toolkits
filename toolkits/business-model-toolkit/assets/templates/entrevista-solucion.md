@@ -137,17 +137,38 @@ _____Opción 3: [descripción + precio]
 _____Ninguna — el precio es demasiado alto
 </details>
 
+> **Unidad de referencia:** defina primero la unidad numérica de las respuestas — puede ser
+> en `₡____` (colones / moneda nacional), `$____` o `%____` (porcentaje de fee), según el
+> contexto del proyecto. Use la misma unidad para las cuatro preguntas del Price Sensitivity
+> Meter (PSM) de Van Westendorp.
+
 <details>
-<summary><strong>¿Hay un precio al que diría "esto es tan barato que dudo de la calidad"?</strong> <em>Respuesta corta</em></summary>
+<summary><strong>P1 — ¿A qué precio considerarías que es TAN CARO que NO lo comprarías?</strong> <em>Respuesta corta</em></summary>
 
 ₡_______________
 </details>
 
 <details>
-<summary><strong>¿Hay un precio al que diría "esto es demasiado caro"?</strong> <em>Respuesta corta</em></summary>
+<summary><strong>P2 — ¿A qué precio considerarías que es TAN BARATO que dudarías de la calidad?</strong> <em>Respuesta corta</em></summary>
 
 ₡_______________
 </details>
+
+<details>
+<summary><strong>P3 — ¿A qué precio empezaría a ser CARO pero AÚN lo comprarías?</strong> <em>Respuesta corta</em></summary>
+
+₡_______________
+</details>
+
+<details>
+<summary><strong>P4 — ¿A qué precio lo considerarías una GANGA (muy buen precio)?</strong> <em>Respuesta corta</em></summary>
+
+₡_______________
+</details>
+
+> **Nota de análisis (después de recopilar datos):**
+> - La intersección de las curvas de **P1** y **P2** marca el **punto de precio óptimo (OPP)**.
+> - La intersección de las curvas de **P3** y **P4** delimita el **rango de precios aceptable**.
 
 ---
 

@@ -1,0 +1,8 @@
+{
+  "name": "open-ontologies",
+  "workspaceScoped": false,
+  "type": "local",
+  "runtime": "external-binary",
+  "command": ["~/.local/bin/open-ontologies", "serve"],
+  "ssot": "shared/mcp/open-ontologies"
+}

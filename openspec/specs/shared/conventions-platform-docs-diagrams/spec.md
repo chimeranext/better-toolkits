@@ -1,11 +1,10 @@
-# Spec Delta — shared/conventions-platform-docs-diagrams
+# Shared / Conventions Platform Docs Diagrams Specification
 
 ## Purpose
 
 Records platform para Markdown y Mermaid compatible con el renderizador de GitHub.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record platform/markdown
 
 El sistema SHALL proveer `platform/markdown/README.md` con `level: platform` y

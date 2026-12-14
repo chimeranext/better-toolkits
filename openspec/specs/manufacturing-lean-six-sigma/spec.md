@@ -4,8 +4,7 @@
 
 Lean manufacturing and Six Sigma domain for startups building manufacturing features (3D printing, CNC, electronics, IoT hardware). Covers Toyota Production System, Jidoka, Just-in-Time, 5S, TPM, SMED, Six Sigma DMAIC, and Kraljic portfolio matrix.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Toyota Production System reference
 
 The toolkit SHALL provide a structured reference for the Toyota Production System including its two pillars (Jidoka and Just-in-Time), the foundation (Heijunka/level scheduling), and the 5S methodology.

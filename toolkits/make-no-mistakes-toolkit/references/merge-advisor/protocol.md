@@ -115,6 +115,27 @@ these is a row in a menu. If something blocks the ordering, the block is the fin
 Regeneration commands and any `git rebase` / `git push --force-with-lease`
 needed to unblock a PR also require HITL.
 
+## Stack / containment (mandatory pre-check)
+
+GitHub stacked PRs are first-class: a stack is a chain where the bottom PR
+targets trunk and each next PR targets the head branch below it (merge
+bottom-up, contiguous groups only; mid-stack merge is invalid; rebase stack when
+non-linear).
+
+Before ordering by file collision, classify each pair:
+
+- **Declared stack:** `PR_X.baseRefName == PR_Y.headRefName` (same repo) → order
+  bottom→top, treat as one unit, never interleave unrelated PRs inside it.
+- **Accidental superset (BLOCKED):** both target same trunk but one head
+  contains the other (`git merge-base(headB,headA)==headA`) or file-set is a
+  subset (`files(A) ⊂ files(B)`). This is NOT a valid stack. Recommend (HITL):
+  retarget upper PR base to lower PR branch (declare real stack), or
+  merge/close lower then rebase upper, or close lower as superseded (explicit
+  human confirmation). Report it automatically (do not wait for user prompt).
+- **Independence** is per pair and provisional: re-check after each merge.
+
+SSOT detector (fail-closed): `scripts/ci/check-pr-stack-scope.sh`.
+
 ## Delivery surface vs merge order (mandatory — do not conflate)
 
 `/merge-advisor` answers **in what order to merge existing open PRs** against

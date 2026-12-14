@@ -4,8 +4,7 @@
 
 One reporting row shape for all six networks, covering both synchronous queries and the asynchronous submit/poll/fetch lifecycle, with the difference between "zero" and "not reported" preserved.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Canonical insight row
 
 Every insights response SHALL return rows conforming to one schema containing at minimum: `network`, `account_id`, `entity_level`, `entity_id`, `date`, `currency`, the metric set, and a metric-availability map.

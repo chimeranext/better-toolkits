@@ -12,7 +12,7 @@ when adding/editing materially — never authorize mass refactors outside scope)
 
 | Practice | SSOT |
 | --- | --- |
-| Index (adoption order, scope, all 32 practices) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
+| Index (adoption order, scope, all 45 practices — includes Stellar **STC** / Soroban **SOR**) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
 | DSMS / IFS / CPS | [engineering-standards/dsms-ifs-cps.md](../../../../shared/references/engineering-standards/dsms-ifs-cps.md) |
 | DDD | [engineering-standards/domain-driven-design.md](../../../../shared/references/engineering-standards/domain-driven-design.md) |
 | PRDS | [engineering-standards/prds.md](../../../../shared/references/engineering-standards/prds.md) |
@@ -31,11 +31,11 @@ the `audit-engine`'s six code-health families (SCH/CDC/DDD/ARC/STR/ENF).
 | This audit (adoption) | `/domain-driven-advisor` (code health) |
 | --- | --- |
 | "Does the repo adopt the standards?" | "Where is the code/architecture unhealthy?" |
-| 32 practices (structure/process) | 6 families: SCH · CDC · DDD · ARC · STR · ENF |
+| 42 practices (structure/process) | 6 families: SCH · CDC · DDD · ARC · STR · ENF |
 | Checklist-based, read-only | Real detectors per family |
 | If deep structural risk → derive | Owner of structural inspection |
 
-Audit coverage follows the **index** (all 32 practices), organized by the families
+Audit coverage follows the **index** (all 42 practices), organized by the families
 of the FFF standard (`feature-flag-families.md`): Release, Experimentation, Ops,
 Access, Decommissioning, Security vendorization — plus the structural practices
 (DSMS/IFS/CPS/PRDS/BrS/WTD/GGT/QT4L/AFIF/OST/RDP/CHH/SemVer/MPH/BGI/ODT/NSQ/TFM/REL/LTGT…).

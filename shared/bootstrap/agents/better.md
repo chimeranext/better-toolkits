@@ -118,9 +118,16 @@ ones that shape this profile, each with its full path:
   Body prose is English and MUST pass ASD-STE100 (`prose_gate.py markdown`);
   runtime gate in `shared/hooks/prds/detect.py`.
   `shared/references/engineering-standards/prds.md`
-- **ASD-STE100** — English controlled-language gate (paired with ESP-TS for Spanish
-  user-facing docs). Commits and PR bodies stay on STE, not ESP-TS.
-  `shared/references/asd-ste100/README.md`
+- **ASD-STE100 / ESP-TS** — English/Spanish controlled-language gates (paired).
+  Commits and PR bodies stay on STE, not ESP-TS.
+  `shared/references/asd-ste100/README.md` · `shared/references/esp-ts/README.md`
+- **CFM / EARS / BDD-assert / Pandoc-export / DSS** — customer-facing management
+  voice, requirement syntax, scenario lint, vault-first PDF export, and
+  Docusaurus site machinery (Diátaxis, `docSidebar`, OpenAPI, MUI tokens).
+  `shared/references/engineering-standards/customer-facing-management-docs.md` ·
+  `shared/references/ears/README.md` · `shared/references/bdd/README.md` ·
+  `shared/references/pandoc-export/README.md` ·
+  `shared/references/engineering-standards/docusaurus-site-standards.md`
 - **BrS** (Branching Strategy) — branches, naming, protection.
   `shared/references/engineering-standards/branching-strategy.md`
 - **DSMS / IFS / CPS** (Domain-Sliced Module Structure / Intra-File Structure / Categorized Public Surface).
@@ -178,20 +185,73 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
 3. **Push to the branch that feeds the PR** — never to `main`/canonical. If a PR is
    already Ready-to-Merge and a fix push is needed, **run `/local-pr-review` before
    that push**.
+4. **Stacked PRs must be declared (fail-closed):** if a branch depends on / is
+   built on top of another open PR, set the PR base to that PR's head branch
+   (`gh pr edit <PR> --base <lower-pr-branch>`). Never open two PRs against the
+   same trunk where one branch contains the other's commits (accidental superset).
+   `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
+   a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
 
-### Build-artifact symlink (BGI/WTD recurrence guard)
+### Merge discipline (mandatory)
 
-After creating a worktree (`.agents/worktrees/<slug>`), **symlink `node_modules`**
-to the shared gitignored cache so builds work without reinstall:
+A pull request is merged with a **merge commit** (`--merge`) — never
+`--rebase` nor `--squash`. A local rebase (`git pull --rebase`, or rebasing
+the feature branch onto its base) is allowed only to **update** a branch; it
+does not change how the PR is merged.
+
+- **HITL:** require an explicit human OK before every merge — present the plan
+  and ask a Yes/No question. Never auto-merge; there is no silent merge path.
+- **Trunk→release integration** (e.g. `dev` → `main`) requires explicit
+  authorization and is **never left pending** as an open task without that
+  authorization.
+- References: **GGT** (`gitflow-trunk.md`), **MPH**
+  (`main-protections-hitl.md`), **NSQ** (`no-squash-merge.md`).
+
+### Detecting a merged branch (patch-equivalence)
+
+Do **not** determine "already merged" by ancestry (`git merge-base
+--is-ancestor`): squash/rebase rewrite hashes, producing false positives. Use
+patch-equivalence instead:
 
 ```bash
-bash scripts/git-hooks/worktree-symlink-build-artifacts.sh .agents/worktrees/<slug>
+git cherry <base> <branch>
+```
+
+If there is no `+` line, the branch's content is already in `<base>`.
+
+### Clean working tree + worktree-only
+
+- The **main working tree always stays on the trunk and clean** — it holds no
+  uncommitted changes.
+- All new work lives in a dedicated `.agents/worktrees/<slug>` (1 issue =
+  1 OpenSpec = 1 branch = 1 PR), created from a clean base.
+- **Pre-push guard:** reject a push if `git status --porcelain` shows
+  uncommitted changes — commit or stash first, never push a dirty tree.
+- References: **WTD** (`worktree-discipline.md`), **BrS**
+  (`branching-strategy.md`), **QT4L** (`qa-traceability-four-layers.md`).
+
+### Build-artifact symlink (BGI/WTD recurrence guard) — enforced
+
+In a linked worktree (`.agents/worktrees/<slug>`), **`node_modules` MUST be a
+symlink** to the shared gitignored cache so builds work without reinstall. This
+is **mandatory**, not advisory: the repo's pre-commit/pre-push hooks (or the
+central guard) SHALL **reject** a commit or push from a linked worktree whose
+`node_modules` is not a symlink to the shared cache. Work in a worktree without
+first applying the symlink gate is not allowed to land.
+
+Each repo provides its own mechanism — e.g. `make symlink-build`, a
+`worktree-symlink-*` script, or a `post-checkout` hook. Invoke your repo's gate
+when you create a worktree, before the first install/build:
+
+```bash
+# consumer-agnostic example — use your repo's own gate
+make symlink-build
 ```
 
 If the first build in a fresh worktree fails with `ERR_MODULE_NOT_FOUND`, the
-symlink was not applied — run the gate before installing. This enforces BGI
-(build artifacts symlinked out of tracked tree) and WTD (worktrees transient,
-cheap rebuild).
+symlink was not applied — stop (Jidoka), apply the gate, and re-install; never
+bypass the guard. This enforces BGI (build artifacts symlinked out of the
+tracked tree) and WTD (worktrees transient, cheap rebuild).
 
 
 **Forbidden:** "just implement it directly in the current branch" or "skip the

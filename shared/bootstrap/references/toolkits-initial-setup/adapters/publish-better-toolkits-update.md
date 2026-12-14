@@ -14,15 +14,16 @@ all release steps — this command makes them a single repeatable action.
 
 ## Pipeline
 
-1. **MCP assets** — for each of the 5 MCP servers, build a tarball from its source
+1. **MCP assets** — for each of the 7 MCP servers, build a tarball from its source
    (excluding `node_modules/`, since the install script runs `npm ci` at the
    destination). Sources:
 
    | Server | Source |
    | --- | --- |
    | `notion-chimeranext` | `shared/mcp/notion-chimeranext/` |
+   | `linear-chimeranext` | `shared/mcp/linear-chimeranext/` |
+   | `slack-chimeranext` | `shared/mcp/slack-chimeranext/` |
    | `posthog-chimeranext` | `shared/mcp/posthog-chimeranext/` |
-   | `google-workspace-apps` | `shared/mcp/google-workspace-apps/` |
    | `social-media-ads-mcp` | `shared/mcp/social-media-ads-mcp/` |
    | `stitch-chimeranext` | `shared/mcp/stitch-chimeranext/` |
 
