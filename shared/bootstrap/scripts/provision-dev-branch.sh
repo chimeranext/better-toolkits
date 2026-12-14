@@ -6,7 +6,8 @@
 #
 # Steps:
 #   1. Create and push `dev` from origin/<from> when missing.
-#   2. Set the GitHub default branch to `dev`.
+#   2. Set the GitHub default branch to `dev`, enable automatic head-branch
+#      deletion, and pin repo merge-method settings (GGT invariants 1-2).
 #   3. Create the `dev` ruleset when missing (cloned from main-founders-only,
 #      retargeted to refs/heads/dev, merge-method restriction dropped).
 #   4. Run the sibling GGT audit with --require-dev when present.
@@ -40,7 +41,7 @@ else
 fi
 
 # 2. default branch
-gh api -X PATCH "repos/$REPO" -f default_branch=dev --jq .default_branch > "$TMPD/default.log" 2>&1
+gh api -X PATCH "repos/$REPO" -f default_branch=dev -F delete_branch_on_merge=true -f allow_squash_merge=false -F allow_merge_commit=true -F allow_rebase_merge=true --jq .default_branch > "$TMPD/default.log" 2>&1
 echo "provision: default branch = $(cat "$TMPD/default.log")"
 
 # 3. dev ruleset (idempotent by name)
