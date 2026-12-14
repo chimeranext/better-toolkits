@@ -24,6 +24,11 @@ high-throughput repos (1000+ PRs/week): no human micro-decision per bump.
    requires no human reconciliation.
 5. **No local cross-PR gate:** a local hook cannot reliably see other open PRs;
    the default-branch monotonic check inside the queue is the authority.
+6. **Breaking stays major:** patch is the default mechanical bump. When a change
+   breaks consumers (previously allowed commands now denied, moved paths,
+   reversed merge policy), every affected plugin takes a **major** bump
+   (`--level major`); on `0.x` plugins a breaking change takes a **minor**
+   bump instead. Record the level decision in the PR body.
 
 ## Example
 

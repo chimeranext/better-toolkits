@@ -158,6 +158,30 @@ def bump_patch(v: str) -> str:
     return f"{major}.{minor}.{patch + 1}"
 
 
+def bump_minor(v: str) -> str:
+    major, minor, patch = parse_semver(v)
+    return f"{major}.{minor + 1}.0"
+
+
+def bump_major(v: str) -> str:
+    major, minor, patch = parse_semver(v)
+    if major == 0:
+        return f"0.{minor + 1}.0"
+    return f"{major + 1}.0.0"
+
+
+def touched_plugins(range_spec: str) -> list[Plugin]:
+    plugins = load_plugins()
+    touched: set[str] = set()
+    for f in changed_files(range_spec):
+        if not is_release_relevant(f):
+            continue
+        pl = plugin_for_path(f, plugins)
+        if pl:
+            touched.add(pl.name)
+    return [pl for pl in plugins if pl.name in touched and pl.root.exists()]
+
+
 def plugins_needing_bump(range_spec: str) -> list[Plugin]:
     plugins = load_plugins()
     touched: set[str] = set()
@@ -250,12 +274,20 @@ def cmd_check(ns: argparse.Namespace) -> int:
 
 
 def cmd_write(ns: argparse.Namespace) -> int:
-    need = plugins_needing_bump(ns.range)
+    level = getattr(ns, "level", "patch")
+    if level == "patch":
+        need = plugins_needing_bump(ns.range)
+        bump = bump_patch
+    else:
+        # Breaking/feature levels bump every touched plugin from its current
+        # version, even when a patch bump already landed in this range.
+        need = touched_plugins(ns.range)
+        bump = bump_minor if level == "minor" else bump_major
     if not need:
         print("No marketplace version bumps needed.")
         return 0
     for pl in need:
-        new_v = bump_patch(pl.version)
+        new_v = bump(pl.version)
         write_marketplace_version(pl.name, new_v)
         write_plugin_json(pl, new_v)
         print(f"Bumped {pl.name}: {pl.version} -> {new_v}")
@@ -276,8 +308,14 @@ def main() -> int:
     p_check = sub.add_parser("check", help="exit 1 if bump missing")
     _add_range(p_check)
     p_check.set_defaults(func=cmd_check)
-    p_write = sub.add_parser("write", help="apply patch bumps for pending plugins")
+    p_write = sub.add_parser("write", help="apply bumps for pending plugins")
     _add_range(p_write)
+    p_write.add_argument(
+        "--level",
+        choices=("patch", "minor", "major"),
+        default="patch",
+        help="bump level for touched plugins (default: patch)",
+    )
     p_write.set_defaults(func=cmd_write)
     p_sync = sub.add_parser("sync", help="marketplace.json vs plugin.json")
     p_sync.set_defaults(func=cmd_sync)
