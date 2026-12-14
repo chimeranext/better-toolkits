@@ -30,6 +30,16 @@
 - Quant: not financial advice; paper/backtest first; human approval before
   any live order; position limits and drawdown stops named in scope.
 
+## SSS gate
+
+- `.github/scripts/check-sss-shims.py` enforces placement
+  (`references/<name>/protocol.md` at the toolkit root), a resolvable
+  protocol link, and the canonical shim body (title + one pointer
+  paragraph). Legacy violations sit in a shrink-only baseline
+  (`.github/scripts/sss-shims-baseline.txt`, 229 entries at introduction);
+  new skills carry zero baseline entries. The relocate-first sequence
+  stays a process rule; the gate verifies the resulting tree state.
+
 ## Registration (controller, after workers)
 
 - Root `.claude-plugin/marketplace.json`: one entry per plugin (version

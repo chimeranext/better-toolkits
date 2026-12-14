@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-polygon-deploy-testnet
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-polygon-deploy-testnet/protocol.md`](../../references/web3-tools-polygon-deploy-testnet/protocol.md) (protocol SSOT) once filled. Scope: polygon deploy slice; testnet first; the agent never holds the user's private key; the human signs.

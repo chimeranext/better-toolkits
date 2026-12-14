@@ -26,6 +26,10 @@ jobs:
           python-version: "3.12"
       - name: Skills catalog matches on-disk skill folders
         run: python3 .github/scripts/check-skills-catalog.py
+      - name: SSS shim gate (shrink-only baseline)
+        run: python3 .github/scripts/check-sss-shims.py
+      - name: SSS shim gate tests
+        run: python3 .github/scripts/test-check-sss-shims.py
       - name: Toolkit changes require marketplace version bump
         if: github.event_name == 'pull_request'
         run: python3 .github/scripts/marketplace_versioning.py check --range origin/main...HEAD

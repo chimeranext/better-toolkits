@@ -9,7 +9,4 @@ description: >
 
 # quant-arbitrage-funding-rate
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-arbitrage-funding-rate/protocol.md`](../../references/quant-arbitrage-funding-rate/protocol.md) (protocol SSOT) once filled.

@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-starknet-derive-cairo-docs
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-starknet-derive-cairo-docs/protocol.md`](../../references/web3-tools-starknet-derive-cairo-docs/protocol.md) (protocol SSOT) once filled. Scope: starknet derive slice; testnet first; the agent never holds the user's private key; the human signs.

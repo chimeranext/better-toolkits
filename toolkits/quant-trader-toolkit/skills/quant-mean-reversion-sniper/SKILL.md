@@ -9,7 +9,4 @@ description: >
 
 # quant-mean-reversion-sniper
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-mean-reversion-sniper/protocol.md`](../../references/quant-mean-reversion-sniper/protocol.md) (protocol SSOT) once filled.

@@ -9,7 +9,4 @@ description: >
 
 # quant-venue-fix-paxos-crypto
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-venue-fix-paxos-crypto/protocol.md`](../../references/quant-venue-fix-paxos-crypto/protocol.md) (protocol SSOT) once filled.

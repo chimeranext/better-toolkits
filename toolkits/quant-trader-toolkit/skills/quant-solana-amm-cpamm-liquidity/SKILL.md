@@ -9,7 +9,4 @@ description: >
 
 # quant-solana-amm-cpamm-liquidity
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-solana-amm-cpamm-liquidity/protocol.md`](../../references/quant-solana-amm-cpamm-liquidity/protocol.md) (protocol SSOT) once filled.

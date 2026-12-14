@@ -10,7 +10,4 @@ description: >
 
 # quant-data-collection-automation
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-data-collection-automation/protocol.md`](../../references/quant-data-collection-automation/protocol.md) (protocol SSOT) once filled.

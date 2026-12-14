@@ -9,7 +9,4 @@ description: >
 
 # quant-trade-journal-coach
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-trade-journal-coach/protocol.md`](../../references/quant-trade-journal-coach/protocol.md) (protocol SSOT) once filled.

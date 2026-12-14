@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-hyperliquid-pin-toolchain
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-hyperliquid-pin-toolchain/protocol.md`](../../references/web3-tools-hyperliquid-pin-toolchain/protocol.md) (protocol SSOT) once filled. Scope: hyperliquid pin slice; testnet first; the agent never holds the user's private key; the human signs.

@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-solana-query-token2022
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-solana-query-token2022/protocol.md`](../../references/web3-tools-solana-query-token2022/protocol.md) (protocol SSOT) once filled. Scope: solana query slice; testnet first; the agent never holds the user's private key; the human signs.

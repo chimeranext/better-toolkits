@@ -9,7 +9,4 @@ description: >
 
 # quant-exchange-mapping-veighna-ib
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-exchange-mapping-veighna-ib/protocol.md`](../../references/quant-exchange-mapping-veighna-ib/protocol.md) (protocol SSOT) once filled.

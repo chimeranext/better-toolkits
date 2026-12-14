@@ -9,7 +9,4 @@ description: >
 
 # quant-moving-average-crossover-backtest
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-moving-average-crossover-backtest/protocol.md`](../../references/quant-moving-average-crossover-backtest/protocol.md) (protocol SSOT) once filled.

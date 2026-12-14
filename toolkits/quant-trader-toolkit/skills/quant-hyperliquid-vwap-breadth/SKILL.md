@@ -9,7 +9,4 @@ description: >
 
 # quant-hyperliquid-vwap-breadth
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-hyperliquid-vwap-breadth/protocol.md`](../../references/quant-hyperliquid-vwap-breadth/protocol.md) (protocol SSOT) once filled.

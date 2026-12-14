@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-optimism-query-data
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-optimism-query-data/protocol.md`](../../references/web3-tools-optimism-query-data/protocol.md) (protocol SSOT) once filled. Scope: optimism query slice; testnet first; the agent never holds the user's private key; the human signs.

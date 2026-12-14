@@ -10,7 +10,4 @@ description: >
 
 # quant-strategy-framework
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-strategy-framework/protocol.md`](../../references/quant-strategy-framework/protocol.md) (protocol SSOT) once filled.

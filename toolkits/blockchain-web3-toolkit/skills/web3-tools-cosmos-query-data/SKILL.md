@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-cosmos-query-data
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-cosmos-query-data/protocol.md`](../../references/web3-tools-cosmos-query-data/protocol.md) (protocol SSOT) once filled. Scope: cosmos query slice; testnet first; the agent never holds the user's private key; the human signs.

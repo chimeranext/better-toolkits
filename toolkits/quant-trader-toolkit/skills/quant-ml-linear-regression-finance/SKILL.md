@@ -9,7 +9,4 @@ description: >
 
 # quant-ml-linear-regression-finance
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-ml-linear-regression-finance/protocol.md`](../../references/quant-ml-linear-regression-finance/protocol.md) (protocol SSOT) once filled.

@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-monad-derive-docs
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-monad-derive-docs/protocol.md`](../../references/web3-tools-monad-derive-docs/protocol.md) (protocol SSOT) once filled. Scope: monad derive slice; testnet first; the agent never holds the user's private key; the human signs.

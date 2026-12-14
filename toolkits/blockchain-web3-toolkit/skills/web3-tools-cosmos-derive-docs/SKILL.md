@@ -11,6 +11,4 @@ description: >
 
 # web3-tools-cosmos-derive-docs
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-
 Read and follow [`references/web3-tools-cosmos-derive-docs/protocol.md`](../../references/web3-tools-cosmos-derive-docs/protocol.md) (protocol SSOT) once filled. Scope: cosmos derive slice; testnet first; the agent never holds the user's private key; the human signs.

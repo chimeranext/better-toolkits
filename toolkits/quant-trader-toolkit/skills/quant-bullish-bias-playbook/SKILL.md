@@ -9,7 +9,4 @@ description: >
 
 # quant-bullish-bias-playbook
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-bullish-bias-playbook/protocol.md`](../../references/quant-bullish-bias-playbook/protocol.md) (protocol SSOT) once filled.

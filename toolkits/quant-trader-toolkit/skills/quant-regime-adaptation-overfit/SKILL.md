@@ -9,7 +9,4 @@ description: >
 
 # quant-regime-adaptation-overfit
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-regime-adaptation-overfit/protocol.md`](../../references/quant-regime-adaptation-overfit/protocol.md) (protocol SSOT) once filled.

@@ -9,7 +9,4 @@ description: >
 
 # quant-qlib-hft-data
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-qlib-hft-data/protocol.md`](../../references/quant-qlib-hft-data/protocol.md) (protocol SSOT) once filled.

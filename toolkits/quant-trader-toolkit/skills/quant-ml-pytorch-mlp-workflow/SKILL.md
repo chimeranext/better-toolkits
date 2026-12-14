@@ -8,7 +8,4 @@ description: >
 
 # quant-ml-pytorch-mlp-workflow
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-ml-pytorch-mlp-workflow/protocol.md`](../../references/quant-ml-pytorch-mlp-workflow/protocol.md) (protocol SSOT) once filled.

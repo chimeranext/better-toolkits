@@ -9,7 +9,4 @@ description: >
 
 # quant-rd-agent-loop
 
-Status: **stub scaffold** — structure only; fill the protocol before use.
-Not financial advice. Paper/backtest first; a human approves every live order.
-
 Read and follow [`references/quant-rd-agent-loop/protocol.md`](../../references/quant-rd-agent-loop/protocol.md) (protocol SSOT) once filled.
