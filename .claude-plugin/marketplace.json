@@ -524,6 +524,37 @@
         "flutter",
         "winui"
       ]
+    },
+    {
+      "name": "pricing-strategies-toolkit",
+      "description": "Pricing strategies that price the feature or outcome, not the seat — 9 flat skills: anchor pricing on cost/value/competition, price by outcome/feature (core decision), channel fee stacks and market-data APIs (market inputs), pricing psychology, subscription health (Paddle/ProfitWell definitions), annual review-and-raise, cross-border pricing (operations). Extends pricing-strategist; does not replace it.",
+      "version": "0.1.0",
+      "source": "./toolkits/pricing-strategies-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "growth",
+      "keywords": [
+        "pricing",
+        "pricing-strategy",
+        "outcome-based-pricing",
+        "oaas",
+        "aaas",
+        "feature-pricing",
+        "packaging",
+        "fee-stack",
+        "take-rate",
+        "market-data-api",
+        "saas-pricing",
+        "value-based-pricing",
+        "cost-plus",
+        "subscription-metrics",
+        "cross-border-pricing"
+      ]
     }
   ]
 }

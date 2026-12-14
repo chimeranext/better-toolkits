@@ -106,5 +106,11 @@
     "dir": "ui-patterns-toolkit",
     "version": "0.1.2",
     "category": "workflow"
+  },
+  {
+    "plugin": "pricing-strategies-toolkit",
+    "dir": "pricing-strategies-toolkit",
+    "version": "0.1.0",
+    "category": "growth"
   }
 ]
