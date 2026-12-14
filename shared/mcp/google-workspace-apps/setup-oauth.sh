@@ -8,7 +8,7 @@
 set -euo pipefail
 
 echo "=========================================="
-echo "  PARA QUÉ: este MCP (google-for-rclone) necesita un remote (gdrive)"
+echo "  PARA QUÉ: este MCP (google-apps-multi-workspace) necesita un remote (gdrive)"
 echo "  para que 'rclone copy <file> gdrive:<folder>' funcione. El remote"
 echo "  requiere tu propio OAuth client_id (NO compartido, NO embebido)."
 echo "  EVIDENCIA TOS: Google APIs Terms (dev.google.com/terms, b.1) + rclone docs."

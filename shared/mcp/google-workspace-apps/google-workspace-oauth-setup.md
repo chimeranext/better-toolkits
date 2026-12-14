@@ -7,7 +7,7 @@ status: active
 
 ## ¿Para qué sirven estos valores?
 
-Este MCP (`google-for-rclone`) necesita un **remote** configurado (`gdrive`) para que `rclone copy <file> gdrive:<folder>` funcione. El remote requiere un `client_id` y `client_secret` propios (OAuth 2.0 de Google Drive), porque `rclone` actúa como tu aplicación ante Google. Sin ellos, `loadRemote()` lanza `execSync("rclone config")`; con ellos, `rclone` usa tu identidad y no un `client_id` compartido.
+Este MCP (`google-apps-multi-workspace`, `server.js`) necesita un **remote** configurado (`gdrive`) para que las tools funcionen. El remote requiere un `client_id` y `client_secret` propios (OAuth 2.0 de Google Drive), porque `rclone` actúa como tu aplicación ante Google. El server no inyecta credenciales: lee solo la sección del remote en `rclone.conf` (ver README para la migración own-client + `rclone config reconnect`). Este documento describe el setup legacy que creaba `google-oauth-client.json`.
 
 ## EVIDENCIA LEGAL (PRIMERO — por qué NO un client_id compartido)
 
@@ -65,6 +65,6 @@ export GOOGLE_DRIVE_FOLDER_ID="<folder_id_de_google_drive>"
 ---
 
 ## Resultado esperado
-- `loadRemote()` encuentra `gdrive` (desde `.config/rclone/rclone.conf` o `.rclone-config.json`).
-- `execSync("rclone copy ...")` funciona con tu propio `client_id`.
-- No hay `client_id` expuesto en `google-for-rclone.ts` ni en este repo.
+- La resolución por llamada encuentra `gdrive` (parámetro `remote`, `RCLONE_REMOTE`, `.rclone-config.json`, o remote único).
+- `rclone` se ejecuta por `execFile` (argv, sin shell) con tu propio `client_id` desde la sección.
+- No hay `client_id` expuesto en `server.js` ni en este repo.
