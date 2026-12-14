@@ -139,8 +139,8 @@ TRACKER_KEYWORD = re.compile(
 )
 TRACKER_REF = re.compile(r"(?im)\bRef\s+[A-Za-z][\w.-]*\d+")
 
-# Long-lived integration branches (acme-startup devel/stage; generic develop/staging).
-INTEGRATION_BASE_BRANCHES = frozenset({"devel", "stage", "develop", "staging"})
+# Long-lived integration branches (canonical dev/stage; legacy synonyms accepted).
+INTEGRATION_BASE_BRANCHES = frozenset({"devel", "dev", "stage", "develop", "staging"})
 
 
 def section_body(markdown: str, heading_re: re.Pattern[str]) -> str | None:

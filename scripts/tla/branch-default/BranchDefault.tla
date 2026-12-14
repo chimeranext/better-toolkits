@@ -3,18 +3,18 @@
   BranchDefault — determinism of feature-PR base selection under GGT.
 
   Question: for a feature PR, does the base branch resolve deterministically to
-  `develop` (the integration lane), regardless of whether the operator passes an
+  `dev` (the integration lane), regardless of whether the operator passes an
   explicit --base flag?
 
   Model:
-    - DefaultBranch = 1 means the repo default branch is `develop`.
+    - DefaultBranch = 1 means the repo default branch is `dev`.
     - DefaultBranch = 2 means the repo default branch is `main`.
-    - flag = whether the operator explicitly passed `--base develop` (TRUE)
+    - flag = whether the operator explicitly passed `--base dev` (TRUE)
       or omitted it (FALSE).
     - base = the resolved PR base: explicit flag wins; otherwise the repo's
       default branch.
 
-  Safety: every feature PR's base is `develop` (1). Run with DefaultBranch = 1
+  Safety: every feature PR's base is `dev` (1). Run with DefaultBranch = 1
   (expect TLC PASS) and DefaultBranch = 2 (expect a counterexample: with flag =
   FALSE, base resolves to main, i.e. the non-deterministic hazard).
 *)

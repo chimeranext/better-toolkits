@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # audit-repo-gitflow.sh — audit a repo against GGT (GitFlow + Trunk-based).
 #
-# Usage: bash scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-develop]
-# Option B: default branch is `develop` (integration); `main` exists as the
-# protected trunk. Runs `--require-develop` to also assert `develop` exists.
+# Usage: bash scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]
+# Option B: default branch is `dev` (integration); `main` exists as the
+# protected trunk. Runs `--require-dev` to also assert `dev` exists.
+# `--require-develop` remains accepted as a legacy alias.
 set -u
 
 REPO=""
@@ -14,7 +15,7 @@ while [ $# -gt 0 ]; do
 		REPO="${2:-}"
 		shift 2
 		;;
-	--require-develop)
+	--require-dev|--require-develop)
 		REQUIRE_DEVELOP=1
 		shift
 		;;
@@ -25,7 +26,7 @@ while [ $# -gt 0 ]; do
 	esac
 done
 [ -n "$REPO" ] || {
-	echo "usage: $0 --repo <owner/repo> [--require-develop]"
+	echo "usage: $0 --repo <owner/repo> [--require-dev]"
 	exit 2
 }
 
@@ -38,10 +39,10 @@ check() {
 }
 
 DEFAULT=$(gh api "repos/$REPO" --jq .default_branch)
-if [ "$DEFAULT" = "develop" ]; then
-	check "default branch develop" PASS
+if [ "$DEFAULT" = "dev" ]; then
+	check "default branch dev" PASS
 else
-	check "default branch develop" FAIL "default=$DEFAULT"
+	check "default branch dev" FAIL "default=$DEFAULT"
 fi
 if gh api "repos/$REPO/branches/main" --jq '.' >/tmp/opencode/ggt-main.json 2>&1; then
 	check "main exists (trunk)" PASS
@@ -49,10 +50,10 @@ else
 	check "main exists (trunk)" FAIL "missing"
 fi
 if [ "$REQUIRE_DEVELOP" -eq 1 ]; then
-	if gh api "repos/$REPO/branches/develop" --jq '.' >/tmp/opencode/ggt-develop.json 2>&1; then
-		check "develop exists" PASS
+	if gh api "repos/$REPO/branches/dev" --jq '.' >/tmp/opencode/ggt-dev.json 2>&1; then
+		check "dev exists" PASS
 	else
-		check "develop exists" FAIL "missing"
+		check "dev exists" FAIL "missing"
 	fi
 fi
 

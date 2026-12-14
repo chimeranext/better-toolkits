@@ -22,7 +22,7 @@ and global plugin installs.
 | Domain | Covers | Key permissions |
 |---------|-----------|-----------------|
 | **LOCAL** (dev machine) | harness detection, marketplace/plugin installs, local hooks, auto-update, deps typecheck | no remote privileges |
-| **REPO** (remote/protection) | CI gate (`.mega-linter.yml`, workflows), tsconfig base, ruleset `required_status_checks`, `internal-audits`, **GGT repo-initial-setup** (default branch `develop`, NSQ, audit `audit-repo-gitflow.sh`) | repo admin (if enforcing) |
+| **REPO** (remote/protection) | CI gate (`.mega-linter.yml`, workflows), tsconfig base, ruleset `required_status_checks`, `internal-audits`, **GGT repo-initial-setup** (default branch `dev`, NSQ, audit `audit-repo-gitflow.sh`) | repo admin (if enforcing) |
 
 Part L and Part R are independent: a developer can run Part L without remote
 permissions. Part R reports `no-enforced`/`GAP` when it cannot activate protection.
@@ -193,11 +193,11 @@ repo does not exist, report `no-enforced` / `GAP` and continue.
 Split from harness-initial-setup: this step provisions the **GGT** model on the repo and runs the audit.
 
 1. **Provision GGT invariants** (idempotent, only with permissions):
-   - default branch = `develop`. `main` exists as the protected trunk (invariant 1).
+   - default branch = `dev`. `main` exists as the protected trunk (invariant 1).
    - `allow_squash_merge: false`, `allow_merge_commit: true`, `allow_rebase_merge: true` (NSQ).
    - Ruleset `main-founders-only` on `refs/heads/main`: `allowed_merge_methods=["merge"]`,
      without `required_linear_history` (MPH).
-2. **Audit**: `scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-develop]`
+2. **Audit**: `scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
    - Report PASS/FAIL per invariant. If FAIL → `GAP` (do not fake compliance).
 3. **Provision CODEOWNERS** (idempotent, only with permissions):
    - If `.github/CODEOWNERS` is missing or references only individual logins,

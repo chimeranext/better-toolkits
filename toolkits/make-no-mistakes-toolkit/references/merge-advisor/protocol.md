@@ -33,7 +33,7 @@ row describes a base that is gone. Ten green PRs is not ten merges.
 /make-no-mistakes:merge-advisor
 
 # Explicit base
-/make-no-mistakes:merge-advisor develop
+/make-no-mistakes:merge-advisor dev
 
 # Another repo
 /make-no-mistakes:merge-advisor --repo chimeranext/<repo>
@@ -46,7 +46,7 @@ row describes a base that is gone. Ten green PRs is not ten merges.
 
 | Flag | Default | Behavior |
 |------|---------|----------|
-| `<base-branch>` | detected | Bare name (`develop`, never `origin/develop`). Strip remote prefix before interpolating `origin/$BASE`. |
+| `<base-branch>` | detected | Bare name (`dev`, never `origin/dev`). Strip remote prefix before interpolating `origin/$BASE`. |
 | `--repo <owner/name>` | cwd `origin` | Target repository. |
 | `--only <numbers>` | all open | Comma-separated PR numbers. List excluded PRs as out-of-scope, never omit them silently. |
 | `--out <path>` | stdout | Also write the plan to a file. |
@@ -94,12 +94,12 @@ method, freshly read `mergeable` / checks.
 
 **Merge method (GGT/GitFlow+trunk):** the method is **base-dependent**:
 
-- Base `develop` → **rebase** (linear history, feature→develop). Offer `--rebase`.
-- Base `main` → **merge commit** (first-parent traceability, develop→main). Offer `--merge`.
+- Base `dev` → **rebase** (linear history, feature→dev). Offer `--rebase`.
+- Base `main` → **merge commit** (first-parent traceability, dev→main). Offer `--merge`.
 - Squash is **never** offered (NSQ: `allow_squash_merge=false` everywhere).
 
 For **chimeranext/better-toolkits**: use `gh pr merge <N> --merge` for PRs against
-`main`. Use `--rebase` for PRs against `develop`. Do **not** offer `--squash`
+`main`. Use `--rebase` for PRs against `dev`. Do **not** offer `--squash`
 anywhere. Consumer repos follow their own org/`linear-setup.json` policy. When the
 base-dependent intent is ambiguous, ask once at the per-PR STOP.
 
@@ -209,16 +209,16 @@ the plan.
 
 ## Step 0 — Resolve the base and the PR set
 
-`$BASE` is a **bare branch name** (`develop`, never `origin/develop`). Every
+`$BASE` is a **bare branch name** (`dev`, never `origin/dev`). Every
 command below interpolates `origin/$BASE`, so a value carrying the remote becomes
-`origin/origin/develop`, which is not a ref.
+`origin/origin/dev`, which is not a ref.
 
 ```bash
 # 1. a base the user named explicitly — take it
 # 2. the repo's PR default
 gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'
 # 3. otherwise probe, in order
-for b in develop main master trunk; do
+for b in dev develop main master trunk; do
   git show-ref --verify --quiet "refs/remotes/origin/$b" && { echo "$b"; break; }
 done
 ```
@@ -245,7 +245,7 @@ gh pr list --base "$BASE" --state open --json number --jq '.[].number' \
 Record `### ref: origin/$BASE @ <sha>` above every measurement that follows.
 An order computed against an unnamed base is an opinion.
 
-**GGT awareness:** the base selects the merge method — `develop` → rebase
+**GGT awareness:** the base selects the merge method — `dev` → rebase
 (linear), `main` → merge commit. Squash is never in play (NSQ). Half B must
 offer only the method matching the base.
 
@@ -541,7 +541,7 @@ and, capacity permitting, concurrently.
 Keep it to what you measured.
 
 ```
-### ref: origin/develop @ 706a6676 | 11 open PRs | 4 idle runners
+### ref: origin/dev @ 706a6676 | 11 open PRs | 4 idle runners
 
 TIER 1 — merge in any order, no shared files
   #4299  https://github.com/org/repo/pull/4299   docs(observability): the record

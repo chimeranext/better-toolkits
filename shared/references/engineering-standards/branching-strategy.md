@@ -12,7 +12,7 @@ Elegir la estrategia por tipo de repo — no aplicar una única a todo el monore
 * **Infraestructura & GitOps**: Trunk-Based. `main` es la única fuente de verdad;
   los entornos se separan por directorios u overlays (Kustomize).
 * **Código de aplicación**: Environment Branching (variante GitFlow). Ramas
-  (`develop`, `staging`, `main`) que mapean 1:1 a entornos, con puerto entre ellas.
+  (`dev`, `stage`, `main`) que mapean 1:1 a entornos, con puerto entre ellas.
 * **Docs**: Trunk-Based directo. PRs para cambios; commits directos a `main`
   bloqueados por ruleset de org.
 
@@ -26,16 +26,16 @@ Ramas de larga vida:
 
 | Rama | Entorno | Protección |
 | --- | --- | --- |
-| `develop` | Dev (default) | Abierta, pero PR recomendado |
-| `staging` | Staging | Solo PR (puerto desde `develop`) |
+| `dev` | Dev (default) | Abierta, pero PR recomendado |
+| `stage` | Staging | Solo PR (puerto desde `dev`) |
 | `main` | Producción | Solo PR (releases, approval gate manual) |
 
 Flujo:
 
-1. **Feature**: `feature/{issue}-{slug}` desde `develop`.
-2. **Dev**: PR a `develop`. Merge despliega a Dev.
-3. **Staging**: PR de `develop` a `staging`. Merge desplega a Staging.
-4. **Producción**: PR de `staging` a `main`. Merge dispara despliegue a Prod
+1. **Feature**: `feature/{issue}-{slug}` desde `dev`.
+2. **Dev**: PR a `dev`. Merge despliega a Dev.
+3. **Staging**: PR de `dev` a `stage`. Merge desplega a Staging.
+4. **Producción**: PR de `stage` a `main`. Merge dispara despliegue a Prod
    con gate de aprobación manual.
 
 ### 2. Infraestructura (Terraform / Pulumi)
@@ -89,7 +89,7 @@ format, allowed types, and examples; do not redefine them here.
 
 ## Reglas de protección de ramas
 
-Para ramas críticas (`main`, `staging`, `develop`):
+Para ramas críticas (`main`, `stage`, `dev`):
 
 1. **Require PR reviews** — mínimo 1 aprobación (subir umbral al crecer).
 2. **Require status checks** — test suite + lint + análisis estático pasando.
