@@ -36,6 +36,17 @@ delete the branch locally and remotely, except long-lived `main`/`dev`.
 Remote auto-delete only covers the remote ref; local refs and worktree
 directories never delete themselves.
 
+### 6. Evidence home
+
+Durable evidence produced for a change lives at its final repo path inside
+the worktree: `openspec/changes/<change>/evidence/` for change-bound work
+(create the folder when missing), or the owning toolkit's `evidence/` folder
+otherwise. A worktree-root `evidence-*.md` becomes a repo-root file when the
+branch integrates, so root-level evidence is prohibited. Subordinate scratch
+contracts stay at the worktree root (gitignored, never committed). This is
+enforced by the git hooks (`check-evidence-location.sh`) and the code-smells
+detector (HARD on root-level `evidence-*.md`).
+
 ## Consequence
 - Every repo's `.gitignore` SHALL include the worktree dirs.
 - `git status` in a repo with active worktrees SHALL show the repos, not a forest of untracked `.agents/`.
