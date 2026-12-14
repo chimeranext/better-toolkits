@@ -82,6 +82,10 @@ const ONE_LINERS: Record<string, { en: string; es: string }> = {
     en: "Reusable desktop UI/UX patterns, framework-agnostic — each pattern ships as skill + reference + command.",
     es: "Patrones UI/UX de escritorio reutilizables, framework-agnostic — cada patrón incluye skill + referencia + command.",
   },
+  "malware-analysis-toolkit": {
+    en: "Defensive malware analysis — isolated detonation, off-host emulation, network simulation, memory forensics, YARA, config extraction.",
+    es: "Análisis defensivo de malware — detonación aislada, emulación off-host, simulación de red, forense de memoria, YARA, extracción de configuración.",
+  },
 };
 
 export type Toolkit = {

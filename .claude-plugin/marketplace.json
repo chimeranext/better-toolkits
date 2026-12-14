@@ -524,6 +524,33 @@
         "flutter",
         "winui"
       ]
+    },
+    {
+      "name": "malware-analysis-toolkit",
+      "description": "Defensive analysis of malicious samples — isolated detonation in sandboxes, off-host emulation (Dumpulator, mwemu, Speakeasy), network-service simulation (FakeNet-NG), malicious-document inspection (Didier Stevens Suite, oletools), memory-dump analysis (MemProcFS, Volatility 3), YARA/YARA-X classification, and configuration extraction with Malduck. Samples run only in isolated, disposable environments.",
+      "version": "0.1.0",
+      "source": "./toolkits/malware-analysis-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "malware-analysis",
+        "malware",
+        "sandbox",
+        "emulation",
+        "memory-forensics",
+        "yara",
+        "yara-x",
+        "document-inspection",
+        "configuration-extraction"
+      ]
     }
   ]
 }
