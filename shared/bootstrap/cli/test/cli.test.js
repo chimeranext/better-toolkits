@@ -105,14 +105,16 @@ describe("install plan", () => {
 });
 
 describe("mcp phase", () => {
-  it("defines exactly the canonical 7 servers", () => {
+  it("defines exactly the canonical 12 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "linear", "notion", "slack", "stitch"].sort());
+    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "google-apps-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "social-media-ads-multi-workspace", "stitch-multi-workspace"].sort());
   });
 
   it("never embeds secrets in clear", () => {
-    const raw = JSON.stringify(canonicalServers({ slackClientId: "1.2" }));
-    assert.ok(raw.includes("{env:SLACK_MCP_CLIENT_SECRET}"));
+    const raw = JSON.stringify(canonicalServers({}));
+    assert.ok(raw.includes("{env:SLACK_BOT_TOKEN}"));
+    assert.ok(raw.includes("{env:LINEAR_API_KEY}"));
+    assert.ok(raw.includes("{env:NOTION_API_KEY}"));
   });
 
   it("plan detects missing servers", () => {

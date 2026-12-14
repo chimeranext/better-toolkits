@@ -258,12 +258,12 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 11 MCP servers into `mcp.servers` (SSOT: `shared/mcp/*` +
+7. Wire the canonical 12 MCP servers into `mcp.servers` (SSOT: `shared/mcp/*` +
    `canonicalServers()` in `shared/bootstrap/cli/lib/mcp.js`) — idempotent merge,
    secrets only as `{env:}` refs. CLI: `setup install [--slack-client-id <id>]`.
    The 7 workspace-scoped servers use the `-multi-workspace` suffix and local
-   ViteMCP runtimes from `shared/mcp/*`; the 4 non-workspace servers keep their
-   plain names (`chrome-devtools-mcp`, `context7`, `open-ontologies`, `dart`).
+   ViteMCP runtimes from `shared/mcp/*`; the 5 non-workspace servers keep their
+   plain names (`chrome-devtools-mcp`, `context7`, `deepwiki`, `open-ontologies`, `dart`).
    Browser-OAuth servers (when a remote/OAuth variant is configured) still need
    the user's `/mcps` sign-in afterwards; that step is never automatable.
    For Slack specifically, after wiring the server run §8–§10 of
@@ -395,7 +395,7 @@ Reference: [chrome-devtools-mcp README](https://github.com/ChromeDevTools/chrome
 
 ## Canonical MCP set (SSOT — do not invent other lists)
 
-Every OpenCode session must converge on exactly these 11 servers. The code SSOT is
+Every OpenCode session must converge on exactly these 12 servers. The code SSOT is
 `canonicalServers()` in `shared/bootstrap/cli/lib/mcp.js`; each server has a
 versioned entry under `shared/mcp/<name>/`. `~/.config/opencode/opencode.json` is a
 replica (generated/merged by `setup install`), not the source of truth.
@@ -411,11 +411,12 @@ replica (generated/merged by `setup install`), not the source of truth.
 | `social-media-ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
 | `chrome-devtools-mcp` | local (external runtime) | `npx -y chrome-devtools-mcp@latest` (abs npx path) + `environment.PATH` with node bin dir | none |
 | `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |
+| `deepwiki` | remote (external) | `https://mcp.deepwiki.com/mcp` | none for public repos (private repos use Devin endpoint + env key) |
 | `open-ontologies` | local (external runtime) | `~/.local/bin/open-ontologies serve` | none |
 | `dart` | local (external runtime) | `~/flutter/bin/dart mcp-server --force-roots-fallback` | none |
 
 Rules:
-- Multi-workspace servers keep the `-multi-workspace` suffix; the 4 non-workspace servers keep their plain names.
+- Multi-workspace servers keep the `-multi-workspace` suffix; the 5 non-workspace servers keep their plain names.
 - Server key must be exactly `chrome-devtools-mcp` (never shortened).
 - Secrets only via `{env:VAR}` + 0600 env files (`/secret-input` → `/secret-use` → `/secret-clear`); never in clear JSON, chat, or logs.
 - Remote-without-key is acceptable where the vendor allows anonymous limits (context7); do not invent API keys.
