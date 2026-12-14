@@ -23,13 +23,53 @@
  */
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 const API = "https://slack.com/api";
 
-function token() {
-  const t = process.env.SLACK_BOT_TOKEN;
-  if (!t) throw new UserError("SLACK_BOT_TOKEN is not set in the server environment");
-  return t;
+/**
+ * Multi-workspace credentials: ~/.config/slack/tokens.toml holds one bot
+ * token (xoxb-…) per Slack workspace plus a `default` workspace name.
+ * Resolution order: explicit `workspace` param -> SLACK_BOT_TOKEN env ->
+ * tokens.toml default. Override the path with SLACK_TOKENS_FILE.
+ */
+export function tokensFile() {
+  return (
+    process.env.SLACK_TOKENS_FILE ||
+    join(homedir(), ".config", "slack", "tokens.toml")
+  );
+}
+
+export function loadSlackTokens(file = tokensFile()) {
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
+    if (m) out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+export function resolveSlackToken(workspace) {
+  const tokens = loadSlackTokens();
+  const names = Object.keys(tokens).filter((k) => k !== "default");
+  if (workspace) {
+    if (!tokens[workspace]) {
+      throw new UserError(
+        `Unknown Slack workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
+      );
+    }
+    return tokens[workspace];
+  }
+  if (process.env.SLACK_BOT_TOKEN?.trim()) return process.env.SLACK_BOT_TOKEN.trim();
+  if (tokens.default && tokens[tokens.default]) return tokens[tokens.default];
+  throw new UserError("SLACK_BOT_TOKEN is not set in the server environment");
+}
+
+function token(workspace) {
+  return resolveSlackToken(workspace);
 }
 
 /**
@@ -38,11 +78,11 @@ function token() {
  * Content-Type: application/json). Enforces the Slack envelope: `ok:false`
  * becomes a UserError; non-2xx HTTP becomes a generic Error.
  */
-async function api(method, path, body, fetchFn = fetch) {
+async function api(method, path, body, fetchFn = fetch, workspace) {
   const res = await fetchFn(`${API}${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${token()}`,
+      Authorization: `Bearer ${token(workspace)}`,
       "Content-Type": "application/json",
     },
     body: body && Object.keys(body).length ? JSON.stringify(body) : undefined,
@@ -66,7 +106,7 @@ function listResult(data, key) {
   };
 }
 
-const server = new ViteMCP({ name: "slack-chimeranext", version: "0.1.0" });
+const server = new ViteMCP({ name: "slack-multi-workspace", version: "0.1.0" });
 
 server.addTool({
   name: "conversation_list",

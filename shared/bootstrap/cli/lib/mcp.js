@@ -46,12 +46,12 @@ export function canonicalServers(opts = {}) {
       command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
       environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
     },
-    "linear-chimeranext": {
+    "linear-multi-workspace": {
       type: "local",
       command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
       environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
     },
-    "slack-chimeranext": {
+    "slack-multi-workspace": {
       type: "local",
       command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
       environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },

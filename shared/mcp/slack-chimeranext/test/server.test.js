@@ -1,7 +1,10 @@
 /** slack-chimeranext tests — run with: node --test test/ (mocked fetch, no network, no real token) */
-import { describe, it } from "node:test";
+import { describe, it, beforeEach, afterEach } from "node:test";
+import { writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
-import { api, token } from "../server.js";
+import { api, token, resolveSlackToken, loadSlackTokens } from "../server.js";
 
 describe("token", () => {
   it("returns SLACK_BOT_TOKEN when set", () => {
@@ -66,5 +69,33 @@ describe("api error handling", () => {
     const mockFetch = async () => ({ ok: false, status: 429, text: async () => "rate_limited" });
     await assert.rejects(api("POST", "/conversations.list", { types: "public_channel" }, mockFetch), /429/);
     delete process.env.SLACK_BOT_TOKEN;
+  });
+});
+
+describe("resolveSlackToken — multi-workspace (tokens.toml)", () => {
+  const tokFile = join(tmpdir(), "slack-tokens-test.toml");
+  beforeEach(() => {
+    delete process.env.SLACK_BOT_TOKEN;
+    process.env.SLACK_TOKENS_FILE = tokFile;
+    writeFileSync(tokFile, 'default = "beta"\n\nalpha = "xoxb-alpha"\nbeta = "xoxb-beta"\n');
+  });
+  afterEach(() => {
+    delete process.env.SLACK_TOKENS_FILE;
+    rmSync(tokFile, { force: true });
+  });
+  it("loads flat tokens and picks the default workspace", () => {
+    assert.deepEqual(loadSlackTokens(), { default: "beta", alpha: "xoxb-alpha", beta: "xoxb-beta" });
+    assert.equal(resolveSlackToken(), "xoxb-beta");
+  });
+  it("explicit workspace wins over env and default", () => {
+    process.env.SLACK_BOT_TOKEN = "xoxb-env";
+    assert.equal(token("alpha"), "xoxb-alpha");
+  });
+  it("env wins over toml default when no workspace is given", () => {
+    process.env.SLACK_BOT_TOKEN = "xoxb-env";
+    assert.equal(token(), "xoxb-env");
+  });
+  it("unknown workspace throws naming available workspaces (no secrets)", () => {
+    assert.throws(() => resolveSlackToken("gamma"), /Unknown Slack workspace "gamma" \(available: alpha, beta\)/);
   });
 });

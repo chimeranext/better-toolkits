@@ -84,12 +84,12 @@ servers.setdefault("notion-chimeranext", {
     "command": ["node", dest + "/notion-chimeranext/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
-servers.setdefault("linear-chimeranext", {
+servers.setdefault("linear-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/linear-chimeranext/server.js"],
     "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
 })
-servers.setdefault("slack-chimeranext", {
+servers.setdefault("slack-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/slack-chimeranext/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},

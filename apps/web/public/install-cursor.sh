@@ -190,12 +190,12 @@ actions.append(upsert("notion-chimeranext", {
     "args": [f"{dest}/notion-chimeranext/server.js"],
     "env": {"NOTION_API_KEY": "${env:NOTION_API_KEY}"},
 }))
-actions.append(upsert("linear-chimeranext", {
+actions.append(upsert("linear-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/linear-chimeranext/server.js"],
     "env": {"LINEAR_API_KEY": "${env:LINEAR_API_KEY}"},
 }))
-actions.append(upsert("slack-chimeranext", {
+actions.append(upsert("slack-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/slack-chimeranext/server.js"],
     "env": {"SLACK_BOT_TOKEN": "${env:SLACK_BOT_TOKEN}"},

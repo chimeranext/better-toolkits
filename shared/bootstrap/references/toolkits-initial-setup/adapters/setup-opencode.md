@@ -402,8 +402,8 @@ The list below is now the single source of truth.
 | Server | Type | Config | Auth |
 |---|---|---|---|
 | `notion-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY: "{env:NOTION_API_KEY}"` — official Notion server (native remote notion is NOT canonical) | integration token (`/secret-input`) |
-| `linear-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY: "{env:LINEAR_API_KEY}"` | API key |
-| `slack-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}"` | bot token |
+| `linear-multi-workspace` | local `node ~/.local/share/better-toolkits/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY: "{env:LINEAR_API_KEY}"` | API key |
+| `slack-multi-workspace` | local `node ~/.local/share/better-toolkits/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}"` | bot token |
 | `posthog-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST` / `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` env refs | personal API key |
 | `google-workspace-apps` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/google-workspace-apps/google-for-rclone.ts` | rclone own credentials | OAuth setup script |
 | `social-media-ads-mcp` | local `npx -y tsx ~/.local/share/better-toolkits/mcp/social-media-ads-mcp/src/server.ts` | vendor API keys via env | vendor keys |
