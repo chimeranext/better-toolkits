@@ -61,6 +61,13 @@ for r in m.get("rules") or []:
     params = dict(r.get("parameters") or {})
     if r["type"] == "pull_request":
         params.pop("allowed_merge_methods", None)
+        # MPH s6: approval concentrates at the release cut (dev -> main).
+        # Feature PRs to dev are gated by CI + GGT audit + PRDS, not by a
+        # founder review, so the dev clone carries no approval requirement.
+        params["required_approving_review_count"] = 0
+        params["dismiss_stale_reviews_on_push"] = False
+        params["require_code_owner_review"] = False
+        params["require_last_push_approval"] = False
     if params:
         nr["parameters"] = params
     rules.append(nr)

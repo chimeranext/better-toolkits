@@ -96,6 +96,18 @@ else
 	fi
 fi
 
+# MPH s6: approvals concentrate at the release cut (dev -> main); the dev
+# ruleset SHALL NOT require approving reviews.
+DEVID=$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="dev") | .id' | head -1)
+if [ -n "$DEVID" ]; then
+	DEVCOUNT=$(gh api "repos/$REPO/rulesets/$DEVID" --jq '[.rules[] | select(.type=="pull_request") | .parameters.required_approving_review_count] | first // 0')
+	if [ "$DEVCOUNT" = "0" ]; then
+		check "dev ruleset needs no approval" PASS
+	else
+		check "dev ruleset needs no approval" FAIL "count=$DEVCOUNT"
+	fi
+fi
+
 echo "---"
 [ "$FAIL" -eq 0 ] && {
 	echo "GGT audit: ALL PASS"
