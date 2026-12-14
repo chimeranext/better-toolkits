@@ -1,4 +1,4 @@
-# GGT — GitFlow + Trunk-based (doctrina)
+# GGT — GitFlow + Trunk-based (doctrine)
 
 ## Purpose
 
@@ -23,6 +23,8 @@ quality on `main`. Every repo SHALL be auditable against this setup.
    trunk (configurable; audit flag `--require-dev` asserts `dev` too).
 2. `allow_squash_merge: false` (NSQ) and `allow_merge_commit: true`,
    `allow_rebase_merge: true`.
+   `delete_branch_on_merge: true` (WTD s5: head branches delete after merge,
+   except `main`/`dev`, which carry the `deletion` rule).
 3. Ruleset on `main` (`main-founders-only`): `allowed_merge_methods = ["merge"]`,
    no `required_linear_history`.
 4. Ruleset on `dev` when present: no method restriction; PRDS/status checks

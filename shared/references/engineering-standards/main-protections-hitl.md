@@ -1,4 +1,4 @@
-# MPH — Main Protections & HITL Merge Guard (doctrina)
+# MPH — Main Protections & HITL Merge Guard (doctrine)
 
 ## Purpose
 

@@ -1,4 +1,4 @@
-# RDP — Repository Drift Prevention (doctrina)
+# RDP — Repository Drift Prevention (doctrine)
 
 ## Purpose
 

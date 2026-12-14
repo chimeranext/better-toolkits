@@ -57,10 +57,11 @@ if [ "$REQUIRE_DEVELOP" -eq 1 ]; then
 	fi
 fi
 
-SETTINGS=$(gh api "repos/$REPO" --jq '{sq:.allow_squash_merge, mc:.allow_merge_commit, rb:.allow_rebase_merge}')
+SETTINGS=$(gh api "repos/$REPO" --jq '{sq:.allow_squash_merge, mc:.allow_merge_commit, rb:.allow_rebase_merge, dab:.delete_branch_on_merge}')
 SQ=$(printf '%s' "$SETTINGS" | jq -r .sq)
 MC=$(printf '%s' "$SETTINGS" | jq -r .mc)
 RB=$(printf '%s' "$SETTINGS" | jq -r .rb)
+DAB=$(printf '%s' "$SETTINGS" | jq -r .dab)
 if [ "$SQ" = "false" ]; then
 	check "allow_squash_merge=false" PASS
 else
@@ -76,17 +77,22 @@ if [ "$RB" = "true" ]; then
 else
 	check "allow_rebase_merge=true" FAIL "rb=$RB"
 fi
+if [ "$DAB" = "true" ]; then
+	check "delete_branch_on_merge=true" PASS
+else
+	check "delete_branch_on_merge=true" FAIL "dab=$DAB"
+fi
 
 RSID=$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="main-founders-only") | .id' | head -1)
 if [ -z "$RSID" ]; then
 	check "main-founders-only ruleset" FAIL "missing"
 else
 	check "main-founders-only ruleset" PASS
-	METHODS=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.rules[] | select(.type=="pull_request") | .parameters.allowed_merge_methods[]]' | jq -r '.[]' | tr '\n' ' ')
-	if echo "$METHODS" | grep -q "merge"; then
-		check "ruleset allows merge" PASS
+	METHODS=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.rules[] | select(.type=="pull_request") | .parameters.allowed_merge_methods[]] | join(",")')
+	if [ "$METHODS" = "merge" ]; then
+		check "ruleset merge methods = merge only" PASS
 	else
-		check "ruleset allows merge" FAIL "methods=$METHODS"
+		check "ruleset merge methods = merge only" FAIL "methods=$METHODS"
 	fi
 	LIN=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.rules[] | select(.type=="required_linear_history")] | length')
 	if [ "$LIN" = "0" ]; then
@@ -94,6 +100,31 @@ else
 	else
 		check "no required_linear_history" FAIL "linear=$LIN"
 	fi
+	CTX=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[]] | length')
+	if [ "$CTX" != "0" ]; then
+		check "main required status checks present" PASS
+	else
+		check "main required status checks present" FAIL "contexts=0"
+	fi
+	DEL=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.rules[] | select(.type=="deletion")] | length')
+	if [ "$DEL" != "0" ]; then
+		check "main ruleset deletion rule" PASS
+	else
+		check "main ruleset deletion rule" FAIL "missing"
+	fi
+fi
+
+# MPH s7: a review-gated branch needs CODEOWNERS with a team owner.
+COFILE=""
+if [ -f .github/CODEOWNERS ]; then
+	COFILE=.github/CODEOWNERS
+elif [ -f CODEOWNERS ]; then
+	COFILE=CODEOWNERS
+fi
+if [ -n "$COFILE" ] && grep -Eq '@[^/[:space:]]+/[^[:space:]]+' "$COFILE"; then
+	check "CODEOWNERS references a team" PASS
+else
+	check "CODEOWNERS references a team" FAIL "cofile=$COFILE"
 fi
 
 # MPH s6: approvals concentrate at the release cut (dev -> main); the dev
@@ -105,6 +136,18 @@ if [ -n "$DEVID" ]; then
 		check "dev ruleset needs no approval" PASS
 	else
 		check "dev ruleset needs no approval" FAIL "count=$DEVCOUNT"
+	fi
+	DEVCTX=$(gh api "repos/$REPO/rulesets/$DEVID" --jq '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[]] | length')
+	if [ "$DEVCTX" != "0" ]; then
+		check "dev required status checks present" PASS
+	else
+		check "dev required status checks present" FAIL "contexts=0"
+	fi
+	DEVDEL=$(gh api "repos/$REPO/rulesets/$DEVID" --jq '[.rules[] | select(.type=="deletion")] | length')
+	if [ "$DEVDEL" != "0" ]; then
+		check "dev ruleset deletion rule" PASS
+	else
+		check "dev ruleset deletion rule" FAIL "missing"
 	fi
 fi
 

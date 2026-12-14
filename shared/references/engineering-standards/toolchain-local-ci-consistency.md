@@ -1,4 +1,4 @@
-# TCC — Toolchain Local/CI Consistency (doctrina)
+# TCC — Toolchain Local/CI Consistency (doctrine)
 
 ## Purpose
 
