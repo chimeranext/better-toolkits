@@ -1,4 +1,4 @@
-# Engineering standards — index (36 practices) — SSOT
+# Engineering standards — index (42 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -49,6 +49,7 @@
 | **39. EARS** | Easy Approach to Requirements Syntax | Structure gate for requirement statements and behavioral issue AC (`shall` / `debe`). Run **before** STE/ESP-TS. Pack `shared/references/ears/`; mechanical gate `ears-lint.py`; BIB `detect.py` lints AC candidates. | [../ears/README.md](../ears/README.md) |
 | **40. BDD-assert** | BDD scenario lint | Given/When/Then (Dado/Cuando/Entonces) structure for verification / dogfood / OpenSpec scenarios. Pack `shared/references/bdd/`; mechanical gate `bdd-lint.py`. After EARS, before STE/ESP-TS when scenarios are present. | [../bdd/README.md](../bdd/README.md) |
 | **41. Pandoc-export** | Vault-first PDF export | Client PDFs: engagement `_templates/export/*.tex` first; neutral `better.tex` as SSOT/fallback (+ setup cache). Resolver `resolve-template.sh`. | [../pandoc-export/README.md](../pandoc-export/README.md) |
+| **42. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | [docusaurus-site-standards.md](docusaurus-site-standards.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
