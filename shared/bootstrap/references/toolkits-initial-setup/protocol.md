@@ -15,7 +15,7 @@ and global plugin installs.
 | OpenCode: `npx @chimeranext/better-toolkits setup` | Per-toolkit `npx @lapc506/* install` (deprecated) |
 | Auto-update: `git pull --ff-only` the clone + per-harness wiring re-sync | Third-party `opencode-plugin-auto-update` (migrates `"plugins"`→`"plugin"`, npm-registry only) |
 | Quality gate via `/assurance-local-setup` + `/assurance-repo-setup` | Per-repo policy decisions (evidence destination, enforcement level) |
-| **Repo-initial-setup (GGT):** provisions the GitFlow+trunk model (default branch `main`, NSQ, ruleset) and runs `audit-repo-gitflow.sh` | Harness-local-only concerns (never repo-scoped) |
+| **Repo-initial-setup (GGT):** provisions the GitFlow+trunk model (default branch `dev`, NSQ, rulesets) and runs `audit-repo-gitflow.sh` | Harness-local-only concerns (never repo-scoped) |
 
 ## Local vs repo boundary
 
@@ -151,6 +151,18 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     `scripts/ci/install-tooluse-guards.sh`).
 3b. **Code-smells** — add the `code-smells` pre-commit hook (`detect_code_smells.py`,
     `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
+3c. **Git workflow hooks (githooks)** — copy `shared/hooks/git/githooks/` into the
+    consumer repo's tracked `.githooks/` (guard + pre-commit/pre-push + reminders +
+    sandbox tests), `chmod +x` the hook files, and instruct per-clone activation:
+    `git config core.hooksPath .githooks`. If the consumer already has framework
+    hooks installed in `.git/hooks`, do not shadow them silently: report the
+    conflict and integrate the guard as local pre-commit/pre-push entries (HITL).
+3d. **BGI symlink gate** — for each linked consumer worktree, run the gate from this
+    clone against that worktree path:
+    `bash scripts/git-hooks/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
+    The gate resolves its catalog from this repo root and links only dependency
+    directories (`node_modules`, venvs). Ensure the consumer `.gitignore` covers
+    those patterns from the vendored catalog. Never symlink compiled outputs.
 4. For OpenCode, run or guide `npx @chimeranext/better-toolkits setup` (same protocol. Use `--yes` only when user pre-approved).
 5. Never use `2>/dev/null` or bare `2>&1` without a log file — stderr hooks doctrine applies to the agent too.
 6. **Assurance local** — invoke `/assurance-local-setup` (`scripts/assurance-local-setup/ensure-local-hooks.sh` + `prepare-typecheck-deps.sh`).
@@ -168,6 +180,15 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 
 7. **Bilingual probe** — run `python3 shared/hooks/bilingual/detect.py --body "x"` → exit 2. Verify each harness registers the matcher/plugin (Claude hooks.json, Cursor, OpenCode).
 8. **Code-smells probe** — `python3 scripts/lint/detect_code_smells.py` on changed files → exit 0 with no HARD.
+9. **Githooks probe** — `bash .githooks/tests/test-guard-merged-branch.sh` → 5 ok
+   (run in the consumer repo after step 3c; before vendoring, run the SSOT copy
+   under `shared/hooks/git/githooks/tests/` and report the vendoring as GAP).
+10. **Sweep probe** — run the sweep engine; the main worktree on `dev` must not be
+    flagged for missing PR coverage (long-lived bases `main`/`dev` are exempt;
+    uncommitted/unpushed/drift still count).
+11. **Profile probe** — the installed better profile contains the canonical rules:
+    main working tree on `dev`, post-merge deletion on both sides, and merge
+    commits for PR merges (grep the synced `better.md` per harness).
 
 Report pass/fail per harness. If verify fails, propose rollback diffs (HITL again).
 
@@ -197,6 +218,18 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - `allow_squash_merge: false`, `allow_merge_commit: true`, `allow_rebase_merge: true` (NSQ).
    - Ruleset `main-founders-only` on `refs/heads/main`: `allowed_merge_methods=["merge"]`,
      without `required_linear_history` (MPH).
+   - **Create `dev` if missing** (idempotent): if
+     `gh api repos/<owner>/<repo>/branches/dev` returns 404, run
+     `git fetch origin main && git push origin origin/main:refs/heads/dev`.
+   - **Set the default branch** (idempotent):
+     `gh api -X PATCH repos/<owner>/<repo> -f default_branch=dev`.
+   - **Ruleset `dev` if missing** (idempotent): list rulesets and select by
+     name `dev`; if absent, clone the `main-founders-only` ruleset structure
+     (same pull-request protections: 1 approval, code-owner review, last-push
+     approval, thread resolution; deletion and non-fast-forward blocked),
+     retarget `conditions.ref_name.include` to `refs/heads/dev`, drop any
+     `allowed_merge_methods` restriction, and POST it. Verify by listing
+     rulesets again.
 2. **Audit**: `scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
    - Report PASS/FAIL per invariant. If FAIL → `GAP` (do not fake compliance).
 3. **Provision CODEOWNERS** (idempotent, only with permissions):
@@ -205,7 +238,11 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - Verify the team exists (fail-closed). Report `GAP` if it cannot be created.
    - This guarantees the `main-founders-only` ruleset has a concrete team to
      auto-assign as reviewer (MPH points 7-8).
-4. **Output**: PASS/FAIL table per invariant. `GGT audit: ALL PASS` or `GGT audit: FAILURES` with the failed invariant. If no repo permissions → document `no-enforced` (does not block bootstrap).
+4. **Project docs alignment**: grep the consumer `AGENTS.md`, `README.md`, and
+   docs for standalone `develop`/`staging` used as branch names (exclude
+   archives and historical records). Update those branch contexts to `dev`/
+   `stage` and show the diff for HITL. Never rewrite historical records.
+5. **Output**: PASS/FAIL table per invariant. `GGT audit: ALL PASS` or `GGT audit: FAILURES` with the failed invariant. If no repo permissions → document `no-enforced` (does not block bootstrap).
 
 ## Engineering standards (SSOT)
 

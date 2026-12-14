@@ -10,3 +10,4 @@
 - [x] Port git workflow enforcement hooks with sandbox tests.
 - [x] Exempt `main`/`dev` bases from sweep PR coverage.
 - [x] Restrict worktree symlink sharing to dependency directories.
+- [x] Wire cascade into initial-setup: githooks vendoring (Phase 5), probes (Phase 6), explicit `dev` provisioning and docs alignment (Phase 7b).
