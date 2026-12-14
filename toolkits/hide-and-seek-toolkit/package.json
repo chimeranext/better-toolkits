@@ -1,0 +1,52 @@
+{
+  "name": "hide-and-seek-toolkit",
+  "version": "0.1.0",
+  "description": "Hide & seek toolkit — 35 flat skills for authorized reverse engineering and protection design across native, managed/Android, Apple, Dart/Flutter, Go, Python, JS/Hermes, firmware/hardware, games, and protocols.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "identify-artifact-format-capabilities-and-mitigations",
+        "parse-byte-structures-with-templates",
+        "static-decompile-native-binaries",
+        "static-recover-control-flow",
+        "static-diff-binary-versions",
+        "static-unpack-web-code",
+        "debug-step-through-running-code",
+        "dynamic-trace-runtime-events",
+        "dynamic-instrument-running-code",
+        "dynamic-dump-and-rebuild-running-processes",
+        "dynamic-neutralize-anti-debug-and-anti-vm-checks",
+        "formal-execute-symbolically-and-solve",
+        "emulate-code-off-host",
+        "formal-lift-instructions-to-ir",
+        "platform-inspect-android-packages",
+        "platform-decompile-managed-bytecode",
+        "platform-analyze-apple-apps-and-binaries",
+        "platform-recover-dart-flutter-snapshots",
+        "platform-recover-go-runtime-metadata",
+        "platform-unpack-and-decompile-python-applications",
+        "platform-decode-javascript-and-hermes-bytecode",
+        "platform-intercept-web-and-app-traffic",
+        "protocol-decode-and-fuzz-message-formats",
+        "domain-extract-firmware-filesystems-and-modules",
+        "domain-emulate-firmware-with-device-models",
+        "domain-analyze-and-repack-firmware-images",
+        "domain-flash-and-dump-chip-memory",
+        "domain-debug-and-probe-on-chip-interfaces",
+        "domain-capture-and-decode-hardware-signals",
+        "domain-emulate-and-interact-with-external-devices",
+        "domain-measure-side-channels-and-inject-faults",
+        "domain-extract-game-assets-and-resources",
+        "domain-recover-game-code-and-metadata",
+        "domain-inspect-live-game-memory",
+        "protect-design-obfuscation-and-verify-builds"
+      ]
+    }
+  ]
+}
