@@ -618,6 +618,63 @@
         "subscription-metrics",
         "cross-border-pricing"
       ]
+    },
+    {
+      "name": "blockchain-web3-toolkit",
+      "description": "Blockchain Web3 toolkit stub scaffold — 118 skills: per-chain docs/MCP lookup, chain data reads, audits/forensics, faucet/funding, testnet deploy/broadcast and simulation, and toolchain pins across 22 chains (Ethereum, Solana, Base, BNB Chain, Polygon, Polkadot, Starknet, Stellar, Cosmos, Bitcoin, Sui, Aptos, Arbitrum, Optimism, Avalanche, Hyperliquid, Monad, Plasma, Arc, Tempo, Tron, TON), with specific extras for ERC-8004, Safe CREATE2 forensics, Solana Anchor/Pinocchio and Token-2022, BNB SigningPolicy, and Hyperliquid perps testnet guardrails. Structure only; protocols pending.",
+      "version": "0.1.0",
+      "source": "./toolkits/blockchain-web3-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "web3",
+        "blockchain",
+        "ethereum",
+        "solana",
+        "mcp",
+        "evm",
+        "testnet",
+        "faucet",
+        "erc-8004",
+        "hyperliquid",
+        "starknet",
+        "stellar",
+        "polkadot"
+      ]
+    },
+    {
+      "name": "quant-trader-toolkit",
+      "description": "Quant trading toolkit for a founder or freelancer growing capital quantitatively — 39 flat stub skills: risk/policy, arbitrage, DCA, daytrading, ML research (Qlib/RD-Agent), data and venues (FIX), Hyperliquid, and validation. Stub scaffold; not financial advice, paper/backtest first with human approval.",
+      "version": "0.1.0",
+      "source": "./toolkits/quant-trader-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "growth",
+      "keywords": [
+        "quant",
+        "trading",
+        "arbitrage",
+        "dca",
+        "daytrading",
+        "backtesting",
+        "qlib",
+        "hyperliquid",
+        "vwap",
+        "fix-api",
+        "machine-learning",
+        "risk-management"
+      ]
     }
   ]
 }
