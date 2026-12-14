@@ -6,6 +6,7 @@ Exit 0 = pass; exit 1 = any failure (no pytest dependency).
 """
 from __future__ import annotations
 
+import os
 import tempfile
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -57,6 +58,23 @@ def main() -> int:
                 failures.append(f"POSITIVE no flag: {name} ({content!r})")
             if not expect and got > 0:
                 failures.append(f"NEGATIVE flagged: {name} ({content!r}) -> {got}")
+    # Root-level evidence files are HARD; change-folder evidence is fine.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        prev = Path.cwd()
+        os.chdir(base)
+        try:
+            root_ev = base / "evidence-root.md"
+            root_ev.write_text("# evidence\n", encoding="utf-8")
+            nested = base / "openspec" / "changes" / "x" / "evidence" / "evidence-ok.md"
+            nested.parent.mkdir(parents=True)
+            nested.write_text("# evidence\n", encoding="utf-8")
+            if not any(lvl == "HARD" for lvl, _ in dcs.scan_one(root_ev)):
+                failures.append("POSITIVE no flag: root evidence-*.md")
+            if any("root-level evidence" in msg for _, msg in dcs.scan_one(nested)):
+                failures.append("NEGATIVE flagged: change-folder evidence")
+        finally:
+            os.chdir(prev)
     if failures:
         print("FAIL")
         for f in failures:

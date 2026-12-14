@@ -24,4 +24,10 @@ if [[ -n "${DIRTY}" ]]; then
   exit 1
 fi
 
+"${SCRIPT_DIR}/check-evidence-location.sh" --tracked
+STATUS=$?
+if [[ $STATUS -ne 0 ]]; then
+  exit $STATUS
+fi
+
 exit 0

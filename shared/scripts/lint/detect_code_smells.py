@@ -17,7 +17,7 @@ Languages (measured in-repo; MegaLinter handles standard lint):
   Shell       HARD dev-null redirect; WARN missing `set -u`
   YAML        WARN duplicate keys
   JSON        HARD unparseable JSON
-  Markdown    WARN heading-level jump
+  Markdown    WARN heading-level jump; HARD root-level evidence-*.md (belongs under openspec/changes/<change>/evidence/)
   PowerShell  WARN missing $ErrorActionPreference
   PHP         WARN var_dump/print_r leftover
   Dart        WARN print() leftover
@@ -260,9 +260,23 @@ def _is_detector_adapter(path: Path) -> bool:
     return "adapters" in rest or "tests" in rest
 
 
+def _is_root_evidence(path: Path) -> bool:
+    try:
+        rel = path.resolve().relative_to(Path.cwd().resolve())
+    except ValueError:
+        rel = path
+    return len(rel.parts) == 1 and rel.name.startswith("evidence-") and rel.suffix == ".md"
+
+
 def scan_one(path: Path) -> list[tuple[str, str]]:
     name = path.name.lower()
     out: list[tuple[str, str]] = []
+    if _is_root_evidence(path):
+        out.append((
+            "HARD",
+            f"{path}: root-level evidence file — move to "
+            "openspec/changes/<change>/evidence/ (see WTD doctrine 6)",
+        ))
     if path.suffix == ".sh":
         if not _is_detector_adapter(path):
             out.extend(scan_shell(path))
