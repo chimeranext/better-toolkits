@@ -7,10 +7,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESTRICTIONS_JSON="$SCRIPT_DIR/restrictions-ready-to-review-mergeable.json"
 
-VERIFIED_PASSES="§1 §2 §2b-testing §2b-security §2b-governance §2b-liveness §2c §3a"
-PENDING="§3b §3c"
-BLOCKED="§5"
-
 if [ -f "$RESTRICTIONS_JSON" ]; then
   echo "RESTRICTION ENFORCED (restrictions-ready-to-review-mergeable.json active):"
   SCHEMA="toolkits/make-no-mistakes-toolkit/references/ready-to-review-mergeable/restrictions.schema.json"
