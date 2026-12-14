@@ -78,3 +78,9 @@ V naming violations` (all counts may be 0).
 - Treating the recorded legacy names as new violations.
 - Claiming "no duplicates" without checking trigger events.
 - Using the audit as a substitute for `/ci-checks-verify` when a check is red.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ci-checks-audit/protocol.md`](../references/ci-checks-audit/protocol.md) (protocol SSOT). Data source: [`shared/references/ci/ci-checks.yml`](../../../../shared/references/ci/ci-checks.yml).
+
+`$ARGUMENTS` may select a workflow dir (`--workflows <dir>`, default `.github/workflows`).

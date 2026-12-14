@@ -162,3 +162,11 @@ even then the assertion must state the external limitation explicitly.
 ## Local validation prerequisite
 
 This protocol assumes a mechanism already exists for validating credentials locally (e.g., `supabase` CLI local-development workflow for project-level auth). See `https://supabase.com/docs/guides/local-development/cli-workflows#move-an-existing-project-to-local-development` for an example of local credential validation before `/dogfood` runs.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Conceptual practice (`eating your own dog food`). Read and follow:
+
+[`references/dogfood/protocol.md`](../../references/dogfood/protocol.md)
+
+Not a `scripts/*` restriction-check script. Not a `BLOCKED` gate. Confirm live behavior (`~/.local/.google-workspace.env`, `zenity --forms/--checklist`, plugin load, `mcp list` connected) per the protocol.

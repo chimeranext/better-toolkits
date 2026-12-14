@@ -11,8 +11,4 @@ metadata:
 
 # /sweep-unstaged
 
-Read and follow [`references/sweep-unstaged/protocol.md`](../references/sweep-unstaged/protocol.md) (protocol SSOT).
-
-Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh` (POSIX) or `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.ps1` (Windows). Exit 0 = CLEAN. Exit 1 = DIRTY (report names the failing predicates).
-
-$ARGUMENTS may include `--json`.
+Read and follow [`references/sweep-unstaged/protocol.md`](../../references/sweep-unstaged/protocol.md) (protocol SSOT). Scope: Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh` (POSIX) or `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.ps1` (Windows).

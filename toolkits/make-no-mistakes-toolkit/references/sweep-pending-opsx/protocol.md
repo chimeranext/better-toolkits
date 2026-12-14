@@ -80,3 +80,11 @@ After merging, `/sweep-pending-opsx` becomes the shared gate for:
 - `/opsx-apply` chooses the next change to work on;
 - `/opsx-sync` / `/opsx-living` chain gets a constant view of "what's pending"
   before it runs (living spec data can be computed before sync).
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/sweep-pending-opsx/protocol.md`](../references/sweep-pending-opsx/protocol.md) (protocol SSOT).
+
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh` (in this repo).
+
+$ARGUMENTS is a repo path (default: current directory).

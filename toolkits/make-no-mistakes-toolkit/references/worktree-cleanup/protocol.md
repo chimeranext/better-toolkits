@@ -185,3 +185,9 @@ refused and why**, what was unverifiable, then totals.
 `node_modules` deletion is reversible and the reversal is on the user:
 `bun install` / `npm ci` in that worktree when they next use it. Say so; do not
 run installs for them across forty directories.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`protocol.md`](../../references/worktree-cleanup/protocol.md) (protocol SSOT). Frontmatter triggers unchanged.
+
+Claude Code slash path for the docker-inclusive reclaim: `/make-no-mistakes:disk-cleanup` (delegates stages 2–3 to this classifier).
