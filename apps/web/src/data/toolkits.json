@@ -112,5 +112,11 @@
     "dir": "hide-and-seek-toolkit",
     "version": "0.1.0",
     "category": "workflow"
+  },
+  {
+    "plugin": "malware-analysis-toolkit",
+    "dir": "malware-analysis-toolkit",
+    "version": "0.1.0",
+    "category": "productivity"
   }
 ]

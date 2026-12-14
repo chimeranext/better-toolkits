@@ -1,7 +1,7 @@
 {
   "name": "hide-and-seek-toolkit",
-  "version": "0.1.0",
-  "description": "Hide & seek toolkit — code obfuscation techniques (renaming, string encryption, control-flow flattening, packers, anti-tamper, anti-LLM obfuscation) and the authorized reverse-engineering workflow that undoes them, including the Dart/Flutter stealth_enum case.",
+  "version": "0.1.1",
+  "description": "Hide & seek toolkit \u2014 code obfuscation techniques (renaming, string encryption, control-flow flattening, packers, anti-tamper, anti-LLM obfuscation) and the authorized reverse-engineering workflow that undoes them, including the Dart/Flutter stealth_enum case.",
   "author": {
     "name": "Luis Andres Pena Castillo",
     "url": "https://github.com/lapc506"
