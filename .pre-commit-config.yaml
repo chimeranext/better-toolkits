@@ -47,6 +47,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: check-prose-standards
+        name: ASD-STE100 prose for engineering-standards (shrink-only baseline)
+        entry: python3 .github/scripts/check-prose-standards.py
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: skills-catalog-check-postcommit
         name: skills catalog post-commit advisory
         entry: python3 .github/scripts/check-skills-catalog-advisory.py

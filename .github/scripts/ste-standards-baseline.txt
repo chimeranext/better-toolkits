@@ -1,0 +1,33 @@
+# ASD-STE100 shrink-only baseline for engineering-standards.
+# Format: <path>: <max hard violations>. Regenerate only after a
+# reviewed cleanup: python3 .github/scripts/check-prose-standards.py --write-baseline
+# Counts may shrink; growth is new debt and needs review.
+# Excluded by HITL ruling: bilingual-issue-brief.md (bilingual by design).
+shared/references/engineering-standards/anti-fragility-fault-injection.md: 12
+shared/references/engineering-standards/build-artifacts-gitignore.md: 11
+shared/references/engineering-standards/checksum-hygiene.md: 10
+shared/references/engineering-standards/ci-security-standards.md: 11
+shared/references/engineering-standards/codeowners-replication-workflow.md: 5
+shared/references/engineering-standards/conventional-commits.md: 2
+shared/references/engineering-standards/customer-facing-management-docs.md: 5
+shared/references/engineering-standards/dependency-caching.md: 5
+shared/references/engineering-standards/docusaurus-site-standards.md: 61
+shared/references/engineering-standards/domain-driven-design.md: 79
+shared/references/engineering-standards/dsms-ifs-cps.md: 9
+shared/references/engineering-standards/feature-flag-families.md: 51
+shared/references/engineering-standards/formal-model-tla.md: 4
+shared/references/engineering-standards/gitflow-trunk.md: 11
+shared/references/engineering-standards/index.md: 27
+shared/references/engineering-standards/main-protections-hitl.md: 19
+shared/references/engineering-standards/no-deprecated-agent-shims.md: 1
+shared/references/engineering-standards/no-squash-merge.md: 1
+shared/references/engineering-standards/openspec-store-pr-traceability.md: 7
+shared/references/engineering-standards/ops-documentation-taxonomy.md: 20
+shared/references/engineering-standards/prds.md: 22
+shared/references/engineering-standards/repository-drift-prevention.md: 53
+shared/references/engineering-standards/semver.md: 6
+shared/references/engineering-standards/soroban-rust-conventions.md: 18
+shared/references/engineering-standards/stellar-typescript-conventions.md: 14
+shared/references/engineering-standards/test-assertion-standards.md: 3
+shared/references/engineering-standards/toolchain-local-ci-consistency.md: 5
+shared/references/engineering-standards/worktree-discipline.md: 10
