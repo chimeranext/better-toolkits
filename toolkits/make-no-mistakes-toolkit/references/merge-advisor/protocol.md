@@ -92,20 +92,22 @@ Minimum question after the plan:
 For choices 1–2, **another hard STOP before each `gh pr merge`**: PR URL, merge
 method, freshly read `mergeable` / checks.
 
-**Merge method (GGT/GitFlow+trunk):** the method is **base-dependent**:
+**Merge method (GGT/GitFlow+trunk):** PR merges **always** use a merge
+commit (`--merge`), into `dev` and into `main` (first-parent traceability;
+approvals and stacked bases stay interpretable). **Never** offer `--rebase`
+or `--squash` as a PR merge method (NSQ: `allow_squash_merge=false`
+everywhere). A local rebase (`git pull --rebase`, rebasing a feature branch
+onto its base) only **updates** a branch; it does not merge a PR.
 
-- Base `dev` → **rebase** (linear history, feature→dev). Offer `--rebase`.
-- Base `main` → **merge commit** (first-parent traceability, dev→main). Offer `--merge`.
-- Squash is **never** offered (NSQ: `allow_squash_merge=false` everywhere).
+For **chimeranext/better-toolkits**: use `gh pr merge <N> --merge` for PRs
+against `dev` and against `main`. Do **not** offer `--rebase` or `--squash`
+anywhere. Consumer repos follow their own org/`linear-setup.json` policy.
 
-For **chimeranext/better-toolkits**: use `gh pr merge <N> --merge` for PRs against
-`main`. Use `--rebase` for PRs against `dev`. Do **not** offer `--squash`
-anywhere. Consumer repos follow their own org/`linear-setup.json` policy. When the
-base-dependent intent is ambiguous, ask once at the per-PR STOP.
-
-After each successful merge: re-run
-`force_mergeable` on the remainder, re-derive tiers if the shape changed, ask
-HITL again. A plan printed once and followed for an hour is a plan whose later
+After each successful merge: unlink the merged branch (remove its worktree
+via the worktree-cleanup classifier, delete the local branch, verify the
+remote head is gone or delete it — except long-lived bases `main`/`dev`),
+re-run `force_mergeable` on the remainder, re-derive tiers if the shape
+changed, ask HITL again. A plan printed once and followed for an hour is a plan whose later
 tiers measured the wrong base.
 
 **Never offer a bypass as an option.** `--admin`, `--force`, merging past a red
@@ -245,9 +247,9 @@ gh pr list --base "$BASE" --state open --json number --jq '.[].number' \
 Record `### ref: origin/$BASE @ <sha>` above every measurement that follows.
 An order computed against an unnamed base is an opinion.
 
-**GGT awareness:** the base selects the merge method — `dev` → rebase
-(linear), `main` → merge commit. Squash is never in play (NSQ). Half B must
-offer only the method matching the base.
+**GGT awareness:** PR merges always use merge commits (`--merge`) into
+`dev` and into `main`; rebase and squash PR merges are never offered (NSQ).
+Half B must offer only `--merge`.
 
 ## Step 1 — The seven predicates
 

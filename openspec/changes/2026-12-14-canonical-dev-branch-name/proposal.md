@@ -15,7 +15,16 @@ canonical name and from repos that already use `dev`.
   The legacy `--require-develop` flag remains accepted as an alias.
 - Merge protocols and PRDS integration-base detection treat `dev` as the
   canonical integration base.
-- No merge-method policy changes in this change.
+- PR merges always use merge commits (`--merge`) into `dev` and `main`;
+  rebase only updates a branch locally. This also resolves the existing
+  contradiction between GGT (rebase into the integration branch) and the
+  merge discipline in the agent profile (always `--merge`).
+- Post-merge unlinking is codified: delete the merged branch locally and
+  remotely (except `main`/`dev`) and remove its worktree. The main working
+  tree stays on `dev` and clean, always branched fresh from `origin/dev`.
+- The sweep exempts long-lived bases (`main`/`dev`) from PR coverage.
+- Worktree symlink sharing is restricted to dependency directories
+  (`node_modules`, venvs); compiled outputs stay local to the worktree.
 
 ## Impact
 

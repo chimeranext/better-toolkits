@@ -138,18 +138,18 @@ Implement-centric flow (same split, no duplicate steps 9–10):
 
 ### GGT awareness — merge method by target branch
 
-The merge method is **selected by the target branch** (GitFlow + trunk-based):
+The merge method is **always a merge commit** (GitFlow + trunk-based):
 
 | Target branch | Expected method | Why |
 | --- | --- | --- |
-| `dev` | **rebase** (linear) | feature→dev integration keeps linear history (GGT) |
+| `dev` | **merge commit** | feature→dev lands with first-parent traceability; approvals stay interpretable |
 | `main` | **merge commit** | dev→main release lands as a merge commit (first-parent traceability) |
-| any | **never squash** | NSQ: `allow_squash_merge=false` everywhere |
+| any | **never rebase/squash PR merges** | NSQ + merge discipline; local rebase only updates a branch |
 
 This command never merges (exit = human review handoff). The §5 handoff and
 the expected merge method must state which method the human reviewer will use on
-GitHub: rebase for `dev`, merge commit for `main`. Never offer or expect
-squash.
+GitHub: merge commit (`--merge`) for `dev` and for `main`. Never offer or
+expect rebase or squash PR merges.
 
 ---
 

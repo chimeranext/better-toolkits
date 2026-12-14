@@ -28,6 +28,14 @@ A worktree is ignorable because it is rebuildable from its branch. If a worktree
 - **Draft PR discipline** (better.md / AGENTS.md): parity + always-open-draft-PR is fully compatible with WTD — the draft PR is the association anchor; the worktree is disposable.
 - **CLG** (commit logic groups): each worktree ships its changes as one logical group to its PR.
 
+### 5. Fresh base and post-merge unlinking
+
+Create each worktree from a fresh base (`git fetch origin dev` first; branch
+from `origin/dev`). When its PR merges, unlink it: remove the worktree and
+delete the branch locally and remotely, except long-lived `main`/`dev`.
+Remote auto-delete only covers the remote ref; local refs and worktree
+directories never delete themselves.
+
 ## Consequence
 - Every repo's `.gitignore` SHALL include the worktree dirs.
 - `git status` in a repo with active worktrees SHALL show the repos, not a forest of untracked `.agents/`.

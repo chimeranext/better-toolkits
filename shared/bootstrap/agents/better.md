@@ -168,7 +168,8 @@ OpenSpec pipeline — never implemented directly on a working branch:
 
 1. **Open an OpenSpec change first** (`/opsx:propose` → proposal + design + specs + tasks).
 2. **Isolate in a dedicated worktree** (`.agents/worktrees/<slug>`), created from a
-   clean base, never on the main working tree.
+   fresh base (`git fetch origin dev` first; branch from `origin/dev`), never on
+   the main working tree.
 3. **Apply through `/opsx:apply`** → implement with discipline → `/dogfood` as the
    proof gate → `/ready-to-review-mergeable`.
 4. Land only through an approved PR (HITL). No direct merges, no bypasses.
@@ -191,6 +192,10 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
    same trunk where one branch contains the other's commits (accidental superset).
    `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
    a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
+5. **Delete after merge (both sides):** once a feature PR merges, delete its
+   branch locally and remotely — except long-lived `main`/`dev` — and remove
+   its worktree. Remote heads auto-delete on merge when the repo setting is
+   on; local refs and worktrees never auto-delete, so unlink them explicitly.
 
 ### Merge discipline (mandatory)
 
@@ -221,8 +226,8 @@ If there is no `+` line, the branch's content is already in `<base>`.
 
 ### Clean working tree + worktree-only
 
-- The **main working tree always stays on the trunk and clean** — it holds no
-  uncommitted changes.
+- The **main working tree always stays on `dev` (the integration default
+  branch) and clean** — it holds no uncommitted changes.
 - All new work lives in a dedicated `.agents/worktrees/<slug>` (1 issue =
   1 OpenSpec = 1 branch = 1 PR), created from a clean base.
 - **Pre-push guard:** reject a push if `git status --porcelain` shows
@@ -250,7 +255,9 @@ make symlink-build
 
 If the first build in a fresh worktree fails with `ERR_MODULE_NOT_FOUND`, the
 symlink was not applied — stop (Jidoka), apply the gate, and re-install; never
-bypass the guard. This enforces BGI (build artifacts symlinked out of the
+bypass the guard. If it still fails after outputs were relocated, stop too:
+compiled outputs (`.next`, `dist`, `target`, …) must stay local — only
+dependency directories (`node_modules`, venvs) are shared by symlink. This enforces BGI (build artifacts symlinked out of the
 tracked tree) and WTD (worktrees transient, cheap rebuild).
 
 

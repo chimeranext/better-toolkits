@@ -10,8 +10,12 @@ quality on `main`. Every repo SHALL be auditable against this setup.
 - `dev` (develop) — long-lived integration branch; features come from `dev`.
 - `main` — production/trunk; only releases land here via merge commit.
 - Feature branches: created from `dev`, integrate back to `dev` by
-  **rebase** (linear history in `dev`).
+  **merge commit** (`--merge`). Never merge a PR with `--rebase` or
+  `--squash`; a local rebase only updates a feature branch onto its base.
 - `dev` → `main` (release): **merge commit** (first-parent traceability).
+- After a feature PR merges, delete the branch locally and remotely
+  (except `main`/`dev`) and remove its worktree; the main working tree
+  stays on `dev` and clean.
 
 ## Repo invariants
 
@@ -23,12 +27,13 @@ quality on `main`. Every repo SHALL be auditable against this setup.
    no `required_linear_history`.
 4. Ruleset on `dev` when present: no method restriction; PRDS/status checks
    apply.
-5. Tooling: rebase is the convention for feature→`dev`; merge commit for
-   `dev`→`main`.
+5. Tooling: PR merges always use merge commits (feature→`dev` and
+   `dev`→`main`). Rebase exists only as a local branch-update operation,
+   never as a PR merge method.
 
 ## Why `dev` is the default
 
-Feature PRs land on `dev` (rebase). Setting `dev` as the default branch
+Feature PRs land on `dev` (merge commit). Setting `dev` as the default branch
 makes the un-flagged `--base` resolve to `dev` deterministically — no
 operator must remember to pass `--base dev`. TLA+ model:
 `scripts/tla/branch-default/BranchDefault.tla` (TLC: default=`dev` PASS.
@@ -42,7 +47,8 @@ checks invariants 1–4 and reports PASS/FAIL per item.
 ## Awareness
 
 - `/ready-to-review-mergeable` and `/merge-advisor` SHALL use the branch model to
-  select/expect the merge method (merge on `main`, rebase into `dev`).
+  select/expect the merge method (merge commit for PRs into `dev` and
+  into `main`; never offer rebase or squash PR merges).
 - `/toolkits-initial-setup` SHALL run a **repo-initial-setup** step that
   provisions this model and runs the audit (split from harness-initial-setup).
 

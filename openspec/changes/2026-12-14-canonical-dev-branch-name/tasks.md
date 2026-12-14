@@ -5,3 +5,8 @@
 - [x] Update merge and setup protocols to the canonical name.
 - [x] Add `dev` to PRDS integration-base detection.
 - [x] Verify with the GGT audit and targeted greps.
+- [x] Unify PR merge method to merge commits in GGT and merge protocols.
+- [x] Codify post-merge unlinking, fresh-base creation, and main worktree on `dev`.
+- [x] Port git workflow enforcement hooks with sandbox tests.
+- [x] Exempt `main`/`dev` bases from sweep PR coverage.
+- [x] Restrict worktree symlink sharing to dependency directories.
