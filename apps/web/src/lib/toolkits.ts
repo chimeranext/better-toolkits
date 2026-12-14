@@ -86,6 +86,10 @@ const ONE_LINERS: Record<string, { en: string; es: string }> = {
     en: "Defensive malware analysis — isolated detonation, off-host emulation, network simulation, memory forensics, YARA, config extraction.",
     es: "Análisis defensivo de malware — detonación aislada, emulación off-host, simulación de red, forense de memoria, YARA, extracción de configuración.",
   },
+  "pricing-strategies-toolkit": {
+    en: "Price the feature or outcome, not the seat — anchor on cost/value/competition; outcome/feature pricing; fee stacks; market-data APIs; psychology; subscription health; annual review-and-raise; cross-border.",
+    es: "Ponele precio al feature o al outcome, no al asiento — anclaje en costo/valor/competencia; pricing por outcome/feature; fee stacks; APIs de datos de mercado; psicología; salud de suscripción; revisión y aumento anual; cross-border.",
+  },
   "hide-and-seek-toolkit": {
     en: "Code obfuscation (hide) and authorized reverse engineering (seek) — renaming, string encryption, control-flow flattening, packers, anti-tamper, anti-LLM obfuscation, Dart/Flutter stealth_enum.",
     es: "Ofuscación de código (hide) e ingeniería inversa autorizada (seek) — renombrado, cifrado de strings, flattening de control flow, packers, anti-tamper, ofuscación anti-LLM, stealth_enum en Dart/Flutter.",

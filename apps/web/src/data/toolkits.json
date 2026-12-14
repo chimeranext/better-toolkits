@@ -118,5 +118,11 @@
     "dir": "malware-analysis-toolkit",
     "version": "0.1.0",
     "category": "productivity"
+  },
+  {
+    "plugin": "pricing-strategies-toolkit",
+    "dir": "pricing-strategies-toolkit",
+    "version": "0.1.0",
+    "category": "growth"
   }
 ]

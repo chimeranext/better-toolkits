@@ -1,0 +1,27 @@
+{
+  "name": "pricing-strategies-toolkit",
+  "version": "0.1.0",
+  "description": "Pricing strategies that price the feature or outcome, not the seat — 9 flat skills: anchor pricing on cost/value/competition and price by outcome/feature (core decision), analyze channel fee stacks and price with market data APIs (market inputs), apply pricing psychology, measure subscription health (Paddle/ProfitWell definitions), review and raise prices annually, and price across borders and currencies (operations). Bible scaffold with attributed claims; extends pricing-strategist.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "analyze-channel-fee-stacks",
+        "anchor-pricing-on-cost-value-competition",
+        "apply-pricing-psychology-ethically",
+        "follow-the-money",
+        "measure-subscription-pricing-health",
+        "price-across-borders-and-currencies",
+        "price-by-outcome-not-seats",
+        "price-features-not-capacity-tiers",
+        "price-with-market-data-apis",
+        "review-and-raise-prices-annually"
+      ]
+    }
+  ]
+}

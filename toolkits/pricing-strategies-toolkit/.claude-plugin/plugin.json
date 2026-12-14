@@ -1,0 +1,36 @@
+{
+  "name": "pricing-strategies-toolkit",
+  "version": "0.1.0",
+  "description": "Pricing strategies that price the feature or outcome, not the seat \u2014 9 flat skills: anchor pricing on cost/value/competition, price by outcome/feature (core decision), channel fee stacks and market-data APIs (market inputs), pricing psychology, subscription health (Paddle/ProfitWell definitions), annual review-and-raise, cross-border pricing (operations). Extends pricing-strategist; does not replace it.",
+  "author": {
+    "name": "Luis Andres Pena Castillo",
+    "url": "https://github.com/lapc506"
+  },
+  "homepage": "https://github.com/chimeranext/better-toolkits",
+  "repository": "https://github.com/chimeranext/better-toolkits",
+  "license": "BSL-1.1",
+  "keywords": [
+    "pricing",
+    "pricing-strategy",
+    "outcome-based-pricing",
+    "oaas",
+    "aaas",
+    "feature-pricing",
+    "packaging",
+    "fee-stack",
+    "take-rate",
+    "market-data-api",
+    "airdna",
+    "saas-pricing",
+    "claude-code",
+    "claude-code-plugin",
+    "pricing-psychology",
+    "subscription-metrics",
+    "annual-pricing-audit",
+    "cross-border-pricing",
+    "vat",
+    "pricing-methodology",
+    "value-based-pricing",
+    "cost-plus"
+  ]
+}
