@@ -65,7 +65,7 @@ Adopted in order:
 39. [Easy Approach to Requirements Syntax (EARS)](shared/references/ears/README.md)
 40. [BDD scenario lint (BDD-assert)](shared/references/bdd/README.md)
 41. [Vault-first PDF export (Pandoc-export)](shared/references/pandoc-export/README.md)
-42. [Docusaurus Site Standards (DSS)](shared/references/engineering-standards/docusaurus-site-standards.md)
+45. [Docusaurus Site Standards (DSS)](shared/references/engineering-standards/docusaurus-site-standards.md)
 
 ## Table of Contents
 
