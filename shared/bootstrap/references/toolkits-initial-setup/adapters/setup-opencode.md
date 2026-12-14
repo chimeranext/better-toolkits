@@ -258,11 +258,11 @@ Report a table:
    restart` before auth: a server started before the secret existed sends an
    empty secret and Slack answers `bad_client_secret` even with the secret
    correctly exported in every shell (#52).
-7. Wire the canonical 14 MCP servers (`slack`, `linear`, `chrome-devtools-mcp`,
-   `context7`, `deepwiki`, `stitch`, `dart`, plus the 7 local better-toolkits
-   servers) into `mcp.servers` — idempotent merge, secrets only as `{env:}` refs.
-   CLI: `setup install [--slack-client-id <id>]`.
-   Browser-OAuth servers (`slack`, `linear`) still need the user's `/mcps`
+7. Wire the canonical 11 MCP servers (`chrome-devtools-mcp`, `context7`,
+   `deepwiki`, `dart`, plus the 7 local better-toolkits servers) into
+   `mcp.servers` — idempotent merge, secrets only as `{env:}` refs.
+   CLI: `setup install`.
+   Browser-OAuth servers still need the user's `/mcps`
    sign-in afterwards; that step is never automatable.
    For Slack specifically, after wiring the server run §8–§10 of
    `opencode-mcp-config/protocol.md` **to completion and without exceptions**
@@ -401,8 +401,6 @@ The list below is now the single source of truth.
 
 | Server | Type | Config | Auth |
 |---|---|---|---|
-| `slack` | remote `https://mcp.slack.com/mcp` | own-app OAuth: `client_id` + `client_secret: "{env:SLACK_MCP_CLIENT_SECRET}"` + `redirect_uri: http://localhost:3118/callback` | browser OAuth (`opencode mcp auth slack`); see `../opencode-mcp-config/protocol.md` |
-| `linear` | remote `https://mcp.linear.app/mcp` | OAuth default | browser OAuth (`opencode mcp auth linear`) |
 | `notion-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY: "{env:NOTION_API_KEY}"` — official Notion server (native remote notion is NOT canonical) | integration token (`/secret-input`) |
 | `linear-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY: "{env:LINEAR_API_KEY}"` | API key |
 | `slack-chimeranext` | local `node ~/.local/share/better-toolkits/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}"` | bot token |
@@ -413,7 +411,6 @@ The list below is now the single source of truth.
 | `chrome-devtools-mcp` | local `npx -y chrome-devtools-mcp@latest` (abs path) | + `environment.PATH` with node bin dir (see Node-PATH section above) | none |
 | `context7` | remote `https://mcp.context7.com/mcp` | no headers (anonymous rate limit); add `Authorization: Bearer {env:CONTEXT7_API_KEY}` only for higher limits | none (or API key) |
 | `deepwiki` | remote `https://mcp.deepwiki.com/mcp` | no headers for public repos; private repos use `https://mcp.devin.ai/mcp` with `Authorization: Bearer {env:DEVIN_API_KEY}` (never in clear JSON) | none (public) |
-| `stitch` | local `npx -y google-stitch-mcp@latest` | **disabled until auth is resolved**: `X-Goog-Api-Key` must never be exposed — pending proxy-with-env design | blocked |
 | `dart` | local `<abs-path>/dart mcp-server --force-roots-fallback` | absolute binary path (no npx/PATH dependency) | none |
 
 Rules:

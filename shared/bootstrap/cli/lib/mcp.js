@@ -1,4 +1,4 @@
-/** MCP phase: wire the canonical 14 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
+/** MCP phase: wire the canonical 11 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
  * (user provides it via /secret-input → mcp-secrets.env). Everything else is
@@ -39,16 +39,6 @@ export function canonicalServers(opts = {}) {
   const mcpDest =
     opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
-    slack: {
-      type: "remote",
-      url: "https://mcp.slack.com/mcp",
-      oauth: {
-        client_id: opts.slackClientId || "REPLACE_WITH_SLACK_CLIENT_ID",
-        client_secret: "{env:SLACK_MCP_CLIENT_SECRET}",
-        redirect_uri: "http://localhost:3118/callback",
-      },
-    },
-    linear: { type: "remote", url: "https://mcp.linear.app/mcp" },
     // Local better-toolkits servers (SSOT shared/mcp/*), installed globally by
     // install-opencode.sh / publish assets — independent of any clone.
     "notion-chimeranext": {
@@ -98,11 +88,6 @@ export function canonicalServers(opts = {}) {
     },
     context7: { type: "remote", url: "https://mcp.context7.com/mcp" },
     deepwiki: { type: "remote", url: "https://mcp.deepwiki.com/mcp" },
-    stitch: {
-      type: "local",
-      command: [nodeBin, "-y", "google-stitch-mcp@latest"],
-      disabled: true,
-    },
     dart: {
       type: "local",
       command: [dartBin, "mcp-server", "--force-roots-fallback"],
