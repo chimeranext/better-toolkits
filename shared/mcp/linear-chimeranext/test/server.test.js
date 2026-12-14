@@ -1,7 +1,10 @@
 /** linear-chimeranext tests — run with: node --test test/ (mocked fetch, no network, no token) */
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { requireEnv, gql, mapIssue, QUERIES } from "../server.js";
+import { requireEnv, gql, mapIssue, QUERIES, resolveLinearKey, loadLinearCredentials } from "../server.js";
+import { writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const API = "https://api.linear.app/graphql";
 const FAKE_KEY = "lin_api_testdummykey123";
@@ -37,9 +40,11 @@ describe("requireEnv", () => {
 describe("gql — request build + auth header", () => {
   beforeEach(() => {
     process.env.LINEAR_API_KEY = FAKE_KEY;
+    process.env.LINEAR_CREDENTIALS_FILE = join(tmpdir(), "linear-creds-nonexistent.toml");
   });
   afterEach(() => {
     delete process.env.LINEAR_API_KEY;
+    delete process.env.LINEAR_CREDENTIALS_FILE;
   });
 
   it("POSTs to https://api.linear.app/graphql with the API key verbatim in Authorization", async () => {
@@ -78,6 +83,39 @@ describe("gql — request build + auth header", () => {
   it("throws a UserError on a GraphQL errors envelope (HTTP 200)", async () => {
     const fetchFn = captureFetch({ errors: [{ message: "Access denied" }] });
     await assert.rejects(gql(QUERIES.teams, {}, { fetchFn }), /Linear GraphQL error: Access denied/);
+  });
+});
+
+describe("resolveLinearKey — multi-workspace (credentials.toml)", () => {
+  const credFile = join(tmpdir(), "linear-creds-test.toml");
+  beforeEach(() => {
+    delete process.env.LINEAR_API_KEY;
+    process.env.LINEAR_CREDENTIALS_FILE = credFile;
+    writeFileSync(credFile, 'default = "beta"\n\nalpha = "lin_api_alpha"\nbeta = "lin_api_beta"\n');
+  });
+  afterEach(() => {
+    delete process.env.LINEAR_CREDENTIALS_FILE;
+    rmSync(credFile, { force: true });
+  });
+  it("loads flat credentials and picks the default workspace", () => {
+    assert.deepEqual(loadLinearCredentials(), { default: "beta", alpha: "lin_api_alpha", beta: "lin_api_beta" });
+    assert.equal(resolveLinearKey(), "lin_api_beta");
+  });
+  it("explicit workspace wins over env and default", () => {
+    process.env.LINEAR_API_KEY = FAKE_KEY;
+    assert.equal(resolveLinearKey("alpha"), "lin_api_alpha");
+  });
+  it("env wins over toml default when no workspace is given", () => {
+    process.env.LINEAR_API_KEY = FAKE_KEY;
+    assert.equal(resolveLinearKey(), FAKE_KEY);
+  });
+  it("unknown workspace throws naming available workspaces (no secrets)", () => {
+    assert.throws(() => resolveLinearKey("gamma"), /Unknown Linear workspace "gamma" \(available: alpha, beta\)/);
+  });
+  it("gql sends the workspace key verbatim", async () => {
+    const fetchFn = captureFetch({ data: { teams: { nodes: [] } } });
+    await gql(QUERIES.teams, {}, { fetchFn, workspace: "alpha" });
+    assert.equal(fetchFn.calls[0].init.headers.Authorization, "lin_api_alpha");
   });
 });
 

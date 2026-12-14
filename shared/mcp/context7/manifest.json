@@ -1,0 +1,8 @@
+{
+  "name": "context7",
+  "workspaceScoped": false,
+  "type": "remote",
+  "runtime": "external-remote",
+  "url": "https://mcp.context7.com/mcp",
+  "ssot": "shared/mcp/context7"
+}

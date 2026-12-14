@@ -1,4 +1,4 @@
-# Engineering standards — index (44 practices) — SSOT
+# Engineering standards — index (45 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -52,6 +52,7 @@
 | **42. STC** | Stellar TypeScript client (dApp) | Single SDK config, Horizon+RPC, `contract.Client`, no classic+contract ops in one tx, wallet UX, DSMS placement for `@stellar/stellar-sdk`. | [stellar-typescript-conventions.md](stellar-typescript-conventions.md) |
 | **43. SOR** | Soroban Rust smart contracts | `#![no_std]`, `wasm32v1-none`, `stellar contract build`, constructor/auth/TTL/events/errors, SDK major ↔ protocol, testutils. | [soroban-rust-conventions.md](soroban-rust-conventions.md) |
 | **44. TCC** | Toolchain Local/CI Consistency | Effective toolchain (libc ABI: glibc vs musl, runtime version) must be identical local and CI; native bindings compile against libc ABI — divergence yields `Cannot find native binding` and incompatible caches. Never mix Alpine/musl local with ubuntu-latest/glibc CI. Define the canonical toolchain once (`Containerfile`/central var) and reference it from local Makefile and `ci.yml` (`container:`/runner). Verify ABI match (`ldd --version`/`apk`/`apt`); guard against caches with the wrong binding variant (complements DPC). | [toolchain-local-ci-consistency.md](toolchain-local-ci-consistency.md) |
+| **45. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | [docusaurus-site-standards.md](docusaurus-site-standards.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
@@ -96,15 +97,23 @@ flowchart TD
     S32[BIB — Bilingual Issue Brief]
     S33[TAS — Test Assertion Standards]
     S34[DPC — Dependency Caching]
+    S35[CFM — Customer-Facing Management Docs]
+    S36[ESP-TS — Español Técnico Simplificado]
+    S37[ASD-STE100 — ASD Simplified Technical English]
+    S38[EARS — Easy Approach to Requirements Syntax]
+    S39[BDD-assert — BDD scenario lint]
+    S40[Pandoc-export — Vault-first PDF export]
+    S41[DSS — Docusaurus Site Standards]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
     S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15
     S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
     S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29
-    S29 --> S30 --> S31 --> S32 --> S33 --> S34
-    S35[STC — Stellar TypeScript Client]
-    S36[SOR — Soroban Rust Contracts]
-    S37[TCC — Toolchain Local/CI Consistency]
-    S34 --> S35 --> S36 --> S37
+    S29 --> S30 --> S31 --> S32 --> S33 --> S34 --> S35 --> S36 --> S37
+    S37 --> S38 --> S39 --> S40 --> S41
+    S42[STC — Stellar TypeScript Client]
+    S43[SOR — Soroban Rust Contracts]
+    S44[TCC — Toolchain Local/CI Consistency]
+    S41 --> S42 --> S43 --> S44
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.

@@ -1,45 +1,56 @@
 #!/usr/bin/env bash
-# /google-workspace-oauth-setup — Script versionado (v1.0.0)
-# NO es un "dumb prompt" de 4 inputs. Es flujo guiado con EVIDENCIA LEGAL primero.
-# Fuente legal: Google APIs TOS (dev.google.com/terms, b. Confidential Matters)
-# + OAuth 2.0 Policies (dev.google.com/identity/protocols/oauth2/policies)
-# + rclone docs (rclone.org/drive/#making-your-own-client-id)
-
+# /google-workspace-oauth-setup — flujo guiado (v1.1.0)
+# Configura remote(s) rclone de Google Drive con TU propio OAuth client.
+# NO usa client compartido (retirado por Google/rclone en 2026) ni embebe credenciales.
+# Evidencia:
+# - https://rclone.org/drive/#making-your-own-client-id
+# - https://forum.rclone.org/t/google-drive-and-google-photos-users-action-required/54005
+# - https://developers.google.com/terms (developer credentials, b.1)
 set -euo pipefail
 
-echo "=========================================="
-echo "  PARA QUÉ: este MCP (google-for-rclone) necesita un remote (gdrive)"
-echo "  para que 'rclone copy <file> gdrive:<folder>' funcione. El remote"
-echo "  requiere tu propio OAuth client_id (NO compartido, NO embebido)."
-echo "  EVIDENCIA TOS: Google APIs Terms (dev.google.com/terms, b.1) + rclone docs."
-echo "=========================================="
-echo ""
-echo "1. CREA TU PROPIO client_id (NO compartido, NO embebido):"
-echo "   https://console.cloud.google.com/ → APIs & Services → Credentials"
-echo "   → OAuth client ID → Desktop app"
-echo ""
-echo "2. HABILITA Google Drive API en tu proyecto"
-echo ""
-echo "3. CONFIGURA RCLONE (interactivo):"
-echo "   rclone config"
-echo ""
-echo "4. VERIFICA:"
-echo "   rclone lsf gdrive:"
-echo ""
-echo "5. CONFIGURA ENV (local, NO repo):"
-echo "   export RCLONE_REMOTE=gdrive"
-echo "   export GOOGLE_DRIVE_FOLDER_ID='<folder_id>'"
-echo ""
-echo "REFERENCIA: ./google-workspace-oauth-setup.md (evidencia TOS completa)"
-echo "=========================================="
+cat <<'TXT'
+==========================================
+  google-workspace-apps — OAuth setup (client propio, OBLIGATORIO)
 
-# Si falta .rclone-config.json o .config/rclone/rclone.conf, lanzar rclone config
-CONFIG_JSON="$HOME/.rclone-config.json"
-CONFIG_RCLONE="$HOME/.config/rclone/rclone.conf"
+  El MCP (google-multi-workspace) usa rclone. Cada remote debe tener
+  TU PROPIO client_id/client_secret en su sección de rclone.conf.
+  El client compartido de rclone se retira y dejará de funcionar en 2026.
 
-if [[ ! -f "$CONFIG_JSON" && ! -f "$CONFIG_RCLONE" ]]; then
-  echo "[WARNING] No se encontró remote configurado. Lanzando rclone config..."
-  "$HOME/.local/bin/rclone" config
+  1) Crea TU propio client_id (NO compartido, NO embebido):
+     https://console.cloud.google.com/ → APIs & Services → Credentials
+     → OAuth client ID → Desktop app. Habilita Google Drive API.
+
+  2) Configura rclone con tu client:
+     rclone config
+     (storage=drive; pega client_id/client_secret; NO los dejes en blanco)
+
+  3) Si el remote YA existía / tenía token con client compartido (OBLIGATORIO):
+     rclone config reconnect <remote>:
+     -> responde Y a "Already have a token - refresh?"
+     Repite por CADA remote.
+
+  4) Verifica:
+     rclone listremotes
+     rclone lsf <remote>:
+
+  5) (Opcional) default:
+     export RCLONE_REMOTE=<remote>
+
+  Referencia: ./google-workspace-oauth-setup.md
+==========================================
+TXT
+
+CONFIG_RCLONE_GW="$HOME/.config/google-workspace/rclone.conf"
+CONFIG_RCLONE_STD="$HOME/.config/rclone/rclone.conf"
+RCLONE_BIN="${RCLONE_BIN:-$HOME/.local/bin/rclone}"
+if [ ! -x "${RCLONE_BIN}" ]; then
+  RCLONE_BIN="$(command -v rclone || echo rclone)"
 fi
 
-echo "Listo. Remote: ${RCLONE_REMOTE:-gdrive}"
+if [[ ! -f "$CONFIG_RCLONE_GW" && ! -f "$CONFIG_RCLONE_STD" ]]; then
+  echo "[WARNING] No se encontró rclone.conf. Lanzando rclone config..."
+  "${RCLONE_BIN}" config
+  echo "[ACTION] Tras crear el remote, si usaste un client nuevo sobre uno viejo: rclone config reconnect <remote>: (refresh=Y)"
+fi
+
+echo "Listo. Remote por defecto: ${RCLONE_REMOTE:-<resuelto por llamada>}"

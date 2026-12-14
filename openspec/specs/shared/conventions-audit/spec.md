@@ -1,4 +1,4 @@
-# Spec Delta — shared/conventions-audit
+# Shared / Conventions Audit Specification
 
 ## Purpose
 
@@ -6,8 +6,7 @@ Protocolo de auditoría unificada de convenciones: checks warn (no-block), regis
 de violaciones en `internal-audits`, y reporte de cumplimiento histórico. Unifica repo-health
 (6 familias), clean-code standards y records de lenguaje bajo un solo `code-conventions-audit`.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Checks warn no-block
 
 El sistema SHALL emitir `warn` (no bloquear el merge) ante una violación de convención, en

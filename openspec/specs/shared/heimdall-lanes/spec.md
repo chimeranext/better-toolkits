@@ -1,11 +1,10 @@
-# Spec Delta — shared/heimdall-lanes
+# Shared / Heimdall Lanes Specification
 
 ## Purpose
 
 Protocolo para evaluar y dar de alta lanes del reviewer Heimdall: ningún modelo entra sin matriz acotada, techo de costo y decisión registrada. Primera aplicación: `typesafe/jev-router`.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Matriz de evaluación acotada
 
 El sistema SHALL evaluar un lane candidato en 3 tamaños (chico <50 líneas, mediano PR típico, grande token-hungry) contra el default, midiendo tool-calling (llamadas válidas/total), costo USD, latencia wall-clock y rate-limits golpeados.
