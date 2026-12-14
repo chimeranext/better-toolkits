@@ -1,4 +1,4 @@
-# CIS — CI Security & Standards (doctrina)
+# CIS — CI Security & Standards (doctrine)
 
 ## Purpose
 

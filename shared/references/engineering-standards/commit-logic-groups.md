@@ -1,44 +1,44 @@
-# CLG — Commit Logic Groups (doctrina)
+# CLG — Commit Logic Groups (doctrine)
 
-> Policy/doctrine SSOT para **cómo agrupar commits intermedios**. Complementa
-> Conventional Commits (formato del mensaje, ver `branching-strategy.md`); esta
-> doctrina rige la **agrupación semántica**.
+> Policy and doctrine SSOT for **how to group intermediate commits**. It
+> complements Conventional Commits (message format, see
+> `branching-strategy.md`). This doctrine governs **semantic grouping**.
 
-## Doctrina
+## Doctrine
 
-1. **Un commit = un cambio lógico.** Cada commit agrupa cambios que pertenecen a
-   una **misma semántica** (una feature, un fix, una doc, un refactor, un lint,
-   un estándar). No se mezclan cambios no relacionados en un mismo commit.
-2. **Grupos lógicos, no "todo junto".** Los commits intermedios se separan por
-   propósito, de modo que cada uno sea **revisable de forma independiente** y
-   auditable desde fuera (p.ej. en el draft PR).
-3. **Preservar la trazabilidad intermedia.** Cada commit debe poder entenderse por
-   sí mismo; no se acumulan cambios dispares que solo se explican juntos.
-4. **La rama/PR refleja los grupos.** El draft PR muestra los commits agrupados
-   por semántica — nunca un único commit gigante con todo, ni múltiples commits
-   revueltos.
-5. **Entre commits intermedios: `/opsx-sync` obligatorio.** Si la rama contiene
-   cambios OpenSpec (`openspec/changes/<change>/specs/**`), entre cada commit
-   lógico se DEBE ejecutar `/opsx-sync` para propagar los delta specs a las main
-   specs antes del siguiente commit. No se acumulan varios commits sin
-   sincronizar; el sync es parte del grupo.
+1. **One commit = one logical change.** Each commit groups changes with a
+   single semantics (one feature, one fix, one doc, one refactor, one lint
+   pass, one standard). Never mix unrelated changes in one commit.
+2. **Logical groups, not “everything together”.** Separate intermediate
+   commits by purpose. Each commit stays independently reviewable and
+   auditable from outside (for example in the draft PR).
+3. **Preserve intermediate traceability.** Each commit stands on its own. Do
+   not pile up disparate changes that only make sense together.
+4. **The branch/PR shows the groups.** The draft PR shows commits grouped by
+   semantics. It never shows one giant commit with everything. It never
+   shows shuffled commits either.
+5. **Between intermediate commits: `/opsx-sync` is mandatory.** If the branch
+   carries OpenSpec changes (`openspec/changes/<change>/specs/**`), run
+   `/opsx-sync` between logical commits. Propagate the delta specs to the
+   main specs before the next commit. Do not pile up unsynced commits. The
+   sync is part of the group.
 
-## Racional (por qué)
+## Rationale (why)
 
-- Un commit lógico facilita el **review** (se puede aprobar/rechazar por pieza),
-  el **bisect** y la **auditoría externa** (cada cambio es trazable).
-- Los commits "todo junto" ocultan intención y hacen imposible revertir una sola
-  decisión.
+- A logical commit makes **review** easier (approve or reject each piece).
+  It also helps **bisect** and external **audit** (each change traces back).
+- “Everything together” commits hide intent. They make it impossible to
+  revert a single decision.
 
-## Aplicación
+## Application
 
-- **Agentes** (Claude/OpenCode/Cursor): al implementar, crear commit por grupo
-  semántico, ejecutar `/opsx-sync` entre cada commit cuando haya OpenSpecs
-  involucrados, y push al draft PR.
-- **`/disk-cleanup` / scripts**: los fixes se separan por estándar.
-- **CI/auditorías**: el diff del PR debe mostrar grupos lógicos.
+- **Agents** (Claude/OpenCode/Cursor): during implementation, commit per
+  semantic group. Run `/opsx-sync` between commits when OpenSpecs are
+  involved. Push to the draft PR.
+- **`/disk-cleanup` / scripts**: separate fixes by standard.
+- **CI/audits**: the PR diff must show logical groups.
 
-## Referencias
+## References
 
-- Formato de mensaje: **Conventional Commits** (`branching-strategy.md` §Commits).
-- Disciplina de draft PR: `/opsx-sync` y `implement/branch-and-worktree.md`.
+- Message format: **Conventional Commits** (`branching-strategy.md` §Commits).
+- Draft PR discipline: `/opsx-sync` and `implement/branch-and-worktree.md`.

@@ -1,66 +1,66 @@
-# CLH — Copyright/License Header (doctrina)
+# CLH — Copyright/License Header (doctrine)
 
-> Policy/doctrine SSOT para headers de copyright/licencia. La fuente de verdad es
-> el `LICENSE.md` de cada repo (startup-agnostic). Esta doctrina define el
-> mecanismo y la interpretación correcta.
+> Policy and doctrine SSOT for copyright and license headers. The source of
+> truth is each repo `LICENSE.md` (startup-agnostic). This doctrine defines
+> the mechanism and the correct interpretation.
 
-## Principio
+## Principle
 
-Cada repo tiene su propia licencia (`LICENSE.md`). El header de cada archivo refleja
-**de quién es la propiedad intelectual (IP) de ese archivo**:
+Each repo has its own license (`LICENSE.md`). The header of each file
+states **who owns the intellectual property (IP) of that file**:
 
-- **IP de la startup** → header de **la licencia del repo** (la startup es la
-  titular).
-- **IP de terceros** (código ajeno incorporado/adaptado) → header de la
-  **licencia original del tercero**.
+- **Startup IP** → header of the **repo license** (the startup is the holder).
+- **Third-party IP** (incorporated or adapted foreign code) → header of the
+  **original third-party license**.
 
-## Quién lleva el header del repo (IP de la startup)
+## Who carries the repo header (startup IP)
 
-**Todo** archivo cuya IP es de la startup lleva el header del repo. Esto incluye
-**código generado/vendored por la startup** (build, scaffolding, plantillas
-propias, artefactos generados): son de la startup y deben llevar su header. NO se
-excluyen "por ser generados".
+**Every** file whose IP belongs to the startup carries the repo header. This
+includes **startup-generated or vendored code** (build output, scaffolding,
+own templates, generated artifacts). Such files belong to the startup. They
+must carry its header. Do not exclude them “because they are generated”.
 
-## Quién lleva OTRA licencia (IP de terceros)
+## Who carries ANOTHER license (third-party IP)
 
-Solo el código **realmente ajeno** (librerías/mit, scriptos copiados de
-StackOverflow/blogs, código de otros proyectos) conserva su **licencia original**.
-Ese header indica la licencia del tercero, no la del repo.
+Only **genuinely foreign code** (libraries, MIT code, scripts copied from
+StackOverflow or blogs, code from other projects) keeps its **original
+license**. That header names the third-party license, not the repo license.
 
-## Procedimiento (startup-agnostic)
+## Procedure (startup-agnostic)
 
-1. **Leer `LICENSE.md` del repo** y verificar qué exige (qué texto de header, a
-   qué archivos aplica).
-2. **Clasificar cada archivo:** IP de la startup (→ header del repo) vs IP de
-   terceros (→ licencia original).
-3. **Aplicar el header correspondiente.**
-4. **Formato estandarizado** (header del repo):
+1. **Read the repo `LICENSE.md`.** Verify what it requires (which header
+   text, which files it covers).
+2. **Classify each file.** Startup IP (→ repo header) vs third-party IP
+   (→ original license).
+3. **Apply the matching header.**
+4. **Standard format** (repo header):
 
    ```text
    // SPDX-License-Identifier: <SPDX-ID>
-   // Copyright (C) <año> <titular>. All rights reserved.
+   // Copyright (C) <year> <holder>. All rights reserved.
    ```
 
-## Corrección de LICENSE.md (si es ambiguo)
+## LICENSE.md correction (if ambiguous)
 
-Si un `LICENSE.md` usa frases ambiguas (p.ej. "derivados de terceros" sin
-definir quién es tercero), el repo debe **corregir la redacción** del LICENSE.md
-para que defina explícitamente:
-- qué es IP de la startup (header del repo obligatorio, incluido generados/vendored),
-- qué es IP de terceros (licencia original),
-- el formato exacto del header.
+If a `LICENSE.md` uses ambiguous phrases (example: “third-party derivatives”
+with no definition of third party), the repo must **correct the LICENSE.md
+wording**. The correction defines explicitly:
 
-## Aplicación
+- what startup IP is (mandatory repo header, generated and vendored included)
+- what third-party IP is (original license)
+- the exact header format
 
-- **Generador** (perfil Better): leer `LICENSE.md`; poner header del repo a toda
-  IP de la startup (incluido generados/vendored); poner licencia original solo a
-  IP de terceros.
-- **Auditor** (revisión de PRs): verificar que cada archivo lleva el header
-  correcto según su IP; los generados/vendored DEBEN llevar el header del repo;
-  solo los de terceros llevan otra licencia.
+## Application
 
-## Referencias
+- **Generator** (Better profile): read `LICENSE.md`. Put the repo header on
+  all startup IP (generated and vendored included). Put the original license
+  only on third-party IP.
+- **Auditor** (PR review): verify each file carries the header that matches
+  its IP. Generated and vendored files MUST carry the repo header. Only
+  third-party files carry another license.
 
-- Relacionado: **CCC** (Code Comment Convention) — header de licencia = metadato
-  legal, no comentario de "cómo".
-- Fuente de verdad por repo: cada `LICENSE.md`.
+## References
+
+- Related: **CCC** (Code Comment Convention). A license header is legal
+  metadata, not a “how” comment.
+- Per-repo source of truth: each `LICENSE.md`.

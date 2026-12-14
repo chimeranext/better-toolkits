@@ -1,73 +1,73 @@
 # CCC — Code Comment Convention (Meaningful Non-Obvious)
 
-> Policy/doctrine SSOT para comentarios de código. Distingue dos roles:
-> **generador** (quién escribe/refactoriza código) y **auditor** (quién revisa
-> PRs/código). Ambos aplican el mismo principio: los comentarios deben ser
-> **significativos y no obvios** — nunca redundantes.
+> Policy and doctrine SSOT for code comments. It distinguishes two roles:
+> **generator** (who writes or refactors code) and **auditor** (who reviews
+> PRs and code). Both roles apply the same principle. Comments must be
+> **meaningful and non-obvious**. They are never redundant.
 
-## Principio
+## Principle
 
-Un comentario debe explicar el **por qué** (contexto, trade-off, restricción), no
-el **cómo** (la sintaxis ya lo muestra). Antes de escribir un comentario de
-"cómo", el código debe reescribirse con variables descriptivas y funciones
-modulares (auto-explicación).
+A comment explains the **why** (context, trade-off, constraint). It does not
+explain the **how** (the syntax already shows the how). Before you write a
+“how” comment, rewrite the code with descriptive variables and modular
+functions (self-explanation).
 
-## Directriz de generación (agent que escribe código)
+## Generation guideline (agent that writes code)
 
-1. **Prioridad de auto-explicación:** ante la necesidad de explicar un "cómo",
-   reescribir el código con nombres y estructura que lo hagan obvio, en vez de
-   comentarlo.
-2. **Prohibición de redundancia:** no generar comentarios que dupliquen la
-   semántica de la sintaxis (ej. `// Incrementa x en 1` junto a `x++`).
-3. **Contexto obligatorio ("por qué")** — comentarios de bloque solo cuando:
-   - Hay un workaround por un bug conocido de una dependencia (indicando el motivo).
-   - Se implementa una regla de negocio abstracta no evidente en los datos.
-   - Se optimiza rendimiento sacrificando legibilidad (explicando el trade-off).
+1. **Self-explanation first.** When a “how” needs explanation, rewrite the
+   code with names and structure that make it obvious. Do not comment it.
+2. **No redundancy.** Do not generate comments that repeat the syntax
+   semantics (example: `// Increment x by 1` next to `x++`).
+3. **Mandatory context (“why”).** Use block comments only when:
+   - A known dependency bug needs a workaround (state the reason).
+   - An abstract business rule is not evident in the data.
+   - A performance optimization sacrifices readability (explain the trade-off).
 
-### Formato estandarizado
+### Standard format
 
-Cuando un comentario es estrictamente necesario:
+When a comment is strictly necessary:
 
 ```text
 /**
- * CONTEXTO: [Explicación del problema de negocio o limitación técnica]
- * MOTIVACIÓN: [Por qué se eligió esta solución no obvia sobre la estándar]
+ * CONTEXT: [Explanation of the business problem or technical limit]
+ * MOTIVATION: [Why this non-obvious solution won over the standard one]
  */
 ```
 
-## Criterio de auditoría (agent que revisa código)
+## Audit criterion (agent that reviews code)
 
-### Errores críticos (marcar para corrección)
+### Critical errors (flag for correction)
 
-- **Comentarios espejo:** describen lo que hace la línea inmediatamente inferior
-  (ej. `// Guarda en base de datos` + `db.save(user)`).
-- **Código muerto:** bloques comentados con `//` o `/* */` — exigir eliminación.
-- **Historiales de git:** firmas, fechas o autores (ej. `// Modificado por Juan
-  el 12/05`).
+- **Mirror comments.** They describe what the next line does (example:
+  `// Save to database` plus `db.save(user)`).
+- **Dead code.** Commented-out blocks with `//` or `/* */`. Demand deletion.
+- **Git histories.** Signatures, dates, or authors (example:
+  `// Modified by Juan on 12/05`).
 
-### Aprobación correcta (ignorar o validar)
+### Correct approval (ignore or validate)
 
-- Restricciones físicas/de infraestructura/APIs de terceros (ej. límites de
-  rate-limit de una API externa).
-- Justificación de algoritmos complejos con referencia teórica o enlace.
+- Physical, infrastructure, or third-party API constraints (example: rate
+  limits of an external API).
+- Justification of complex algorithms with a theory reference or link.
 
-### Formato de feedback del auditor
+### Auditor feedback format
 
-- **Línea:** [número de línea]
-- **Tipo:** [Redundante / Falta Contexto / Código Muerto]
-- **Razón:** por qué viola la regla "non-obvious" o por qué requiere el "por qué".
-- **Sugerencia de Refactor:** [código limpio sin comentario OR código con el
-  comentario corregido]
+- **Line:** [line number]
+- **Type:** [Redundant / Missing Context / Dead Code]
+- **Reason:** why it breaks the “non-obvious” rule or why it needs the “why”.
+- **Refactor suggestion:** [clean code with no comment OR code with the
+  corrected comment]
 
-## Aplicación
+## Application
 
-- **Generador:** perfil Better / DeveloperAgent — aplicar al escribir/refactorizar.
-- **Auditor:** CodeReviewerAgent / revisión de PRs — aplicar como criterio de
-  auditoría (issue si hay errores críticos).
-- **CI:** puede integrarse como auditoría en el pipeline de review.
+- **Generator:** Better profile / DeveloperAgent. Apply when you write or
+  refactor code.
+- **Auditor:** CodeReviewerAgent / PR review. Apply as an audit criterion
+  (open an issue on critical errors).
+- **CI:** the review pipeline can integrate this convention as an audit.
 
-## Referencias
+## References
 
-- Relacionado: **CLG** (Commit Logic Groups) — comentarios no sustituyen commits
-  semánticos.
-- Formato de PR: **PRDS**.
+- Related: **CLG** (Commit Logic Groups). Comments do not replace semantic
+  commits.
+- PR format: **PRDS**.
