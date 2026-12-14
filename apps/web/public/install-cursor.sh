@@ -18,7 +18,7 @@ SHARE_ROOT="${HOME}/.local/share/better-toolkits"
 CLONE_DIR="${BETTER_TOOLKITS_ROOT:-${SHARE_ROOT}/src}"
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${SHARE_ROOT}/mcp"
-MCP_SERVERS="notion-chimeranext posthog-chimeranext google-workspace-apps social-media-ads-mcp stitch-chimeranext"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext"
 CURSOR_HOOKS_DIR="${HOME}/.cursor/hooks"
 CURSOR_HOOKS_JSON="${HOME}/.cursor/hooks.json"
 CURSOR_MCP_JSON="${HOME}/.cursor/mcp.json"
@@ -185,12 +185,22 @@ def upsert(name, entry):
     return "kept"
 
 actions = []
-actions.append(upsert("notion-chimeranext", {
+actions.append(upsert("notion-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/notion-chimeranext/server.js"],
     "env": {"NOTION_API_KEY": "${env:NOTION_API_KEY}"},
 }))
-actions.append(upsert("posthog-chimeranext", {
+actions.append(upsert("linear-multi-workspace", {
+    "command": "node",
+    "args": [f"{dest}/linear-chimeranext/server.js"],
+    "env": {"LINEAR_API_KEY": "${env:LINEAR_API_KEY}"},
+}))
+actions.append(upsert("slack-multi-workspace", {
+    "command": "node",
+    "args": [f"{dest}/slack-chimeranext/server.js"],
+    "env": {"SLACK_BOT_TOKEN": "${env:SLACK_BOT_TOKEN}"},
+}))
+actions.append(upsert("posthog-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/posthog-chimeranext/server.js"],
     "env": {
@@ -199,15 +209,11 @@ actions.append(upsert("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "${env:POSTHOG_PROJECT_ID}",
     },
 }))
-actions.append(upsert("google-workspace-apps", {
-    "command": "npx",
-    "args": ["-y", "tsx", f"{dest}/google-workspace-apps/google-for-rclone.ts"],
-}))
-actions.append(upsert("social-media-ads-mcp", {
+actions.append(upsert("ads-multi-workspace", {
     "command": "npx",
     "args": ["-y", "tsx", f"{dest}/social-media-ads-mcp/src/server.ts"],
 }))
-actions.append(upsert("stitch-chimeranext", {
+actions.append(upsert("stitch-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/stitch-chimeranext/server.js"],
     "env": {

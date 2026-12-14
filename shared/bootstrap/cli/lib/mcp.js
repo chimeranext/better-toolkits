@@ -51,7 +51,7 @@ export function canonicalServers(opts = {}) {
       command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
       environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
     },
-    "google-apps-multi-workspace": {
+    "google-multi-workspace": {
       type: "local",
       command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
     },
@@ -77,7 +77,7 @@ export function canonicalServers(opts = {}) {
         STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
       },
     },
-    "social-media-ads-multi-workspace": {
+    "ads-multi-workspace": {
       type: "local",
       command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
     },

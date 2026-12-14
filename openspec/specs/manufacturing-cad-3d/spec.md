@@ -6,8 +6,7 @@ Mechanical and 3D domain for startups building physical products. Covers paramet
 
 This capability is the **mechanical complement** to `schematics-pcb-design`: it owns enclosures, brackets, jigs, fixtures, and printed parts; it does not cover PCB layout, schematic capture, or electrical rule checks.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: 3D modeling workflow reference
 
 The toolkit SHALL provide a structured reference for parametric 3D modeling including part vs assembly structure, parametric sketches, constraints, and feature history hygiene.

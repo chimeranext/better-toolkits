@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext posthog-chimeranext google-workspace-apps social-media-ads-mcp stitch-chimeranext"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext"
 
 mkdir -p "${MCP_DEST}"
 
@@ -79,12 +79,22 @@ path, dest = sys.argv[1], sys.argv[2]
 with open(path, encoding="utf-8") as fh:
     doc = json.load(fh)
 servers = doc.setdefault("mcp", {}).setdefault("servers", {})
-servers.setdefault("notion-chimeranext", {
+servers.setdefault("notion-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/notion-chimeranext/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
-servers.setdefault("posthog-chimeranext", {
+servers.setdefault("linear-multi-workspace", {
+    "type": "local",
+    "command": ["node", dest + "/linear-chimeranext/server.js"],
+    "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
+})
+servers.setdefault("slack-multi-workspace", {
+    "type": "local",
+    "command": ["node", dest + "/slack-chimeranext/server.js"],
+    "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
+})
+servers.setdefault("posthog-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/posthog-chimeranext/server.js"],
     "environment": {
@@ -93,15 +103,11 @@ servers.setdefault("posthog-chimeranext", {
         "POSTHOG_PROJECT_ID": "{env:POSTHOG_PROJECT_ID}",
     },
 })
-servers.setdefault("google-workspace-apps", {
-    "type": "local",
-    "command": ["npx", "-y", "tsx", dest + "/google-workspace-apps/google-for-rclone.ts"],
-})
-servers.setdefault("social-media-ads-mcp", {
+servers.setdefault("ads-multi-workspace", {
     "type": "local",
     "command": ["npx", "-y", "tsx", dest + "/social-media-ads-mcp/src/server.ts"],
 })
-servers.setdefault("stitch-chimeranext", {
+servers.setdefault("stitch-multi-workspace", {
     "type": "local",
     "command": ["node", dest + "/stitch-chimeranext/server.js"],
     "environment": {
@@ -113,7 +119,7 @@ with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
 PY
-	echo "[opencode] 5 MCP servers registered in ${CONFIG}"
+	echo "[opencode] 6 MCP servers registered in ${CONFIG}"
 fi
 
 echo "[opencode] done. Restart OpenCode to load the catalog and MCP servers."

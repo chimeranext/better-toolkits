@@ -404,11 +404,11 @@ replica (generated/merged by `setup install`), not the source of truth.
 |---|---|---|---|
 | `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY` via `{env:}` |
 | `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
-| `google-apps-multi-workspace` | local (ViteMCP) | `node shared/mcp/google-workspace-apps/server.js` | local rclone/OAuth config (no secret in JSON) |
+| `google-multi-workspace` | local (ViteMCP) | `node shared/mcp/google-workspace-apps/server.js` | local rclone/OAuth config (no secret in JSON) |
 | `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY` via `{env:}` |
 | `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
 | `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
-| `social-media-ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
+| `ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
 | `chrome-devtools-mcp` | local (external runtime) | `npx -y chrome-devtools-mcp@latest` (abs npx path) + `environment.PATH` with node bin dir | none |
 | `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |
 | `deepwiki` | remote (external) | `https://mcp.deepwiki.com/mcp` | none for public repos (private repos use Devin endpoint + env key) |

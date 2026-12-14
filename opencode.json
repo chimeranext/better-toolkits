@@ -1,16 +1,7 @@
 {
   "mcp": {
     "servers": {
-      "google-workspace-apps": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "tsx",
-          "shared/mcp/google-workspace-apps/google-for-rclone.ts"
-        ]
-      },
-      "social-media-ads-mcp": {
+      "ads-multi-workspace": {
         "type": "local",
         "command": [
           "npx",
@@ -19,7 +10,7 @@
           "shared/mcp/social-media-ads-mcp/src/server.ts"
         ]
       },
-      "notion-chimeranext": {
+      "notion-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -29,7 +20,7 @@
           "NOTION_API_KEY": "{env:NOTION_API_KEY}"
         }
       },
-      "posthog-chimeranext": {
+      "posthog-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -42,7 +33,7 @@
         },
         "protocol": "2026-07-28"
       },
-      "linear-chimeranext": {
+      "linear-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -52,7 +43,7 @@
           "LINEAR_API_KEY": "{env:LINEAR_API_KEY}"
         }
       },
-      "stitch-chimeranext": {
+      "stitch-multi-workspace": {
         "type": "local",
         "command": [
           "node",
@@ -63,7 +54,7 @@
           "STITCH_PROJECT_ID": "{env:STITCH_PROJECT_ID}"
         }
       },
-      "slack-chimeranext": {
+      "slack-multi-workspace": {
         "type": "local",
         "command": [
           "node",

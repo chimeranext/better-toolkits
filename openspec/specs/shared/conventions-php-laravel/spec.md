@@ -1,12 +1,11 @@
-# Spec Delta — shared/conventions-php-laravel
+# Shared / Conventions Php Laravel Specification
 
 ## Purpose
 
 Ejemplar PHP/Laravel: record de lenguaje + hijo framework con Pint, Pest y arch
 tests, alineado con documentación oficial Laravel y Pest.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record language/php con tipado estricto
 
 El sistema SHALL proveer `language/php/README.md` con SOURCES php.net strict types

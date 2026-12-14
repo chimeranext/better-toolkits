@@ -1,7 +1,6 @@
 # Policies Machine-Readable Enforcement Spec
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Policy SSOT is machine-readable and validatable
 
 The toolkit SHALL provide a machine-readable policy source of truth at

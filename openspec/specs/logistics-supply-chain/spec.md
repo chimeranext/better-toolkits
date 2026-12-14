@@ -4,8 +4,7 @@
 
 Supply chain management domain for startups importing goods into Costa Rica (or any LATAM market). Covers procurement (P2P, SRM, Kraljic), customs regimes, import documentation, INCOTERMS 2020, free trade agreements, and inventory management. Reusable by any startup building import/supply-chain features.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Procurement process reference
 
 The toolkit SHALL provide a structured reference for the Procure-to-Pay process (10 steps from Requisition to Vendor Payment), Supplier Relationship Management (SRM), and the Kraljic portfolio matrix for categorizing purchases (strategic/critical/leverage/non-critical).
@@ -81,8 +80,7 @@ The toolkit SHALL provide a structured reference for quantitative inventory mana
 
 Machine-readable ingestion of Notion self-study guide databases into local Markdown. Any startup with a Notion "Biblioteca de Guías" style database can use this to produce a local, versioned, agent-searchable content dump.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Recursive Notion page tree crawl
 
 The crawler SHALL walk a Notion database page tree recursively, visiting every `child_page` and `child_database` node up to a configurable depth, and produce a sitemap YAML with the full tree.
