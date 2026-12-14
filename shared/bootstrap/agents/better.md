@@ -178,6 +178,12 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
 3. **Push to the branch that feeds the PR** — never to `main`/canonical. If a PR is
    already Ready-to-Merge and a fix push is needed, **run `/local-pr-review` before
    that push**.
+4. **Stacked PRs must be declared (fail-closed):** if a branch depends on / is
+   built on top of another open PR, set the PR base to that PR's head branch
+   (`gh pr edit <PR> --base <lower-pr-branch>`). Never open two PRs against the
+   same trunk where one branch contains the other's commits (accidental superset).
+   `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
+   a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
 
 ### Build-artifact symlink (BGI/WTD recurrence guard)
 
