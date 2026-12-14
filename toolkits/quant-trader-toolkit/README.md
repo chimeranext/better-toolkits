@@ -178,7 +178,7 @@ invent a replacement for a dead link.
 
 ## How to fill a stub
 
-1. Open `skills/<name>/references/protocol.md` and read every fill source listed
+1. Open `references/<name>/protocol.md` and read every fill source listed
    there. If a URL 404s when probed at fill time, list it in the fill
    evidence — do not invent a replacement.
 2. Replace the stub status with a real protocol: scope, workflow steps,
@@ -203,5 +203,5 @@ toolkits/quant-trader-toolkit/
 |-- package.json                      # agent-agnostic skills catalog (39 skills, sorted)
 |-- README.md                         # this file
 |-- skills/<name>/SKILL.md            # 39 slim shims (frontmatter + protocol link)
-`-- skills/<name>/references/protocol.md     # 39 protocol stubs (SSOTs)
+`-- references/<name>/protocol.md     # 39 protocol stubs (SSOTs)
 ```

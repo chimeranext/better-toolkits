@@ -14,10 +14,10 @@
 
 - `skills/<name>/SKILL.md` — frontmatter shim (`name`, `version`,
   `description` with trigger phrases) + status line pointing to the protocol.
-- `skills/<name>/references/protocol.md` — stub protocol inside the skill
-  folder (HITL ruling: the toolkit-root `references/<name>/protocol.md`
-  majority pattern is legacy SSS debt, not the standard): scope placeholder,
-  fill sources (URLs/repos), guardrails. Content fills in later changes.
+- `references/<name>/protocol.md` — stub protocol at the toolkit root,
+  relocated there FIRST; each `SKILL.md` shim body is created after,
+  pointing here: scope placeholder, fill sources (URLs/repos), guardrails.
+  No SSS gate enforces this sequence today. Content fills in later changes.
 - `.claude-plugin/plugin.json` + `package.json` (`version` mirrored,
   `skills` array listing every skill name, sorted).
 - `README.md` — matrix of chains/verbs or families, source inventory,

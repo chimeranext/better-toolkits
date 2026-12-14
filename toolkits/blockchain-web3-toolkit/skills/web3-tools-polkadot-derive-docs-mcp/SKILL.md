@@ -13,4 +13,4 @@ description: >
 
 Status: **stub scaffold** — structure only; fill the protocol before use.
 
-Read and follow [`references/protocol.md`](references/protocol.md) (protocol SSOT) once filled. Scope: polkadot derive slice; testnet first; the agent never holds the user's private key; the human signs.
+Read and follow [`references/web3-tools-polkadot-derive-docs-mcp/protocol.md`](../../references/web3-tools-polkadot-derive-docs-mcp/protocol.md) (protocol SSOT) once filled. Scope: polkadot derive slice; testnet first; the agent never holds the user's private key; the human signs.

@@ -1,7 +1,7 @@
 # blockchain-web3-toolkit
 
 Status: **stub scaffold** — structure only. Every skill is a slim shim whose
-protocol (`skills/<name>/references/protocol.md`) is a pending stub: fill the
+protocol (`references/<name>/protocol.md`) is a pending stub: fill the
 protocol from its listed sources before treating it as a procedure. No MCP
 server code ships in this scaffold.
 
@@ -17,7 +17,7 @@ human signs.
    VERIFIED until probed, and never invent a new endpoint for a
    "verify when filling" line — use the contract text verbatim until the
    real source is confirmed.
-2. Fill `skills/<name>/references/protocol.md`: replace the "to fill" scope and
+2. Fill `references/<name>/protocol.md`: replace the "to fill" scope and
    fill-sources with the verified procedure, keeping the guardrails
    (testnet first; human signs; no private keys in agents).
 3. Tighten `skills/<name>/SKILL.md` triggers to the filled protocol if

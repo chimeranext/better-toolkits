@@ -12,4 +12,4 @@ description: >
 Status: **stub scaffold** — structure only; fill the protocol before use.
 Not financial advice. Paper/backtest first; a human approves every live order.
 
-Read and follow [`references/protocol.md`](references/protocol.md) (protocol SSOT) once filled.
+Read and follow [`references/quant-backtest-nautilus-if-touched/protocol.md`](../../references/quant-backtest-nautilus-if-touched/protocol.md) (protocol SSOT) once filled.

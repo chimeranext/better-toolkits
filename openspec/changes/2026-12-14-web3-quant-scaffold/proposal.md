@@ -21,8 +21,8 @@ frontmatter + protocol stubs), ready to fill slice by slice:
   backtest validation.
 
 Each skill is a slim shim (`skills/<name>/SKILL.md`, SSS pattern) plus a
-protocol stub (`skills/<name>/references/protocol.md`, moved inside the
-skill folder by HITL decision) that lists the fill sources.
+protocol stub (`references/<name>/protocol.md`, relocated there before each
+shim body was created) that lists the fill sources.
 Each toolkit ships `.claude-plugin/plugin.json`, `package.json`, and a README
 matrix. The controller registers both plugins in the root marketplace and the
 web catalog after the workers finish.
