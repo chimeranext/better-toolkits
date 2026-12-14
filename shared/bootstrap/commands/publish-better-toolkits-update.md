@@ -1,5 +1,5 @@
 ---
-description: "Publish better-toolkits release artifacts: 6 MCP server tarballs, marketplace version bump, and (with --deploy) site deploy. Editor-side counterpart to the one-liner curl install."
+description: "Publish better-toolkits release artifacts: 7 MCP server tarballs, marketplace version bump, and (with --deploy) site deploy. Editor-side counterpart to the one-liner curl install."
 priority: 9
 ---
 # /publish-better-toolkits-update

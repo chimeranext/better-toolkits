@@ -14,7 +14,7 @@ all release steps — this command makes them a single repeatable action.
 
 ## Pipeline
 
-1. **MCP assets** — for each of the 6 MCP servers, build a tarball from its source
+1. **MCP assets** — for each of the 7 MCP servers, build a tarball from its source
    (excluding `node_modules/`, since the install script runs `npm ci` at the
    destination). Sources:
 
