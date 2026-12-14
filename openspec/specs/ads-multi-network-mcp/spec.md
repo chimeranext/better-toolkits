@@ -4,8 +4,7 @@
 
 Define the tool layer an agent calls for paid media. One MCP server fronts every ad network behind a normalized operation set, so a plan written once can be executed against Meta, TikTok, LinkedIn, Google Ads, YouTube or Spotify without the agent learning six vendor vocabularies.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Single server, normalized operations
 
 The toolkit SHALL expose one stdio MCP server, `ads-multi-network`, whose tools are expressed in normalized vocabulary. No tool name, input field or output field SHALL contain a vendor-specific name.

@@ -1,11 +1,10 @@
-# Spec Delta — shared/conventions-rust
+# Shared / Conventions Rust Specification
 
 ## Purpose
 
 Segundo ejemplar: `language/rust` + hijo `frameworks/embedded-hal`. Cubre compilador+lint+UB+linker embedded y toolchain calificada, con el incidente book-vs-bus-sharing como regla de peso de fuentes.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record language/rust con gates cargo pineados
 
 El sistema SHALL proveer `language/rust/README.md` con SOURCES: rustc error index, `rust-lang/rust-clippy`, `rust-lang/miri` (load-bearing) y Ferrocene + release notes (context calificado, ancla de TTL); GATES `cargo fmt --check` + `cargo clippy` + `cargo test` (+ miri en CI) con `rust-toolchain.toml` pineado.

@@ -1,4 +1,4 @@
-# Engineering standards — index (36 practices) — SSOT
+# Engineering standards — index (42 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -49,6 +49,7 @@
 | **39. EARS** | Easy Approach to Requirements Syntax | Structure gate for requirement statements and behavioral issue AC (`shall` / `debe`). Run **before** STE/ESP-TS. Pack `shared/references/ears/`; mechanical gate `ears-lint.py`; BIB `detect.py` lints AC candidates. | [../ears/README.md](../ears/README.md) |
 | **40. BDD-assert** | BDD scenario lint | Given/When/Then (Dado/Cuando/Entonces) structure for verification / dogfood / OpenSpec scenarios. Pack `shared/references/bdd/`; mechanical gate `bdd-lint.py`. After EARS, before STE/ESP-TS when scenarios are present. | [../bdd/README.md](../bdd/README.md) |
 | **41. Pandoc-export** | Vault-first PDF export | Client PDFs: engagement `_templates/export/*.tex` first; neutral `better.tex` as SSOT/fallback (+ setup cache). Resolver `resolve-template.sh`. | [../pandoc-export/README.md](../pandoc-export/README.md) |
+| **45. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | [docusaurus-site-standards.md](docusaurus-site-standards.md) |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
@@ -93,11 +94,19 @@ flowchart TD
     S32[BIB — Bilingual Issue Brief]
     S33[TAS — Test Assertion Standards]
     S34[DPC — Dependency Caching]
+    S35[CFM — Customer-Facing Management Docs]
+    S36[ESP-TS — Español Técnico Simplificado]
+    S37[ASD-STE100 — ASD Simplified Technical English]
+    S38[EARS — Easy Approach to Requirements Syntax]
+    S39[BDD-assert — BDD scenario lint]
+    S40[Pandoc-export — Vault-first PDF export]
+    S41[DSS — Docusaurus Site Standards]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
     S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15
     S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
     S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29
-    S29 --> S30 --> S31 --> S32 --> S33 --> S34
+    S29 --> S30 --> S31 --> S32 --> S33 --> S34 --> S35 --> S36 --> S37
+    S37 --> S38 --> S39 --> S40 --> S41
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.

@@ -29,39 +29,82 @@ export function whichBin(name, fallback, pathEnv = process.env.PATH) {
   return fallback;
 }
 
-/** Canonical set — mirrors the SSOT table in setup-opencode.md. */
+/** Canonical set — mirrors the SSOT table in setup-opencode.md.
+ * 12 MCPs: 7 workspace-scoped (multi-workspace, ViteMCP stateless) + 5 non-workspace.
+ * SSOT lives in shared/mcp/*; ~/.config/opencode/opencode.json is a replica.
+ */
 export function canonicalServers(opts = {}) {
   const home = homedir();
   const nodeBin =
     opts.nodeBin || whichBin("npx", join(home, ".local", "node-v22", "bin", "npx"), opts.pathEnv);
-  const dartBin = opts.dartBin || whichBin("dart", join(home, "flutter", "bin", "dart"), opts.pathEnv);
-  const nodePath = opts.nodePath || `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`;
+  const mcpDest =
+    opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
-    slack: {
-      type: "remote",
-      url: "https://mcp.slack.com/mcp",
-      oauth: {
-        client_id: opts.slackClientId || "REPLACE_WITH_SLACK_CLIENT_ID",
-        client_secret: "{env:SLACK_MCP_CLIENT_SECRET}",
-        redirect_uri: "http://localhost:3118/callback",
+    // Workspace-scoped (multi-workspace, ViteMCP stateless) — SSOT shared/mcp/*
+    "linear-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
+      environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
+    },
+    "slack-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
+      environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
+    },
+    "google-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
+    },
+    "notion-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
+      environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
+    },
+    "posthog-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "posthog-chimeranext", "server.js")],
+      environment: {
+        POSTHOG_HOST: "{env:POSTHOG_HOST}",
+        POSTHOG_PERSONAL_API_KEY: "{env:POSTHOG_PERSONAL_API_KEY}",
+        POSTHOG_PROJECT_ID: "{env:POSTHOG_PROJECT_ID}",
       },
     },
-    linear: { type: "remote", url: "https://mcp.linear.app/mcp" },
-    notion: { type: "remote", url: "https://mcp.notion.com/mcp" },
+    "stitch-multi-workspace": {
+      type: "local",
+      command: ["node", join(mcpDest, "stitch-chimeranext", "server.js")],
+      environment: {
+        STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
+        STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
+      },
+    },
+    "ads-multi-workspace": {
+      type: "local",
+      command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
+    },
+
+    // Non-workspace (versioned here as SSOT; external runtime where noted)
     "chrome-devtools-mcp": {
       type: "local",
       command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
-      environment: { PATH: nodePath },
+      environment: {
+        PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
+      },
     },
-    context7: { type: "remote", url: "https://mcp.context7.com/mcp" },
-    stitch: {
-      type: "local",
-      command: [nodeBin, "-y", "google-stitch-mcp@latest"],
-      disabled: true,
+    "context7": {
+      type: "remote",
+      url: "https://mcp.context7.com/mcp",
     },
-    dart: {
+    "deepwiki": {
+      type: "remote",
+      url: "https://mcp.deepwiki.com/mcp",
+    },
+    "open-ontologies": {
       type: "local",
-      command: [dartBin, "mcp-server", "--force-roots-fallback"],
+      command: [join(home, ".local", "bin", "open-ontologies"), "serve"],
+    },
+    "dart": {
+      type: "local",
+      command: [join(home, "flutter", "bin", "dart"), "mcp-server", "--force-roots-fallback"],
     },
   };
 }

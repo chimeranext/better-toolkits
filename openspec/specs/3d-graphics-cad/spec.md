@@ -4,8 +4,7 @@
 
 Define the technical architecture and capabilities for the **3D Graphics CAD Toolkit** — a Rust-based desktop application that provides comprehensive 3D modeling, visualization, and industrial automation through rv-ODT schema integration, NVIDIA Omniverse/OpenUSD connectivity, and Bevy/Iced RS UI.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Core Architecture
 
 The toolkit SHALL provide a **Rust-native desktop application** with:

@@ -4,8 +4,7 @@
 
 Define the operator behaviour layered on top of the tool contract: how a campaign is created and paced, when a losing creative is killed, how budget is held, and how the effect of a change is measured afterwards.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Drafts-first creation
 
 A campaign SHALL be created in a non-spending state. Going live SHALL be a separate, explicitly confirmed action.
