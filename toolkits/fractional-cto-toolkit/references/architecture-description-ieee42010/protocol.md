@@ -81,3 +81,12 @@ Guided and bare templates, when present, live under `references/architecture-des
 - `/architecture-decision-ieee42010` is the process that writes each `architecture-decision-{NNNN}-{title}.md`. This skill does not write that file.
 - **Customer-facing output:** no skill names, `generated_by`, dogfood, or toolkit `ssot:` paths in the emitted body or frontmatter the client reads.
 - **Customer-facing voice:** the filled description and views follow [CFM — Customer-facing management docs](../../../../shared/references/engineering-standards/customer-facing-management-docs.md). Descriptive executive prose in the engagement working language. No bare imperatives. Table cells do not use `[[path|alias]]`.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/architecture-description-ieee42010/protocol.md`](../../references/architecture-description-ieee42010/protocol.md) (protocol SSOT). The process is ISO/IEC/IEEE 42020:2019. The description output is ISO/IEC/IEEE 42010:2022. The evaluation is `/architecture-evaluation-ieee42030`.
+
+## Defaults
+
+- Customer-facing description and views: no skill/`generated_by`/dogfood attribution; descriptive executive voice per `shared/references/engineering-standards/customer-facing-management-docs.md` (not STE/ESP-TS procedure imperatives; English → `asd-ste100-lint.py`, Spanish → `esp-ts-lint.py`)
+- Filled body in the engagement working language. The protocol shell stays English.

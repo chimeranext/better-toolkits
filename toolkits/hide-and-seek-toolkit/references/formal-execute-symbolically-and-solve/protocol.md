@@ -50,3 +50,11 @@ State explosion and unknowns are normal limits; source-build/toolchain constrain
 ## Cross-references
 
 [`emulate-code-off-host`](../emulate-code-off-host/protocol.md); [`formal-lift-instructions-to-ir`](../formal-lift-instructions-to-ir/protocol.md); [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/formal-execute-symbolically-and-solve/protocol.md`](../../references/formal-execute-symbolically-and-solve/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

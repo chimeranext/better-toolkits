@@ -50,3 +50,11 @@ Per-script architecture/debugger-version limits (Selander scripts), Swift gaps (
 ## Cross-references
 
 [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md); [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md); [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-analyze-apple-apps-and-binaries/protocol.md`](../../references/platform-analyze-apple-apps-and-binaries/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

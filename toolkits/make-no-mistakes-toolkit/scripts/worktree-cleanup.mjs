@@ -282,7 +282,7 @@ export function resolveBases(repo, explicit) {
   const bases = [];
   const head = git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], repo);
   if (head.ok && head.stdout) bases.push(head.stdout.replace(/^origin\//, ''));
-  for (const b of ['develop', 'main', 'master', 'trunk']) {
+  for (const b of ['dev', 'develop', 'main', 'master', 'trunk']) {
     if (bases.includes(b)) continue;
     if (git(['show-ref', '--verify', '--quiet', `refs/remotes/origin/${b}`], repo).ok) bases.push(b);
   }
@@ -560,7 +560,7 @@ worktree-cleanup — reclaim disk from git worktrees, refusing the ones that hol
   --apply              Actually delete. Without it nothing is removed.
   --force              Pass --force to \`git worktree remove\`. Only when you asked for it.
   --base <branch>      Measure "merged" against exactly this branch. Default: the SET
-                       {origin/HEAD, develop, main, master, trunk} that actually exists.
+                       {origin/HEAD, dev, develop, main, master, trunk} that actually exists.
   --no-fetch           Skip \`git fetch\` (measurements then run against stale refs).
   --no-gh              Skip the PR check. Squash-merged branches become unverifiable.
   --json               Machine-readable output.

@@ -137,3 +137,7 @@ the model is worth it vs. overkill).
 - Oakheart Lab — subagent-driven development: https://blog.oakheartlab.com/p/subagent-driven-development-how-to
 - Claude Code sub-agent best practices: https://claudefa.st/blog/guide/agents/sub-agent-best-practices
 - Per-harness capabilities: [`subagents-harness-capabilities.md`](../subagents-harness-capabilities.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/parallel-subagents/protocol.md`](../references/parallel-subagents/protocol.md) (protocol SSOT).

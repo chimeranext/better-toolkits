@@ -6,8 +6,4 @@ description: >
 
 # identify-artifact-format-capabilities-and-mitigations
 
-Read and follow the protocol SSOT:
-
-[`references/identify-artifact-format-capabilities-and-mitigations/protocol.md`](../../references/identify-artifact-format-capabilities-and-mitigations/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/identify-artifact-format-capabilities-and-mitigations/protocol.md`](../../references/identify-artifact-format-capabilities-and-mitigations/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

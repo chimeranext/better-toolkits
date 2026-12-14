@@ -120,3 +120,7 @@ root cause or countermeasure should be revisited via `/ishikawa`. When verifying
 a countermeasure fix, `/verify-evidence` SHALL validate the fix is scoped to the
 declared files/lines (a bounded fix), flagging over-engineering (touching files
 outside the declared scope) as a finding.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/verify-evidence/protocol.md`](../references/verify-evidence/protocol.md) (protocol SSOT).

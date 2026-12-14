@@ -52,3 +52,12 @@ risks that satisfy ISO/IEC/IEEE 16326 Clause 7 content, use
 - Vendor-neutral, client-neutral.
 - No copyrighted ISO/NTC/INTECO PDF body text in artifacts.
 - Clear separation from 16085 project RM plans.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/grc/iso31000/protocol.md`](../../../references/grc/iso31000/protocol.md)
+(protocol SSOT). This skill frames organizational risk management — principles, framework,
+and process — and stays vendor- and client-neutral.
+
+For the ISO management-system family map (22301, 27001, 9001, 14001, 45001, …) see
+[`references/grc/iso-mss-family.md`](../../../references/grc/iso-mss-family.md).

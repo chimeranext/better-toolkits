@@ -108,3 +108,9 @@ Output, `/explain`-style:
 - Skipping the catalog lookup and diagnosing an unknown name as "infra".
 - Silencing stderr (redirecting it to a null sink) when capturing the run — the
   hook policy forbids dropping stderr entirely.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ci-checks-verify/protocol.md`](../references/ci-checks-verify/protocol.md) (protocol SSOT). Data source: [`shared/references/ci/ci-checks.yml`](../../../../shared/references/ci/ci-checks.yml).
+
+`$ARGUMENTS` must include the failing check name (e.g. `/ci-checks-verify check-skills-catalog`).

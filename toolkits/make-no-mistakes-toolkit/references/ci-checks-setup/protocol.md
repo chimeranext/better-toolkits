@@ -105,3 +105,9 @@ that was not run.
 - Emitting names that fail the naming regex.
 - Referencing a client org/product in generated artifacts.
 - Claiming a phase was visited without emitting its core.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ci-checks-setup/protocol.md`](../references/ci-checks-setup/protocol.md) (protocol SSOT). Data source: [`shared/references/ci/ci-checks.yml`](../../../../shared/references/ci/ci-checks.yml) — the canonical 10-phase catalog.
+
+`$ARGUMENTS` may carry opt-in confirmations (`--with <check>`) or a `--phase N` selector; otherwise the walk prompts per phase.

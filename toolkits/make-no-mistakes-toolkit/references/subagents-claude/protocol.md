@@ -144,3 +144,7 @@ harness-agnostic matrix. The worktree convention is `.agents/worktrees`.
 - Worktrees: https://code.claude.com/docs/en/worktrees
 - Workflows: https://code.claude.com/docs/en/workflows
 - superpowers/subagent-driven-development: https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/subagents-claude/protocol.md`](../references/subagents-claude/protocol.md) (protocol SSOT).

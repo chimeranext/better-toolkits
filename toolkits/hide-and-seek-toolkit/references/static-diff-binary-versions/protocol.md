@@ -47,3 +47,11 @@ BinDiff current IDA plugin source requires IDA Pro 9.4+ (2024 release documents 
 ## Cross-references
 
 [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/static-diff-binary-versions/protocol.md`](../../references/static-diff-binary-versions/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
