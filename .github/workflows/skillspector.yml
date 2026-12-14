@@ -20,6 +20,8 @@ on:
     paths:
       - "toolkits/**/skills/**"
       - "shared/skills/**"
+  # Full scan on demand (manual). PRs run changed-only; main pushes run full.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +33,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Changed-only diff needs the PR base commit object in history.
+          fetch-depth: 0
 
       - name: Setup Python + uv
         uses: astral-sh/setup-uv@v5
@@ -65,10 +70,15 @@ jobs:
             ARGS="--no-llm"
           fi
           # shellcheck disable=SC2086
-          python3 .github/scripts/skillspector-gate.py $ARGS
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 .github/scripts/skillspector-gate.py $ARGS --changed-only "${{ github.event.pull_request.base.sha }}"
+          else
+            python3 .github/scripts/skillspector-gate.py $ARGS
+          fi
 
+      # Full-mode only. A partial SARIF upload would close unrelated alerts.
       - name: Upload SARIF
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: skillspector-report.sarif
@@ -78,6 +88,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Changed-only diff needs the PR base commit object in history.
+          fetch-depth: 0
 
       - name: Setup Python + uv
         uses: astral-sh/setup-uv@v5
@@ -87,5 +100,10 @@ jobs:
       - name: Install SkillSpector
         run: uv tool install git+https://github.com/NVIDIA/skillspector.git
 
-      - name: Static scan of all skills (deterministic, no LLM)
-        run: python3 .github/scripts/skillspector-gate.py --no-llm
+      - name: Static scan of skills (deterministic, no LLM)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 .github/scripts/skillspector-gate.py --no-llm --changed-only "${{ github.event.pull_request.base.sha }}"
+          else
+            python3 .github/scripts/skillspector-gate.py --no-llm
+          fi
