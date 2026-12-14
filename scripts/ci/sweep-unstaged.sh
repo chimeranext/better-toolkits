@@ -6,7 +6,8 @@
 #   1. uncommitted   — `git status --porcelain` non-empty (untracked included)
 #   2. unpushed      — `git rev-list --count <upstream>..HEAD` > 0
 #   3. PR coverage   — does the branch have an open PR? is it draft? is it
-#                      mergeable?
+#                      mergeable? Long-lived bases (main/dev, legacy develop)
+#                      are exempt from PR coverage; clean+pushed still applies.
 #
 # Exit: 0 if every worktree is clean (committed, pushed, PR-covered non-draft
 # and mergeable); 1 otherwise. Always prints a per-worktree report.
@@ -96,7 +97,11 @@ flush() {
   local verdict="CLEAN"
   if [ "$uncommitted" -eq 1 ]; then verdict="DIRTY"; DIRTY=1; fi
   if [ "$unpushed" -eq 1 ]; then verdict="DIRTY"; DIRTY=1; fi
-  if [ "$pr_num" = "?" ] || [ "$pr_draft" = "true" ] || { [ "$pr_mergeable" != "MERGEABLE" ] && [ "$pr_mergeable" != "true" ]; }; then
+  local pr_required=1
+  case "$branch" in
+    main|dev|develop) pr_required=0 ;;
+  esac
+  if [ "$pr_required" -eq 1 ] && { [ "$pr_num" = "?" ] || [ "$pr_draft" = "true" ] || { [ "$pr_mergeable" != "MERGEABLE" ] && [ "$pr_mergeable" != "true" ]; }; }; then
     verdict="DIRTY"; DIRTY=1
   fi
   if [ "$openspec_drift" -eq 1 ]; then

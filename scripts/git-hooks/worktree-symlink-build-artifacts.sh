@@ -3,8 +3,11 @@
 #
 # When a git worktree is created, its checkout has no build artifacts
 # (node_modules, venv, target, _build, deps, .dart_tool, .terraform, ...).
-# This script symlinks heavy build-artifact directories to a shared, gitignored
-# cache so each worktree does not reinstall deps. It reads the canonical
+# This script symlinks dependency directories (node_modules, venvs) to a
+# shared, gitignored cache so each worktree does not reinstall deps.
+# Compiled outputs (.next, dist, build, out, target, bin, obj) are NEVER
+# relocated: they resolve modules by ancestor paths and break with
+# ERR_MODULE_NOT_FOUND when served from a cache outside the worktree. It reads the canonical
 # multi-language catalog `shared/references/conventions/vendored-gitignore.toml`
 # (SSOT; aligned with .gitignore) rather than hardcoding one language.
 #
@@ -59,7 +62,8 @@ extract_dir_globs() {
     | tr -d '"' \
     | grep -E '^[^*/]+/$' \
     | sed 's#/$##' \
-    | grep -vE '^(\.git|\.idea|\.vscode|pids|\.DS_Store)$'
+    | grep -vE '^(\.git|\.idea|\.vscode|pids|\.DS_Store)$' \
+    | grep -E '^(node_modules|\.venv|venv)$'
 }
 
 link_artifact() {

@@ -87,7 +87,7 @@ worktrees/*` / `.worktrees/*`.
 | --- | --- | --- |
 | **uncommitted** | `git status --porcelain` non-empty (untracked included) | work with no other copy |
 | **unpushed** | `git rev-list --count origin/<branch>..HEAD` > 0, or no origin/<branch> | work not on the remote |
-| **PR coverage** | `gh pr list --head <branch>` open, non-draft, `mergeable=MERGEABLE` | work excluded from review |
+| **PR coverage** | `gh pr list --head <branch>` open, non-draft, `mergeable=MERGEABLE` (long-lived bases `main`/`dev` exempt) | work excluded from review |
 | **OpenSpec drift** | for each `<change>/specs/**/spec.md`, the equivalent main spec must exist and match (`cmp`) | delta not reflected in main specs |
 
 ### 3. Engine verdict + mandatory sync
