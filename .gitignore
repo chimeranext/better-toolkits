@@ -6,8 +6,25 @@ node_modules/
 # Build output
 dist/
 build/
+.build/
+out/
+target/
 .next/
 .turbo/
+.zig-cache/
+zig-cache/
+zig-out/
+.stack-work/
+dist-newstyle/
+.gradle/
+DerivedData/
+nimcache/
+.nimble/
+.bundle/
+.julia/
+.shards/
+rocks/
+.settings/
 
 # Logs
 *.log
