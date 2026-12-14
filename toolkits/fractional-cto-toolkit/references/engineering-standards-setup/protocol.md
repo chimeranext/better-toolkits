@@ -13,7 +13,7 @@ client repo.
 
 | Practice | SSOT |
 | --- | --- |
-| Index (adoption order, scope, all 42 practices) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
+| Index (adoption order, scope, all 45 practices — includes Stellar **STC** / Soroban **SOR**) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
 | DSMS / IFS / CPS | [engineering-standards/dsms-ifs-cps.md](../../../../shared/references/engineering-standards/dsms-ifs-cps.md) |
 | DDD | [engineering-standards/domain-driven-design.md](../../../../shared/references/engineering-standards/domain-driven-design.md) |
 | PRDS | [engineering-standards/prds.md](../../../../shared/references/engineering-standards/prds.md) |
@@ -21,7 +21,7 @@ client repo.
 | QT4L | [engineering-standards/qa-traceability-four-layers.md](../../../../shared/references/engineering-standards/qa-traceability-four-layers.md) |
 | OST | [engineering-standards/openspec-store-pr-traceability.md](../../../../shared/references/engineering-standards/openspec-store-pr-traceability.md) |
 
-All **42 practices** are scaffoldable: each practice gets a pointer in the client
+All **45 practices** are scaffoldable: each practice gets a pointer in the client
 `AGENTS.md` / `docs/process/engineering-standards.md` (see default outputs). The
 index is the single source of truth for scope and adoption order.
 
@@ -45,7 +45,7 @@ restricts subset; default all 42.
 flowchart TD
     A(["/engineering-standards-setup <repo>"]) --> B["Inspect target repo<br/>AGENTS.md · docs/process · PR template · stack · branches"]
     B --> C{"--standards given?"}
-    C -- no --> D["Select all 42 practices"]
+    C -- no --> D["Select all 45 practices"]
     C -- yes --> E["Select subset from arg"]
     D --> F
     E --> F["For each selected practice<br/>resolve SSOT path"]
