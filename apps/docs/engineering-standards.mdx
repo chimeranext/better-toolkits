@@ -113,6 +113,14 @@ The canonical index of the practices lives in `shared/references/engineering-sta
 | **32. codeowners-replication** | CODEOWNERS replication | Org admin App workflow replicates CODEOWNERS; single source, no drift. | `codeowners-replication-workflow.md` |
 | **33. BIB** | Bilingual Issue Brief | Every issue (GitHub o Linear) redactado en formato Bilingual ANTES de abrirlo — Human Layer + Agent Layer (HUMAN LAYER / AGENT LAYER / Acceptance Criteria / Context Files). Gate determinístico `shared/hooks/bilingual/detect.py`. | `bilingual-issue-brief.md` |
 | **34. TAS** | Test Assertion Standards | Aserciones de contrato e invariantes, no snapshots: nunca conteos literales de registros que crecen; derivar del source of truth (p.ej. `NPM_PACKAGES.length`). | `test-assertion-standards.md` |
+| **35. DPC** | Dependency Caching | Universal pattern (lockfile + frozen install + cached store). Canonical manager per language (pnpm for Node/JS). CI caches store by lockfile hash; local uses per-user store. | `dependency-caching.md` |
+| **36. CFM** | Customer-Facing Management Docs | SPMP / 16085 risk plans and similar signed management docs: descriptive executive voice for the customer representative — not STE/ESP-TS procedure imperatives for agents. English CFM → `asd-ste100-lint.py`; Spanish CFM → `esp-ts-lint.py`. Complements ODT. | `customer-facing-management-docs.md` |
+| **37. ESP-TS** | Español Técnico Simplificado | Controlled Spanish for Spanish customer-facing copy (and Spanish procedures when applicable). Lexical SSOT `shared/references/esp-ts/vocabulary.yml`; mechanical gate `esp-ts-lint.py`. Complements ASD-STE100 for English. | `../esp-ts/README.md` |
+| **38. ASD-STE100** | ASD Simplified Technical English (structural gate) | English controlled-language linter + synonym vocabulary in shared (paired with ESP-TS). Lexical SSOT `shared/references/asd-ste100/vocabulary.yml`; mechanical gate `asd-ste100-lint.py`. Not the proprietary ASD dictionary. | `../asd-ste100/README.md` |
+| **39. EARS** | Easy Approach to Requirements Syntax | Structure gate for requirement statements and behavioral issue AC (`shall` / `debe`). Run **before** STE/ESP-TS. Pack `shared/references/ears/`; mechanical gate `ears-lint.py`; BIB `detect.py` lints AC candidates. | `../ears/README.md` |
+| **40. BDD-assert** | BDD scenario lint | Given/When/Then (Dado/Cuando/Entonces) structure for verification / dogfood / OpenSpec scenarios. Pack `shared/references/bdd/`; mechanical gate `bdd-lint.py`. After EARS, before STE/ESP-TS when scenarios are present. | `../bdd/README.md` |
+| **41. Pandoc-export** | Vault-first PDF export | Client PDFs: engagement `_templates/export/*.tex` first; neutral `better.tex` as SSOT/fallback (+ setup cache). Resolver `resolve-template.sh`. | `../pandoc-export/README.md` |
+| **42. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | `docusaurus-site-standards.md` |
 
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
@@ -156,11 +164,20 @@ flowchart TD
     S31[codeowners-replication]
     S32[BIB — Bilingual Issue Brief]
     S33[TAS — Test Assertion Standards]
+    S34[DPC — Dependency Caching]
+    S35[CFM — Customer-Facing Management Docs]
+    S36[ESP-TS — Español Técnico Simplificado]
+    S37[ASD-STE100 — ASD Simplified Technical English]
+    S38[EARS — Easy Approach to Requirements Syntax]
+    S39[BDD-assert — BDD scenario lint]
+    S40[Pandoc-export — Vault-first PDF export]
+    S41[DSS — Docusaurus Site Standards]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
     S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15
     S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
     S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29
-    S29 --> S30 --> S31 --> S32 --> S33
+    S29 --> S30 --> S31 --> S32 --> S33 --> S34 --> S35 --> S36 --> S37
+    S37 --> S38 --> S39 --> S40 --> S41
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.
@@ -175,8 +192,8 @@ flowchart TD
 
 | Command | Purpose |
 | --- | --- |
-| `/engineering-standards-setup` | Scaffold pointers + PR template + QT4L stub in a client repo (index of 32) |
-| `/engineering-standards-audit` | Measure adoption (all 32, parallelizable per family). Audit open PRs when `--prs`. |
+| `/engineering-standards-setup` | Scaffold pointers + PR template + QT4L stub in a client repo (index of 42) |
+| `/engineering-standards-audit` | Measure adoption (all 42, parallelizable per family). Audit open PRs when `--prs`. |
 
 Protocol SSOT: `references/engineering-standards-setup/protocol.md`, `references/engineering-standards-audit/protocol.md`.
 

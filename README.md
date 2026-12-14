@@ -56,6 +56,16 @@ Adopted in order:
 30. [Local Truth is not Ground Truth (LTGT)](shared/references/engineering-standards/local-vs-ground-truth.md)
 31. [No Deprecated Agent Shims](shared/references/engineering-standards/no-deprecated-agent-shims.md)
 32. [CODEOWNERS Replication Workflow](shared/references/engineering-standards/codeowners-replication-workflow.md)
+33. [Bilingual Issue Brief (BIB)](shared/references/engineering-standards/bilingual-issue-brief.md)
+34. [Test Assertion Standards (TAS)](shared/references/engineering-standards/test-assertion-standards.md)
+35. [Dependency Caching (DPC)](shared/references/engineering-standards/dependency-caching.md)
+36. [Customer-Facing Management Docs (CFM)](shared/references/engineering-standards/customer-facing-management-docs.md)
+37. [Español Técnico Simplificado (ESP-TS)](shared/references/esp-ts/README.md)
+38. [ASD Simplified Technical English (ASD-STE100)](shared/references/asd-ste100/README.md)
+39. [Easy Approach to Requirements Syntax (EARS)](shared/references/ears/README.md)
+40. [BDD scenario lint (BDD-assert)](shared/references/bdd/README.md)
+41. [Vault-first PDF export (Pandoc-export)](shared/references/pandoc-export/README.md)
+42. [Docusaurus Site Standards (DSS)](shared/references/engineering-standards/docusaurus-site-standards.md)
 
 ## Table of Contents
 

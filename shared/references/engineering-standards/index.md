@@ -94,11 +94,19 @@ flowchart TD
     S32[BIB — Bilingual Issue Brief]
     S33[TAS — Test Assertion Standards]
     S34[DPC — Dependency Caching]
+    S35[CFM — Customer-Facing Management Docs]
+    S36[ESP-TS — Español Técnico Simplificado]
+    S37[ASD-STE100 — ASD Simplified Technical English]
+    S38[EARS — Easy Approach to Requirements Syntax]
+    S39[BDD-assert — BDD scenario lint]
+    S40[Pandoc-export — Vault-first PDF export]
+    S41[DSS — Docusaurus Site Standards]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
     S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15
     S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
     S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29
-    S29 --> S30 --> S31 --> S32 --> S33 --> S34
+    S29 --> S30 --> S31 --> S32 --> S33 --> S34 --> S35 --> S36 --> S37
+    S37 --> S38 --> S39 --> S40 --> S41
 ```
 
 **Day-to-day priority:** IFS, PRDS, QT4L (reading rhythm, review rhythm, req→test trace), Jidoka, StS.
