@@ -33,6 +33,6 @@ canonical name and from repos that already use `dev`.
 ## Impact
 
 - Affected standards: GGT, BrS.
-- Affected tooling: `scripts/ci/audit-repo-gitflow.sh`, PRDS detector.
+- Affected tooling: `shared/bootstrap/scripts/audit-repo-gitflow.sh`, PRDS detector.
 - Affected protocols: merge-advisor, ready-to-review-mergeable,
   toolkits-initial-setup.

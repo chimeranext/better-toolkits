@@ -76,13 +76,13 @@ plugin alongside stderr — until then, add the path manually.
 ## Vendor sync
 
 ```bash
-bash scripts/sync-hooks-from-shared.sh
+bash shared/bootstrap/scripts/sync-hooks-from-shared.sh
 ```
 
 Windows/PowerShell:
 
 ```powershell
-pwsh -File scripts/sync-hooks-from-shared.ps1
+pwsh -File shared/bootstrap/scripts/sync-hooks-from-shared.ps1
 ```
 
 Copies this tree into `toolkits/*/hooks/prds/` (same pattern as stderr).

@@ -32,7 +32,7 @@ Read `shared/references/ci/ci-checks.yml`:
 ## Step 2 — Collect actual jobs
 
 Parse every `<workflows>/*.yml` (default `.github/workflows`) for job names —
-use the same extraction as `scripts/ci/check-ci-naming.py` (2-space keys under
+use the same extraction as `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py` (2-space keys under
 `jobs:`, structural keys excluded).
 
 For each job, also record its trigger events (`on:` block) so duplicates can be
@@ -45,7 +45,7 @@ detected.
 | Missing core checks | a catalog `core` name (or its recorded `was:` spelling) with no matching job |
 | Opt-in not enabled | an opt-in check with no matching job — informational, not a violation |
 | Extra / unnamed jobs | a job name that is neither a catalog check, nor in `infra_jobs`, nor a recorded legacy name |
-| Naming violations | run `python3 scripts/ci/check-ci-naming.py` (strict) over the workflow dir; legacy names listed only with `--allow-legacy` |
+| Naming violations | run `python3 toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py` (strict) over the workflow dir; legacy names listed only with `--allow-legacy` |
 | Duplicate check-runs | a job whose trigger set runs both `push` (unscoped to the default branch) and `pull_request` on the same head — the same logical check appears twice per head |
 
 ## Step 4 — Report

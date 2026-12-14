@@ -102,8 +102,19 @@ def main() -> int:
         dst.write_text(content, encoding="utf-8")
         print(f"assurance-setup: wrote {rel}")
 
-    # helpers
+    # vendor the bypass-audit engine the generated workflow executes
     here = Path(__file__).resolve().parent
+    audit_src = here.parent / "audit-bypass.sh"
+    audit_dst = repo / "scripts" / "ci" / "audit-bypass.sh"
+    if audit_dst.exists() and not args.force:
+        print(f"assurance-setup: exists (skip) scripts/ci/audit-bypass.sh")
+    else:
+        audit_dst.parent.mkdir(parents=True, exist_ok=True)
+        audit_dst.write_text(audit_src.read_text(encoding="utf-8"), encoding="utf-8")
+        audit_dst.chmod(0o755)
+        print("assurance-setup: wrote scripts/ci/audit-bypass.sh")
+
+    # helpers
     if not args.no_ruleset and _gh_available():
         env = dict(os.environ)
         env["ASSURANCE_SCRIPTS_DIR"] = str(here)

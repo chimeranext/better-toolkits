@@ -79,7 +79,7 @@ The symlink doctrine needs an enforcement point. When a git worktree is created,
 its checkout has no `node_modules`/`dist`. Without a gate, the first build in
 the fresh worktree fails with `ERR_MODULE_NOT_FOUND` (a Jidoka stop we paid).
 
-- **Gate:** `scripts/git-hooks/worktree-symlink-build-artifacts.sh` symlinks a
+- **Gate:** `shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh` symlinks a
   worktree's dependency dirs (`node_modules`, venvs) to a shared, gitignored
   cache. It never relocates compiled outputs.
   (`~/.cache/better-toolkits/node_modules-<hash>`). Invoke it from a

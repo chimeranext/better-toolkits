@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BTK_ROOT=""
 for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
   cand_abs="$(cd "$cand" && pwd)"
-  if [ -f "$cand_abs/scripts/ci/sweep-unstaged.sh" ]; then
+  if [ -f "$cand_abs/toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh" ]; then
     BTK_ROOT="$cand_abs"
     break
   fi
@@ -27,10 +27,10 @@ done
 
 mkdir -p "$TARGET/scripts/ci"
 for f in sweep-unstaged.sh sweep-unstaged.ps1 opsx-sync-apply.sh opsx-sync-apply.ps1; do
-  if [ -f "$BTK_ROOT/scripts/ci/$f" ]; then
-    cp "$BTK_ROOT/scripts/ci/$f" "$TARGET/scripts/ci/$f"
+  if [ -f "$BTK_ROOT/toolkits/make-no-mistakes-toolkit/scripts/$f" ]; then
+    cp "$BTK_ROOT/toolkits/make-no-mistakes-toolkit/scripts/$f" "$TARGET/scripts/ci/$f"
     echo "install-sweep: vendored scripts/ci/$f"
   fi
 done
-chmod +x "$TARGET/scripts/ci/sweep-unstaged.sh" "$TARGET/scripts/ci/opsx-sync-apply.sh"
-echo "install-sweep: run with: bash $TARGET/scripts/ci/sweep-unstaged.sh [--json]"
+chmod +x "$TARGET/toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh" "$TARGET/toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh"
+echo "install-sweep: run with: bash $TARGET/toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh [--json]"

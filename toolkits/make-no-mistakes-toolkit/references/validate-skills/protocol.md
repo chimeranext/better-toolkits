@@ -4,7 +4,7 @@ Valida los `SKILL.md` del repo contra la especificación **Agent Skills**
 ([agentskills.io/specification](https://agentskills.io/specification)). Es
 **determinístico, offline y sin dependencias externas** (solo Python + PyYAML).
 
-## Mínimos verificados (runner `scripts/ci/validate-skills.py`)
+## Mínimos verificados (runner `toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py`)
 
 | Check | Regla (spec) |
 |-------|--------------|
@@ -16,8 +16,8 @@ Valida los `SKILL.md` del repo contra la especificación **Agent Skills**
 Uso:
 
 ```bash
-python3 scripts/ci/validate-skills.py                 # shared/skills + toolkits/*/skills
-python3 scripts/ci/validate-skills.py path/to/skills  # raíces custom
+python3 toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py                 # shared/skills + toolkits/*/skills
+python3 toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py path/to/skills  # raíces custom
 ```
 
 Exit: `0` todo OK · `1` problemas · `2` falta PyYAML.
@@ -41,4 +41,4 @@ adicional — es un mecanismo de validación LLM-guideado, no una puerta binaria
 ## Related
 
 - `commands/dogfood.md` / `references/dogfood/protocol.md` (confirmar que el skill funciona con valores reales)
-- `scripts/ci/validate-skills.py` (runner)
+- `toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py` (runner)

@@ -309,7 +309,7 @@ def stack_scope_deny(command: str, cwd: str | None) -> str | None:
     """Fail-closed on accidental superset/undeclared stack; fail-open on tooling errors."""
     if os.environ.get("FCTO_DISABLE_STACK_SCOPE_HOOK", "").strip() in {"1", "true", "yes"}:
         return None
-    script = _find_repo_script("scripts/ci/check-pr-stack-scope.sh", cwd)
+    script = _find_repo_script("toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh", cwd)
     if script is None:
         return None
     base = extract_base_from_gh_command(command)

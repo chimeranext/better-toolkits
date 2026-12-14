@@ -49,7 +49,7 @@ jobs:
           MODEL_VAR: ${{ vars.SKILLSPECTOR_MODEL }}
         run: |
           # Provider priority: Zen (free chat/completions models) > OpenRouter free > static-only.
-          # See scripts/free-models.json (lastFetched) for the model inventory.
+          # See shared/bootstrap/scripts/free-models.json (lastFetched) for the model inventory.
           export SKILLSPECTOR_COMPAT_BASE_URL="$BASE_URL_VAR"
           if [ -n "$ZEN_KEY" ]; then
             export SKILLSPECTOR_COMPAT_API_KEY="$ZEN_KEY"
@@ -65,7 +65,7 @@ jobs:
             ARGS="--no-llm"
           fi
           # shellcheck disable=SC2086
-          python3 scripts/skillspector-gate.py $ARGS
+          python3 .github/scripts/skillspector-gate.py $ARGS
 
       - name: Upload SARIF
         if: always()
@@ -88,4 +88,4 @@ jobs:
         run: uv tool install git+https://github.com/NVIDIA/skillspector.git
 
       - name: Static scan of all skills (deterministic, no LLM)
-        run: python3 scripts/skillspector-gate.py --no-llm
+        run: python3 .github/scripts/skillspector-gate.py --no-llm

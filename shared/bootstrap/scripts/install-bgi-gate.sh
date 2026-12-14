@@ -5,7 +5,7 @@
 #   bash shared/bootstrap/scripts/install-bgi-gate.sh <target-repo> [--force]
 #
 # Copies the gate script and its catalog SSOT into the target repo:
-#   scripts/git-hooks/worktree-symlink-build-artifacts.sh
+#   shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh
 #   shared/references/conventions/vendored-gitignore.toml
 # The vendored gate resolves the catalog from the target repo root, so it is
 # self-contained. It links only dependency dirs (node_modules, venvs);
@@ -24,16 +24,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BTK_ROOT=""
 for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
   cand_abs="$(cd "$cand" && pwd)"
-  if [ -f "$cand_abs/scripts/git-hooks/worktree-symlink-build-artifacts.sh" ]; then
+  if [ -f "$cand_abs/shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh" ]; then
     BTK_ROOT="$cand_abs"
     break
   fi
 done
 [ -n "$BTK_ROOT" ] || { echo "error: cannot locate better-toolkits root from $SCRIPT_DIR" >&2; exit 2; }
 
-GATE_SRC="$BTK_ROOT/scripts/git-hooks/worktree-symlink-build-artifacts.sh"
+GATE_SRC="$BTK_ROOT/shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh"
 CATALOG_SRC="$BTK_ROOT/shared/references/conventions/vendored-gitignore.toml"
-GATE_DST="$TARGET/scripts/git-hooks/worktree-symlink-build-artifacts.sh"
+GATE_DST="$TARGET/shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh"
 CATALOG_DST="$TARGET/shared/references/conventions/vendored-gitignore.toml"
 
 for pair in "$GATE_SRC:$GATE_DST" "$CATALOG_SRC:$CATALOG_DST"; do

@@ -116,7 +116,7 @@ flowchart TD
 | 2 | §2 `/implement` → Phase 3 **step 12** only | PR exists, CI green, mergeable; **steps 9–10 not run here** |
 | 3 | §2b `/assurance:triage pr` | **PASS** (or explicit config waiver). Testing output names the convention record and the gates that ran. |
 | 3b | §2c `/assurance:e2e-test-builder` | Suite written from that testing output. Do **not** run `/assurance:e2e-test-runner` here. |
-| 3c | §2d Stack/superset scope (fail-closed) | `scripts/ci/check-pr-stack-scope.sh` exits 0 (no accidental superset/undeclared stack). If FAIL/BLOCKED: retarget to declare real stack or resolve scope; do not proceed to §3. |
+| 3c | §2d Stack/superset scope (fail-closed) | `toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh` exits 0 (no accidental superset/undeclared stack). If FAIL/BLOCKED: retarget to declare real stack or resolve scope; do not proceed to §3. |
 | 4 | §3 Remote review | **§3b execute** then **§3c gate** = **yes** when remote is available |
 | 5 | §4a Gate fallback (local) | **Only** when §3c = `no, remote unavailable per §4a` |
 | 5b | §4b On-demand adversarial review (optional HITL) | Anytime the **human** asks — **does not** replace §3 or §4a for exit |

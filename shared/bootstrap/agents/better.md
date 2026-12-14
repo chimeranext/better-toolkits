@@ -158,7 +158,7 @@ ones that shape this profile, each with its full path:
   `shared/references/engineering-standards/build-artifacts-gitignore.md`
 - **DPC** (Dependency Caching) — universal pattern (lockfile + frozen install +
   cached store); canonical manager per language (pnpm for Node/JS); setup via
-  `scripts/setup-worktree.sh` + `post-checkout` hook.
+  `shared/bootstrap/scripts/setup-worktree.sh` + `post-checkout` hook.
   `shared/references/engineering-standards/dependency-caching.md`
 
 The OpenSpec pipeline is MANDATORY (no shortcuts)
@@ -190,7 +190,7 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
    built on top of another open PR, set the PR base to that PR's head branch
    (`gh pr edit <PR> --base <lower-pr-branch>`). Never open two PRs against the
    same trunk where one branch contains the other's commits (accidental superset).
-   `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
+   `/ready-to-review-mergeable` and `toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh` enforce this;
    a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
 5. **Delete after merge (both sides):** once a feature PR merges, delete its
    branch locally and remotely — except long-lived `main`/`dev` — and remove

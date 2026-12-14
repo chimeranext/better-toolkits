@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Skills catalog matches on-disk skill folders
-        run: python3 scripts/ci/check-skills-catalog.py
+        run: python3 .github/scripts/check-skills-catalog.py
       - name: Toolkit changes require marketplace version bump
         if: github.event_name == 'pull_request'
-        run: python3 scripts/ci/marketplace_versioning.py check --range origin/main...HEAD
+        run: python3 .github/scripts/marketplace_versioning.py check --range origin/main...HEAD

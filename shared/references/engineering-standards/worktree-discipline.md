@@ -48,7 +48,7 @@ A fresh worktree lacks `node_modules`/`dist`. The BGI doctrine
 tracked tree. To keep worktrees cheap and builds green, a gate symlinks the new
 worktree's `node_modules` to a shared gitignored cache:
 
-- **Gate:** `scripts/git-hooks/worktree-symlink-build-artifacts.sh`
+- **Gate:** `shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh`
   (`~/.cache/better-toolkits/node_modules-<hash>`).
 - **Trigger:** `post-checkout` / `post-worktree` hook.
 - **Relation to BGI:** WTD declares worktrees transient/rebuildable (the *why*);

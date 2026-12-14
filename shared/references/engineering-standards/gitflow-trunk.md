@@ -36,12 +36,12 @@ quality on `main`. Every repo SHALL be auditable against this setup.
 Feature PRs land on `dev` (merge commit). Setting `dev` as the default branch
 makes the un-flagged `--base` resolve to `dev` deterministically — no
 operator must remember to pass `--base dev`. TLA+ model:
-`scripts/tla/branch-default/BranchDefault.tla` (TLC: default=`dev` PASS.
+`shared/references/tla/branch-default/BranchDefault.tla` (TLC: default=`dev` PASS.
 Default=`main` yields a Safety counterexample).
 
 ## Audit
 
-`scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
+`shared/bootstrap/scripts/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
 checks invariants 1–4 and reports PASS/FAIL per item.
 
 ## Awareness

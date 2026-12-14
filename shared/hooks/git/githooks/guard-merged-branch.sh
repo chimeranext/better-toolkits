@@ -44,7 +44,7 @@ fi
 # a symlink to the XDG cache. Without it, builds inside the worktree fail
 # (e.g. ERR_MODULE_NOT_FOUND). Commit/push blocks until the repo symlink
 # gate runs (e.g. make symlink-build or
-# scripts/git-hooks/worktree-symlink-build-artifacts.sh).
+# shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh).
 WT_ROOT="$(git rev-parse --show-toplevel)"
 # Blocks only when node_modules EXISTS and is NOT a symlink. When absent
 # (fresh repos / not yet installed) it does not block: the real violation is

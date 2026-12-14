@@ -87,13 +87,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BTK_ROOT=""
 for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
   cand_abs="$(cd "$cand" && pwd)"
-  if [ -f "$cand_abs/scripts/ci/audit-repo-gitflow.sh" ]; then
+  if [ -f "$cand_abs/shared/bootstrap/scripts/audit-repo-gitflow.sh" ]; then
     BTK_ROOT="$cand_abs"
     break
   fi
 done
 if [ -n "$BTK_ROOT" ]; then
-  bash "$BTK_ROOT/scripts/ci/audit-repo-gitflow.sh" --repo "$REPO" --require-dev
+  bash "$BTK_ROOT/shared/bootstrap/scripts/audit-repo-gitflow.sh" --repo "$REPO" --require-dev
   exit $?
 fi
 echo "provision: done (audit script not found next to this script; run it separately)"

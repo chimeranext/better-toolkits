@@ -87,7 +87,7 @@ Produce explicit **diffs** and command lists:
   shared SSOT (`resolve-template.sh`). When scaffolding a new business-brain
   without an export pack, pass `--vault <path>` so `better.tex` is seeded under
   `_templates/export/` without overwriting an existing brand template.
-- **Code-smells detector** — add the `code-smells` pre-commit hook (`scripts/lint/detect_code_smells.py`,
+- **Code-smells detector** — add the `code-smells` pre-commit hook (`shared/scripts/lint/detect_code_smells.py`,
   `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
 - **Auto-update plugin (default ON)** — install the OpenCode discovery-dir plugin
   `better-toolkits-auto-update` + its mode sidecar. Register the Cursor `workspaceOpen`
@@ -148,7 +148,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     pre-hook in Claude's `hooks.json` (matcher `mcp__.*linear.*__save_issue`). Register the adapter
     `cursor-before-shell.sh` under `.cursor/hooks/`. Register the plugin `opencode-bilingual.ts` in the
     OpenCode plugins folder. Register `enforce-bilingual.sh` as a tooluse guard (via
-    `scripts/ci/install-tooluse-guards.sh`).
+    `shared/bootstrap/scripts/install-tooluse-guards.sh`).
 3b. **Code-smells** — add the `code-smells` pre-commit hook (`detect_code_smells.py`,
     `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
 3c. **Git workflow hooks (githooks)** — run the installer from this clone:
@@ -165,7 +165,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     (copies the gate plus its catalog SSOT; refuses to overwrite differing
     files without `--force`). Then, for each linked consumer worktree, run
     the vendored gate against that worktree path:
-    `bash <consumer-repo>/scripts/git-hooks/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
+    `bash <consumer-repo>/shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
     It links only dependency directories (`node_modules`, venvs). Ensure the
     consumer `.gitignore` covers those patterns from the vendored catalog.
     Never symlink compiled outputs.
@@ -191,12 +191,12 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 6. **Assurance local** — `cd shared/hooks && npm run typecheck` passes. Git hooks active.
 
 7. **Bilingual probe** — run `python3 shared/hooks/bilingual/detect.py --body "x"` → exit 2. Verify each harness registers the matcher/plugin (Claude hooks.json, Cursor, OpenCode).
-8. **Code-smells probe** — `python3 scripts/lint/detect_code_smells.py` on changed files → exit 0 with no HARD.
+8. **Code-smells probe** — `python3 shared/scripts/lint/detect_code_smells.py` on changed files → exit 0 with no HARD.
 9. **Githooks probe** — `bash .githooks/tests/test-guard-merged-branch.sh` → 5 ok
    (run in the consumer repo after step 3c; before vendoring, run the SSOT copy
    under `shared/hooks/git/githooks/tests/` and report the vendoring as GAP).
 10. **Sweep probe** — run the vendored sweep engine
-    (`bash <consumer-repo>/scripts/ci/sweep-unstaged.sh`); the main worktree
+    (`bash <consumer-repo>/toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh`); the main worktree
     on `dev` must not be flagged for missing PR coverage (long-lived bases
     `main`/`dev` are exempt; uncommitted/unpushed/drift still count).
 11. **Profile probe** — the installed better profile contains the canonical rules:
@@ -249,7 +249,7 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
      retarget `conditions.ref_name.include` to `refs/heads/dev`, drop any
      `allowed_merge_methods` restriction, and POST it. Verify by listing
      rulesets again.
-2. **Audit**: `scripts/ci/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
+2. **Audit**: `shared/bootstrap/scripts/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
    - Report PASS/FAIL per invariant. If FAIL → `GAP` (do not fake compliance).
 3. **Provision CODEOWNERS** (idempotent, only with permissions):
    - If `.github/CODEOWNERS` is missing or references only individual logins,
@@ -258,7 +258,7 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - This guarantees the `main-founders-only` ruleset has a concrete team to
      auto-assign as reviewer (MPH points 7-8).
 4. **Project docs alignment**: run
-   `bash scripts/ci/check-branch-names.sh <consumer-repo>` to list standalone
+   `bash shared/bootstrap/scripts/check-branch-names.sh <consumer-repo>` to list standalone
    `develop`/`staging` branch references in `AGENTS.md`, `README.md`, and
    docs (archives excluded). Update those branch contexts to `dev`/`stage`,
    show the diff for HITL, then re-run the checker until clean. Never

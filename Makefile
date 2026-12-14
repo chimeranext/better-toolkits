@@ -69,7 +69,7 @@ setup:
 repo-audit:
 	@test -n "$(REPO)" || { echo "define REPO=owner/repo (o necesitas gh)"; exit 1; }
 	@echo "[Part R] audit GGT (read-only) — repo $(REPO)"
-	bash scripts/ci/audit-repo-gitflow.sh --repo $(REPO)
+	bash shared/bootstrap/scripts/audit-repo-gitflow.sh --repo $(REPO)
 
 repo-setup: repo-audit
 	@echo "[Part R] provisioning de protección (ruleset/GGT/CODEOWNERS) — requiere admin"

@@ -21,7 +21,7 @@
 #   --quiet    suppress per-file output
 #
 # Agent profile (better.md) sync is NOT handled here — it lives in
-# scripts/ci/sync-better-profile.sh (better.md -> ~/.{cursor,claude}/agents/
+# shared/bootstrap/scripts/sync-better-profile.sh (better.md -> ~/.{cursor,claude}/agents/
 # and ~/.config/opencode/agents).
 set -euo pipefail
 

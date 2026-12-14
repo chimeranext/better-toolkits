@@ -136,7 +136,7 @@ Before ordering by file collision, classify each pair:
   human confirmation). Report it automatically (do not wait for user prompt).
 - **Independence** is per pair and provisional: re-check after each merge.
 
-SSOT detector (fail-closed): `scripts/ci/check-pr-stack-scope.sh`.
+SSOT detector (fail-closed): `toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh`.
 
 ## Delivery surface vs merge order (mandatory — do not conflate)
 
