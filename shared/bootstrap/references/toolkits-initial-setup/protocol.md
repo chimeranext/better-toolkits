@@ -151,12 +151,15 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     `scripts/ci/install-tooluse-guards.sh`).
 3b. **Code-smells** — add the `code-smells` pre-commit hook (`detect_code_smells.py`,
     `pass_filenames: true`) to the consumer repo's `.pre-commit-config.yaml`.
-3c. **Git workflow hooks (githooks)** — copy `shared/hooks/git/githooks/` into the
-    consumer repo's tracked `.githooks/` (guard + pre-commit/pre-push + reminders +
-    sandbox tests), `chmod +x` the hook files, and instruct per-clone activation:
-    `git config core.hooksPath .githooks`. If the consumer already has framework
-    hooks installed in `.git/hooks`, do not shadow them silently: report the
-    conflict and integrate the guard as local pre-commit/pre-push entries (HITL).
+3c. **Git workflow hooks (githooks)** — run the installer from this clone:
+    `bash scripts/ci/install-git-workflow-hooks.sh <consumer-repo>` (vendors
+    `shared/hooks/git/githooks/` into the consumer's tracked `.githooks/`,
+    guard + pre-commit/pre-push + reminders + sandbox tests), then activate
+    per clone with `--activate` or by instructing the user to run
+    `git config core.hooksPath .githooks`. If the consumer already has
+    framework hooks installed in `.git/hooks`, the installer refuses
+    (exit 3): report the conflict and integrate the guard as local
+    pre-commit/pre-push entries (HITL) instead of shadowing them.
 3d. **BGI symlink gate** — for each linked consumer worktree, run the gate from this
     clone against that worktree path:
     `bash scripts/git-hooks/worktree-symlink-build-artifacts.sh <consumer-worktree>`.
@@ -218,6 +221,11 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - `allow_squash_merge: false`, `allow_merge_commit: true`, `allow_rebase_merge: true` (NSQ).
    - Ruleset `main-founders-only` on `refs/heads/main`: `allowed_merge_methods=["merge"]`,
      without `required_linear_history` (MPH).
+   - **Provision script (primary, idempotent):**
+     `bash scripts/ci/provision-dev-branch.sh --repo <owner>/<repo>` — creates
+     `dev` if missing, sets the default branch, creates the `dev` ruleset if
+     missing, then audits. Run it inside a clone of the target repo. Manual
+     fallback for each step:
    - **Create `dev` if missing** (idempotent): if
      `gh api repos/<owner>/<repo>/branches/dev` returns 404, run
      `git fetch origin main && git push origin origin/main:refs/heads/dev`.
@@ -238,10 +246,12 @@ Split from harness-initial-setup: this step provisions the **GGT** model on the 
    - Verify the team exists (fail-closed). Report `GAP` if it cannot be created.
    - This guarantees the `main-founders-only` ruleset has a concrete team to
      auto-assign as reviewer (MPH points 7-8).
-4. **Project docs alignment**: grep the consumer `AGENTS.md`, `README.md`, and
-   docs for standalone `develop`/`staging` used as branch names (exclude
-   archives and historical records). Update those branch contexts to `dev`/
-   `stage` and show the diff for HITL. Never rewrite historical records.
+4. **Project docs alignment**: run
+   `bash scripts/ci/check-branch-names.sh <consumer-repo>` to list standalone
+   `develop`/`staging` branch references in `AGENTS.md`, `README.md`, and
+   docs (archives excluded). Update those branch contexts to `dev`/`stage`,
+   show the diff for HITL, then re-run the checker until clean. Never
+   rewrite historical records.
 5. **Output**: PASS/FAIL table per invariant. `GGT audit: ALL PASS` or `GGT audit: FAILURES` with the failed invariant. If no repo permissions → document `no-enforced` (does not block bootstrap).
 
 ## Engineering standards (SSOT)

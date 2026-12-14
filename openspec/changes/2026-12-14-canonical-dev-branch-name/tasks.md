@@ -11,3 +11,5 @@
 - [x] Exempt `main`/`dev` bases from sweep PR coverage.
 - [x] Restrict worktree symlink sharing to dependency directories.
 - [x] Wire cascade into initial-setup: githooks vendoring (Phase 5), probes (Phase 6), explicit `dev` provisioning and docs alignment (Phase 7b).
+- [x] Block rebase and bare PR merges mechanically in the shared shell detector (SSOT plus vendored copies and tests).
+- [x] Add idempotent provision, githooks installer, and branch-name checker scripts; dogfood each one.
