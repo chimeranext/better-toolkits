@@ -2,5 +2,3 @@
 # Regenerate only after a reviewed cleanup:
 #   python3 .github/scripts/check-sss-shims.py --write-baseline
 # Entries may shrink; new entries are new debt and need review.
-make-no-mistakes-toolkit:subagents-claude
-make-no-mistakes-toolkit:subagents-cursor
