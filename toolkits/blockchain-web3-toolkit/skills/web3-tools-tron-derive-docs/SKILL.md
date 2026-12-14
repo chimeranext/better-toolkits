@@ -1,0 +1,16 @@
+---
+name: web3-tools-tron-derive-docs
+version: 0.1.0
+description: >
+  Tron docs/MCP lookup: stub scaffold for the tron slice of
+  blockchain-web3-toolkit. Use when the user asks for "tron docs",
+  "tron MCP", "tron testnet", "tron faucet", "tron deploy", or
+  the Spanish triggers "tron documentación", "tron testnet",
+  "tron cómo despliego", "tron faucet", "tron agentes MCP".
+---
+
+# web3-tools-tron-derive-docs
+
+Status: **stub scaffold** — structure only; fill the protocol before use.
+
+Read and follow [`references/protocol.md`](references/protocol.md) (protocol SSOT) once filled. Scope: tron derive slice; testnet first; the agent never holds the user's private key; the human signs.
