@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""CI gate: scan every toolkit/shared skill, fail on score > 50 (HIGH+).
+"""CI gate: scan toolkit/shared skills, fail on score > 50 (HIGH+).
 
-Usage: python3 .github/scripts/skillspector-gate.py [--no-llm]
+Usage: python3 .github/scripts/skillspector-gate.py [--no-llm] [--changed-only [BASE]]
+
+Default scans every skill (full mode: on demand and on main). PR jobs pass
+--changed-only <base-sha> so only skills changed against the base scan.
+Changed-only runs still write SARIF locally. Callers must not upload a
+partial SARIF: GitHub closes alerts that are absent from an upload.
 
 - Respects each skill's committed `.skillspector-baseline.yaml` (accepted,
   human-reviewed findings don't count).
@@ -9,6 +14,7 @@ Usage: python3 .github/scripts/skillspector-gate.py [--no-llm]
 - Prints a compact score table; exits 1 listing every offending skill.
 """
 
+import argparse
 import json
 # subprocess is required to run the real scanner CLI (bandit B404).
 import subprocess  # nosec
@@ -40,9 +46,9 @@ RULE_DESCRIPTIONS = {
 ARGS = [a for a in sys.argv[1:] if a != "--python"]
 
 
-def skill_dirs() -> list[Path]:
+def skill_dirs(root: Path = ROOT) -> list[Path]:
     out = []
-    for base in (ROOT / "toolkits", ROOT / "shared"):
+    for base in (root / "toolkits", root / "shared"):
         skills = base / "skills" if base.name == "shared" else None
         if skills and skills.is_dir():
             out += sorted(p for p in skills.iterdir() if p.is_dir())
@@ -51,6 +57,25 @@ def skill_dirs() -> list[Path]:
                 s = tk / "skills"
                 if s.is_dir():
                     out += sorted(p for p in s.iterdir() if p.is_dir())
+    return out
+
+
+def changed_skill_dirs(root: Path, base: str) -> list[Path]:
+    """Skill dirs with at least one changed file in `base...HEAD`."""
+    proc = subprocess.run(  # nosec - fixed args, trusted base from workflow
+        ["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"git diff {base}...HEAD failed: {proc.stderr.strip()[:300]}")
+    changed = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    out = []
+    for d in skill_dirs(root):
+        rel = d.relative_to(root).as_posix()
+        if any(c == rel or c.startswith(rel + "/") for c in changed):
+            out.append(d)
     return out
 
 
@@ -71,11 +96,21 @@ def scan(d: Path, extra: list[str]) -> dict:
 
 
 def main() -> int:
-    extra = ARGS
+    parser = argparse.ArgumentParser(description="SkillSpector gate")
+    parser.add_argument("--changed-only", nargs="?", const="origin/dev", default=None, metavar="BASE")
+    parser.add_argument("--no-llm", action="store_true")
+    parsed, extra = parser.parse_known_args(ARGS)
+    if parsed.no_llm:
+        extra = ["--no-llm", *extra]
+    if parsed.changed_only:
+        dirs = changed_skill_dirs(ROOT, parsed.changed_only)
+        print(f"changed-only vs {parsed.changed_only}: {len(dirs)} skill(s)")
+    else:
+        dirs = skill_dirs(ROOT)
     bad: list[tuple[int, str]] = []
     rows: list[tuple[int, str, str]] = []
     sarif_runs: list[dict] = []
-    for d in skill_dirs():
+    for d in dirs:
         try:
             rel = d.relative_to(ROOT).as_posix()
         except ValueError:
