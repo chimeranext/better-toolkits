@@ -141,3 +141,10 @@ harness-agnostic matrix. The worktree convention is `.agents/worktrees`.
 - Cursor composer / cross-session: https://cursor.com/docs/composer
 - Worktrees: https://git-scm.com/docs/git-worktree
 - superpowers/subagent-driven-development: https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/subagents-cursor/protocol.md`](../references/subagents-cursor/protocol.md) (protocol SSOT).
+
+In Cursor, the subordinate is generated with the native **`/create-subagent`
+command**; this protocol is the resulting subordinate contract.
