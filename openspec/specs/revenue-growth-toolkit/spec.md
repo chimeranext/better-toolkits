@@ -7,8 +7,7 @@ multi-network paid-media execution, with PostHog (self-hosted) as the analytics/
 layer and pure-Python derived metrics. The ads MCP (`social-media-ads-mcp`, in shared/) is the
 single execution surface; its Meta adapter uses the official Ads CLI.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Single revenue-growth toolkit
 
 The system SHALL expose one `revenue-growth-toolkit` that merges the capabilities of

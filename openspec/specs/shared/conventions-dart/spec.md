@@ -1,11 +1,10 @@
-# Spec Delta — shared/conventions-dart
+# Shared / Conventions Dart Specification
 
 ## Purpose
 
 Tercer ejemplar: `language/dart` + hijo `frameworks/flutter`. Usa los skills oficiales como fuente ejecutable (BSD-3, reinterpretables con atribución) más docs de testing/perf.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record language/dart desde skills oficiales
 
 El sistema SHALL proveer `language/dart/README.md` con SOURCES: `dart-lang/skills` BSD-3 (load-bearing, incl. `dart-run-static-analysis`); GATES `dart analyze` + `dart fix --apply` + `dart test`.

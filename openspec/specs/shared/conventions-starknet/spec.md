@@ -1,12 +1,11 @@
-# Spec Delta — shared/conventions-starknet
+# Shared / Conventions Starknet Specification
 
 ## Purpose
 
 Ejemplar de rama `platform/`: convenciones Starknet/Madara con self-host
 obligatorio de Cairo Coder y gates Rust heredados + propios de Madara.
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Record platform/starknet con self-host obligatorio
 
 El sistema SHALL proveer `platform/starknet/README.md` v0.1.0 `draft` con

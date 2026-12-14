@@ -2,8 +2,7 @@
 
 Change: `2026-09-09-generalize-bug-squash`
 
-## ADDED Requirements
-
+## Requirements
 ### Requirement: Single environment per round
 
 The bug-squash protocol SHALL bind each round to exactly one deployment environment for its entire lifecycle from open to close.
