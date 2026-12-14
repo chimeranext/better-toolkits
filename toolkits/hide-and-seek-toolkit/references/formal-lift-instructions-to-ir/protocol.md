@@ -49,3 +49,11 @@ Source-install constraints are part of the evidence (BAP OCaml/opam/LLVM; Remill
 ## Cross-references
 
 [`formal-execute-symbolically-and-solve`](../formal-execute-symbolically-and-solve/protocol.md); [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/formal-lift-instructions-to-ir/protocol.md`](../../references/formal-lift-instructions-to-ir/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

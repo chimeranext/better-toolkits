@@ -179,3 +179,11 @@ human can see what closed the loop.
   sweep's commit+push duty after mandatory sync.
 - **GGT / REL / MPH** — branch model, release cut, and HITL gates that the
   ready PR will pass through.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/sweep-unstaged/protocol.md`](../references/sweep-unstaged/protocol.md) (protocol SSOT).
+
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.sh` (POSIX) or `toolkits/make-no-mistakes-toolkit/scripts/sweep-unstaged.ps1` (Windows). Exit 0 = CLEAN. Exit 1 = DIRTY (report names the failing predicates).
+
+$ARGUMENTS may include `--json`.

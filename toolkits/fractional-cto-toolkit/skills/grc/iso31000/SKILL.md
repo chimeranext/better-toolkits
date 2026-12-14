@@ -12,9 +12,4 @@ description: >
 
 # ISO 31000
 
-Read and follow [`references/grc/iso31000/protocol.md`](../../../references/grc/iso31000/protocol.md)
-(protocol SSOT). This skill frames organizational risk management — principles, framework,
-and process — and stays vendor- and client-neutral.
-
-For the ISO management-system family map (22301, 27001, 9001, 14001, 45001, …) see
-[`references/grc/iso-mss-family.md`](../../../references/grc/iso-mss-family.md).
+Read and follow [`references/grc/iso31000/protocol.md`](../../../references/grc/iso31000/protocol.md) (protocol SSOT). Scope: For the ISO management-system family map (22301, 27001, 9001, 14001, 45001, …) see `references/grc/iso-mss-family.md`.

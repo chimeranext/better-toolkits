@@ -44,3 +44,11 @@ Hardware-gated by definition; results are setup-specific (probe placement, clock
 ## Cross-references
 
 [`domain-debug-and-probe-on-chip-interfaces`](../domain-debug-and-probe-on-chip-interfaces/protocol.md); [`domain-capture-and-decode-hardware-signals`](../domain-capture-and-decode-hardware-signals/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-measure-side-channels-and-inject-faults/protocol.md`](../../references/domain-measure-side-channels-and-inject-faults/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
