@@ -46,3 +46,11 @@ Version/layout ceilings are explicit (hermes-dec HBC 98/99 warnings; Hermit prod
 ## Cross-references
 
 [`static-unpack-web-code`](../static-unpack-web-code/protocol.md); [`platform-intercept-web-and-app-traffic`](../platform-intercept-web-and-app-traffic/protocol.md); [`platform-unpack-and-decompile-python-applications`](../platform-unpack-and-decompile-python-applications/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-decode-javascript-and-hermes-bytecode/protocol.md`](../../references/platform-decode-javascript-and-hermes-bytecode/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

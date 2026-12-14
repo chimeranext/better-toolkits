@@ -50,3 +50,11 @@ Per-title mappings, versions, encryption keys (FModel), and format-coverage vari
 ## Cross-references
 
 [`domain-recover-game-code-and-metadata`](../domain-recover-game-code-and-metadata/protocol.md); [`domain-inspect-live-game-memory`](../domain-inspect-live-game-memory/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-extract-game-assets-and-resources/protocol.md`](../../references/domain-extract-game-assets-and-resources/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

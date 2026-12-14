@@ -53,3 +53,11 @@ cfr sealed/permits caveat, Vineflower Java 17+ floor, JEB edition/MCP variance, 
 ## Cross-references
 
 [`platform-inspect-android-packages`](../platform-inspect-android-packages/protocol.md); [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-decompile-managed-bytecode/protocol.md`](../../references/platform-decompile-managed-bytecode/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

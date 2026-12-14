@@ -48,3 +48,11 @@ Coverage and fidelity vary by arch/plugin/recording (PANDA depends on supported 
 ## Cross-references
 
 [`formal-execute-symbolically-and-solve`](../formal-execute-symbolically-and-solve/protocol.md); [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md); [`domain-emulate-firmware-with-device-models`](../domain-emulate-firmware-with-device-models/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/emulate-code-off-host/protocol.md`](../../references/emulate-code-off-host/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

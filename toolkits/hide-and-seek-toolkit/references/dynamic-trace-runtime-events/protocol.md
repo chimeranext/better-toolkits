@@ -49,3 +49,11 @@ Coverage depends on host kernel, permissions, and instrumentation (uftrace nativ
 ## Cross-references
 
 [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md); [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/dynamic-trace-runtime-events/protocol.md`](../../references/dynamic-trace-runtime-events/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
