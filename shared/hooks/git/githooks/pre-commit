@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# pre-commit — enforce git workflow rules before a commit is created.
+# See AGENTS.md → "Branching model" and guard-merged-branch.sh.
+
+set -u
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+"${SCRIPT_DIR}/guard-merged-branch.sh" pre-commit
+STATUS=$?
+if [[ $STATUS -ne 0 ]]; then
+  exit $STATUS
+fi
+
+exit 0

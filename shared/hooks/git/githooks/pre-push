@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# pre-push — enforce git workflow rules before refs are pushed.
+# See AGENTS.md → "Branching model" and guard-merged-branch.sh.
+
+set -u
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+"${SCRIPT_DIR}/guard-merged-branch.sh" pre-push "$@"
+STATUS=$?
+if [[ $STATUS -ne 0 ]]; then
+  exit $STATUS
+fi
+
+# Rule 3: the working tree must be clean before pushing (no uncommitted
+# changes). If there are staged/unstaged/untracked files, the push is refused
+# and the author is told to commit them or move them to a dedicated worktree /
+# branch. This keeps the main working tree clean on `dev` and prevents leaking
+# uncommitted work into a pushed feature branch.
+DIRTY="$(git status --porcelain)"
+if [[ -n "${DIRTY}" ]]; then
+  echo "error: refusing to push with uncommitted changes. Commit them or move them to a dedicated worktree/branch first:" >&2
+  echo "${DIRTY}" >&2
+  exit 1
+fi
+
+exit 0
