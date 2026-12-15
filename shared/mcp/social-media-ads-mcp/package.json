@@ -1,6 +1,6 @@
 {
   "name": "@chimeranext/ads-multi-network-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stateless MCP server (ViteMCP / 2026-07-28) exposing the ads-multi-network operation router over Meta, TikTok, LinkedIn, Google Ads, YouTube and Spotify.",
   "type": "module",
   "bin": {
