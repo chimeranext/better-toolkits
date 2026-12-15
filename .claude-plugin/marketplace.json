@@ -11,7 +11,7 @@
     {
       "name": "better-toolkits-bootstrap",
       "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: npx @chimeranext/better-toolkits setup.",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "source": "./shared/bootstrap",
       "category": "workflow",
       "keywords": [
@@ -433,7 +433,7 @@
     {
       "name": "logistics-toolkit",
       "description": "Supply chain / import toolkit for LATAM \u2014 procurement (P2P, SRM, Kraljic), customs regimes, import documents, INCOTERMS 2020, free trade agreements, and inventory management. Notion-agnostic ingestion.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": "./toolkits/logistics-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -678,7 +678,7 @@
     },
     {
       "name": "well-architected-frameworks-toolkit",
-      "description": "Well-Architected Frameworks toolkit stub scaffold — 49 skills: cross-provider assessment orchestrator, 17 pillar reviews (Azure 5, AWS 6, Google 6), 6 cost data skills (estimate and analyze per provider), and 25 CNCF certification domain study skills (CKA, CKAD, OTCA, CGOA, KCA). Structure only; protocols pending.",
+      "description": "Well-Architected Frameworks toolkit stub scaffold \u2014 49 skills: cross-provider assessment orchestrator, 17 pillar reviews (Azure 5, AWS 6, Google 6), 6 cost data skills (estimate and analyze per provider), and 25 CNCF certification domain study skills (CKA, CKAD, OTCA, CGOA, KCA). Structure only; protocols pending.",
       "version": "0.1.0",
       "source": "./toolkits/well-architected-frameworks-toolkit",
       "author": {
