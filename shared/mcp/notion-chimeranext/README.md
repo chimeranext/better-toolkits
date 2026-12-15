@@ -30,6 +30,40 @@ del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
 SSOT de rutas por servicio: `shared/bootstrap/agents/better.md`
 (sección *Per-service MCP credential files*); resumen en el `AGENTS.md` raíz.
 
+### Método de autenticación y vencimiento (portal de desarrolladores)
+
+Creá la conexión en https://app.notion.com/developers?spaceId=<workspace-id>
+(el `spaceId` fija el workspace de la conexión; no se puede cambiar después):
+
+- **Token de API** (usar este): token estático con alcance a un solo
+  workspace, compartido entre colaboradores con su propia configuración
+  de acceso; no apto para Marketplace. Es el modelo que consume el
+  TOML por workspace de este server.
+- **OAuth**: token de usuario con acceso limitado a quien consiente;
+  admite múltiples espacios de trabajo y apps de Marketplace. Es el
+  modelo del MCP oficial (`https://mcp.notion.com/mcp`), no de este
+  server custom.
+
+Vencimiento: **Sin vencimiento** o ventana de un año con rotación
+documentada para automatización privada (se revoca o rota manualmente
+desde el portal). Vencimiento finito más corto solo si el token se
+comparte ampliamente; al expirar hay que renovarlo en
+el TOML o el server deja de responder.
+
+Al crear: 1) copiá el secret una sola vez, 2) en la página/DB destino:
+`••• → Connections → Add connections` → agregá la conexión,
+3) guardá el token en el TOML de la sección anterior.
+
+Fuentes:
+
+- Portal de desarrolladores: https://app.notion.com/developers
+- MCP oficial (migración SSE → Streamable HTTP): https://developers.notion.com/guides/mcp/get-started-with-mcp
+- SDK oficial de TypeScript: https://github.com/makenotion/notion-sdk-js
+- Workers: https://developers.notion.com/workers/get-started/overview
+- Guía de bases de datos: https://developers.notion.com/guides/data-apis/working-with-databases
+- Colección Postman: https://www.postman.com/notionhq/notion-s-api-workspace/collection/52041987-03f70d8f-b6e5-4306-805c-f95f7cdf05b9
+- CLI de Notion: https://developers.notion.com/cli/get-started/overview · https://developers.notion.com/cli/guides/api-requests
+
 ## OpenCode (server oficial del better-toolkits)
 
 ```json

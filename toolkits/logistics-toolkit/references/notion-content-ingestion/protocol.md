@@ -16,6 +16,21 @@ This skill provides machine-readable ingestion of Notion self-study guide databa
 
 This skill enables Notion-content ingestion for agents operating across Claude Code, Cursor, and OpenCode. Runs the shared pipeline (`notion-batch` MCP + `scripts/notion-enrich.py`); protocol SSOT is `references/logistics-import/protocol.md`.
 
+## Authentication
+
+Via the custom `notion-multi-workspace` MCP (verbatim bookmark
+URLs; the official MCP renders bookmark destinations opaque). One
+integration per Notion workspace, created in the developer portal
+(`app.notion.com/developers?spaceId=<workspace-id>`, workspace fixed
+at creation) with the static API token method and no expiration (or a one-year window
+with documented rotation) for private automation; share each page/database with its integration
+(DB `••• → Connections → Add connections`). Tokens live in
+`~/.config/notion/credentials.toml`, one alias per workspace plus
+`default`. Full method/expiry decision and sources:
+`shared/mcp/notion-chimeranext/README.md` (Método de autenticación
+y vencimiento) and the credential SSOT in
+`shared/bootstrap/agents/better.md`.
+
 ## References (APA)
 
 - Notion. (2026). *Notion API*. https://developers.notion.com/
