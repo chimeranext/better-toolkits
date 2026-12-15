@@ -7,12 +7,12 @@
 
 ## 2. Warehouse and inventory skills
 
-- [ ] 2.1 Write protocol and SSS shim for `warehouse-operate-storage`.
-- [ ] 2.2 Write protocol and SSS shim for `warehouse-reconcile-receipts`.
-- [ ] 2.3 Write protocol and SSS shim for `inventory-classify-abc`.
-- [ ] 2.4 Write protocol and SSS shim for `inventory-count-cycle`.
-- [ ] 2.5 Write protocol and SSS shim for `inventory-analyze-turnover`.
-- [ ] 2.6 Add the five names to the toolkit `package.json` catalog.
+- [x] 2.1 Write protocol and SSS shim for `warehouse-operate-storage`.
+- [x] 2.2 Write protocol and SSS shim for `warehouse-reconcile-receipts`.
+- [x] 2.3 Write protocol and SSS shim for `inventory-classify-abc`.
+- [x] 2.4 Write protocol and SSS shim for `inventory-count-cycle`.
+- [x] 2.5 Write protocol and SSS shim for `inventory-analyze-turnover`.
+- [x] 2.6 Add the five names to the toolkit `package.json` catalog.
 
 ## 3. Transport skills
 

@@ -12,8 +12,13 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "deep-research",
+        "inventory-analyze-turnover",
+        "inventory-classify-abc",
+        "inventory-count-cycle",
         "logistics-supply-chain",
-        "notion-content-ingestion"
+        "notion-content-ingestion",
+        "warehouse-operate-storage",
+        "warehouse-reconcile-receipts"
       ]
     }
   ]
