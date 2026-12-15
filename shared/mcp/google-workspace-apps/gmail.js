@@ -100,8 +100,13 @@ export function createMinuteQuotaBudget({
 
 const CONFIG_DIR = () => join(homedir(), ".config", "google-workspace");
 
-export function oauthClientPath(env = process.env) {
+export function oauthClientPath(env = process.env, existsFn = existsSync) {
   if (env.GOOGLE_OAUTH_CLIENT_JSON?.trim()) return env.GOOGLE_OAUTH_CLIENT_JSON.trim();
+  // A dedicated Gmail client (issued the Gmail tokens) wins over the
+  // legacy Drive client file: refreshing with a different client than
+  // the token issuer fails with unauthorized_client.
+  const gmailClient = join(CONFIG_DIR(), "gmail-oauth-client.json");
+  if (existsFn(gmailClient)) return gmailClient;
   return join(CONFIG_DIR(), "google-oauth-client.json");
 }
 

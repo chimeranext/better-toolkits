@@ -23,6 +23,7 @@ import {
   getOrCreateLabel,
   createLabel,
   labelMessages,
+  oauthClientPath,
 } from "../gmail.js";
 
 const TOKENS = join(tmpdir(), "google-gmail-test-tokens");
@@ -311,6 +312,14 @@ describe("label operations", () => {
     assert.deepEqual(calls.batchModify[0].requestBody.ids, ["a", "b"]);
     await assert.rejects(labelMessages(client, { ids: [], labelId: "Label_1" }), /non-empty/);
     await assert.rejects(labelMessages(client, { ids: ["a"] }), /labelId/);
+  });
+});
+
+describe("oauth client path precedence", () => {
+  it("env wins, then dedicated gmail client when present, else legacy file", () => {
+    assert.equal(oauthClientPath({ GOOGLE_OAUTH_CLIENT_JSON: "/x/c.json" }, () => true), "/x/c.json");
+    assert.match(oauthClientPath({}, () => true), /gmail-oauth-client\.json$/);
+    assert.match(oauthClientPath({}, () => false), /google-oauth-client\.json$/);
   });
 });
 
