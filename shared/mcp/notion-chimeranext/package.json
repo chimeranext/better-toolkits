@@ -1,10 +1,10 @@
 {
-  "name": "@chimeranext/notion-batch-mcp",
-  "version": "0.2.1",
+  "name": "@chimeranext/notion-multi-workspace",
+  "version": "0.2.2",
   "description": "Custom local MCP server (stdio) that bypasses the native Notion MCP bookmark blind spot: recursive page/database fetch over the Notion REST API with verbatim bookmark/video/file URLs.",
   "type": "module",
   "bin": {
-    "notion-batch-mcp": "./server.js"
+    "notion-multi-workspace": "./server.js"
   },
   "scripts": {
     "start": "node server.js",

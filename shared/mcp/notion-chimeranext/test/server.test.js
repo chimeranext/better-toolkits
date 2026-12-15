@@ -1,4 +1,4 @@
-/** notion-batch tests — run with: node --test test/ (mocked fetch, no network, no token) */
+/** notion-multi-workspace tests — run with: node --test test/ (mocked fetch, no network, no token) */
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync, rmSync } from "node:fs";

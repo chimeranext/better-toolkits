@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * notion-batch-mcp — custom local MCP server (stdio) for loss-less Notion extraction.
+ * notion-multi-workspace — custom local MCP server (stdio) for loss-less Notion extraction.
  *
  * Why this exists: the native Notion MCP (`https://mcp.notion.com/mcp`) renders
  * bookmark blocks as opaque `<unknown url="page#fragment">` pointers — the
@@ -12,9 +12,10 @@
  * ~/.config/notion/credentials.toml holds one token per Notion workspace
  * plus a `default` workspace name. Resolution order: explicit `workspace`
  * param -> NOTION_API_KEY env -> credentials.toml default. The file is
- * flat key = "value" (no tables). Integrations are per-workspace and must
- * be shared with (invited to) every page/database fetched. Secrets stay
- * in env/TOML — never in config JSON, chat, or logs.
+ * flat key = "value" (no tables). Integrations are per-workspace and an
+ * owner must grant Content access to every page/database fetched (manual
+ * Developer Portal step; see README). Secrets stay in env/TOML — never
+ * in config JSON, chat, or logs.
  *
  * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
  * `initialize` handshake and no `Mcp-Session-Id` — every request is
@@ -343,7 +344,7 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
 // via closure. They reference `queue` declared above — kept as module pattern
 // (single-flight per call since state is per-invocation).
 
-const server = new ViteMCP({ name: "notion-batch", version: "0.2.1" });
+const server = new ViteMCP({ name: "notion-multi-workspace", version: "0.2.2" });
 
 server.addTool({
   name: "fetch_tree",
