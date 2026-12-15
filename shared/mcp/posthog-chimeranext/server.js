@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * posthog-chimeranext — local, stateless ViteMCP server (stdio) for a
+ * posthog-multi-workspace — local, stateless ViteMCP server (stdio) for a
  * self-hosted PostHog instance.
  *
  * Why this exists: the previous `posthog` MCP entry pointed at the PostHog
@@ -185,7 +185,7 @@ const workspaceParam = z
   .optional()
   .describe("PostHog workspace alias from ~/.config/posthog/credentials.toml (default: POSTHOG_* env or toml default)");
 
-const server = new ViteMCP({ name: "posthog-chimeranext", version: "0.2.0" });
+const server = new ViteMCP({ name: "posthog-multi-workspace", version: "0.2.1" });
 
 server.addTool({
   name: "posthog_query",

@@ -12,8 +12,8 @@ import { buildRegistry } from "./adapters/index.js";
 const registry = buildRegistry();
 
 const server = new ViteMCP({
-  name: "ads-multi-network",
-  version: "0.2.0",
+  name: "ads-multi-workspace",
+  version: "0.2.1",
   description:
     "Paid media operations over Meta, TikTok, LinkedIn, Google Ads, YouTube and Spotify behind one normalized tool contract. Drafts-first by construction; spend caps evaluated before any network call; null and zero are distinct in insights; journal keeps a directional lift readout.",
 });

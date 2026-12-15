@@ -1,10 +1,10 @@
 {
-  "name": "@chimeranext/stitch-mcp",
-  "version": "0.2.0",
+  "name": "@chimeranext/stitch-multi-workspace",
+  "version": "0.2.1",
   "description": "Local stateless ViteMCP server (stdio) for Google Stitch: fetches design assets via the Stitch MCP endpoint using gcloud OAuth (Bearer token + X-Goog-User-Project) \u2014 no API key stored anywhere.",
   "type": "module",
   "bin": {
-    "stitch-mcp": "./server.js"
+    "stitch-multi-workspace": "./server.js"
   },
   "scripts": {
     "start": "node server.js",

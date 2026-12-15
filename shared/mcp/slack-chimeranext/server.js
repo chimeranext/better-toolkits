@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * slack-chimeranext — local stateless MCP server (stdio) exposing a small set
+ * slack-multi-workspace — local stateless MCP server (stdio) exposing a small set
  * of stable Slack Web API tools.
  *
  * Why this exists: a local stdio Slack MCP that talks to the public Slack Web
@@ -106,7 +106,7 @@ function listResult(data, key) {
   };
 }
 
-const server = new ViteMCP({ name: "slack-multi-workspace", version: "0.1.0" });
+const server = new ViteMCP({ name: "slack-multi-workspace", version: "0.1.1" });
 
 server.addTool({
   name: "conversation_list",
