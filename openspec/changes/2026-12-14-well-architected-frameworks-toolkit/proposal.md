@@ -23,7 +23,9 @@ Well-Architected Frameworks of Azure, AWS, and Google Cloud.
   retail pricing APIs (estimation) and actual spend (Cost Management,
   CUR/Cost Explorer, billing export).
 
-24 skills in total. Each skill is a slim shim plus a stub protocol that
+49 skills in total (24 framework and cost skills above, plus 25 CNCF
+domain study skills `cncf-study-<cert>-<domain>` for CKA, CKAD, OTCA,
+CGOA, and KCA). Each skill is a slim shim plus a stub protocol that
 lists its fill sources and procedure outline.
 
 ## Why

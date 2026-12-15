@@ -57,3 +57,12 @@
 - Cost protocols carry the frontier rule: estimation needs observed
   service, region, SKU or size, and instance count. Actuals need
   billing-account access. Missing inputs stay NOT VERIFIABLE.
+
+## Addendum — CNCF domains inside the toolkit
+
+- 25 `cncf-study-<cert>-<domain>` skills generated from the hub taxonomy
+  (CKA 5, CKAD 5, OTCA 4, CGOA 5, KCA 6) with weights and official
+  curriculum sources per protocol.
+- CAPA and LFCS stay out of scope (Linux Foundation catalog).
+- Validation re-run: validate-skills 49 OK, SSS gate 562 skills 0,
+  catalog 25 units OK, marketplace sync clean.

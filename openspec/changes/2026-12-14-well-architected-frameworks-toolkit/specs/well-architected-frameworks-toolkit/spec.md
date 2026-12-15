@@ -36,6 +36,19 @@ entry `well-architected-assessment`.
 - **THEN** it exits 0 and every skill passes `check-sss-shims.py`
   with zero baseline entries for this toolkit.
 
+### Requirement: CNCF domain completeness
+
+The toolkit SHALL include one study skill per official exam domain for
+CNCF CKA, CKAD, OTCA, CGOA, and KCA (25 skills), named
+`cncf-study-<cert>-<domain>`. Each protocol SHALL state the domain
+weight and cite the official curriculum source.
+
+#### Scenario: Every CNCF domain has a study home
+
+- **WHEN** a reader lists the toolkit skills
+- **THEN** each CNCF domain from the hub taxonomy appears as one
+  `cncf-study-<cert>-<domain>` skill folder.
+
 ### Requirement: Cost frontier labeling
 
 Each cost protocol SHALL state what the observable frontier can and

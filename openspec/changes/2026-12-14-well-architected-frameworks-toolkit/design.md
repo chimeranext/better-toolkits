@@ -13,6 +13,7 @@ Pattern: `<provider>-<verb>-<slug>`, plus one provider-agnostic entry.
 | AWS cost data | `aws-estimate-costs`, `aws-analyze-costs` |
 | Google pillar reviews | `google-review-{operational-excellence,security,reliability,performance-optimization,cost-optimization,sustainability}` |
 | Google cost data | `google-estimate-costs`, `google-analyze-costs` |
+| CNCF domains | `cncf-study-<cert>-<domain>` ×25 (CKA 5, CKAD 5, OTCA 4, CGOA 5, KCA 6) |
 
 Verbs: `review` (pillar assessment), `estimate` (retail price lookup),
 `analyze` (actual spend). Names stay ≤64 chars with no `--`.
