@@ -21,4 +21,4 @@
 
 - [x] 4.1 Run `openspec validate add-content-creator-toolkit`, `check-skills-catalog.py`, and `check-sss-shims.py`; record exit codes in `evidence/evidence-content-creator.md`
 - [x] 4.2 Declare per-binary smoke status (pending where the binary is absent); never claim an unexecuted smoke
-- [ ] 4.3 Commit in logical groups with CvC messages validated by `prose_gate.py commit-msg`; stage only claimed paths; do not push (controller owns push, PR, and the root `marketplace.json` entry)
+- [x] 4.3 Commit in logical groups with CvC messages validated by `prose_gate.py commit-msg`; stage only claimed paths; do not push (controller owns push, PR, and the root `marketplace.json` entry)
