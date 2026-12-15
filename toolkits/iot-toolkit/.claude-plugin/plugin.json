@@ -1,0 +1,33 @@
+{
+  "name": "iot-toolkit",
+  "version": "0.1.0",
+  "description": "IoT and mechatronics toolkit for sandbox-first fleet, imaging, protocol, and flow work: plan balenaCloud fleet provisioning and balenaOS device rollout (fleet SaaS), plan balenaEtcher desktop image flashing to USB/SD (workstation app, like Rufus), design MQTT topics for constrained devices (ESP32, Arduino, Raspberry Pi classes), and review or build Node-RED flows (JavaScript and Bash nodes). Three distinct things stay separate: balenaCloud is a fleet SaaS, balenaOS is an embedded OS, and balenaEtcher is a desktop flashing app. No skill claims provisioning or flashing that was not executed and read back.",
+  "author": {
+    "name": "Luis Andres Pena Castillo",
+    "url": "https://github.com/lapc506"
+  },
+  "homepage": "https://github.com/chimeranext/better-toolkits",
+  "repository": "https://github.com/chimeranext/better-toolkits",
+  "license": "BSL-1.1",
+  "keywords": [
+    "iot",
+    "mechatronics",
+    "balena",
+    "balenacloud",
+    "balenaos",
+    "balenaetcher",
+    "etcher",
+    "fleet",
+    "provisioning",
+    "mqtt",
+    "node-red",
+    "nodered",
+    "embedded",
+    "esp32",
+    "arduino",
+    "raspberry-pi",
+    "circuitpython",
+    "claude-code",
+    "claude-code-plugin"
+  ]
+}
