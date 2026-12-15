@@ -119,6 +119,6 @@ es la instancia de referencia.
 
 ## Related
 
-- `mcp/notion-multi-workspace/` — custom MCP (REST API) que bypassa el blind spot del nativo.
+- `shared/mcp/notion-chimeranext/` (registrado como `notion-multi-workspace`) — custom MCP (REST API) que bypassa el blind spot del nativo.
 - `references/deep-research/protocol.md` — command SSOT.
 - `commands/deep-research.md` — thin entry.
