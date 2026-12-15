@@ -1,6 +1,6 @@
 {
   "name": "shared",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "",
@@ -9,6 +9,13 @@
     {
       "source": "chimeranext/better-toolkits",
       "skills": [
+        "gdrive-howto",
+        "gdrive-recipe-find-large-files",
+        "gmail-howto",
+        "gmail-recipe-create-filter",
+        "gmail-triage",
+        "gwscli",
+        "gwscli-shared",
         "local-pr-review",
         "requirements-authoring-ieee29148"
       ]
