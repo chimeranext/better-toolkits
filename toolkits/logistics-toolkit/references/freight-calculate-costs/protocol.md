@@ -24,7 +24,7 @@ Ask for the data below. Do not invent missing values.
 - Variable costs: fuel, maintenance per kilometre, tyres, tolls.
 - Labour cost per hour or per month, per the user's contract.
 - Route kilometres, empty kilometres, and hours, if known.
-- Fuel price with its date. Prices age fast; date every input.
+- Fuel price with its date. Prices age fast. Date every input.
 
 ## Method
 
@@ -85,5 +85,5 @@ Working formulas for steps 6–7. Declare the base every time:
 
 - `transport-plan-routes` for route kilometres and hours.
 - `fleet-monitor-kpis` for maintenance cost per kilometre data.
-- `costing-process-orders` (not yet in repo; Fase 2 SSOT in
+- `costing-process-orders` (not yet in repo. Fase 2 SSOT in
   manufacturing) for order-level cost allocation.

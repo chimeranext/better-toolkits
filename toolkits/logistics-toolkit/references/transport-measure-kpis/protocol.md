@@ -59,7 +59,7 @@ Ask for the data below. Do not invent missing values.
   agent proposes candidate thresholds only, labelled as such.
 - Never report a ratio without period and denominator source.
 - A KPI count is not coverage. Few actionable KPIs beat a long
-  decorative list (`YmG9MxCfdmM` 43:00, 43:43, §11).
+  decorative list. See `YmG9MxCfdmM` 43:00 and 43:43 (§11).
 
 ## Source gap
 
@@ -74,8 +74,8 @@ labelled method design. It carries no invented timestamp.
 | Video | Timestamp | Paraphrased insight |
 |---|---|---|
 | `YmG9MxCfdmM` | 43:00 | KPIs are key indicators by definition. |
-| `YmG9MxCfdmM` | 43:43 | Some indicators add nothing; cut them. |
-| `YmG9MxCfdmM` | 51:42 | Start with certain KPIs; select more later. |
+| `YmG9MxCfdmM` | 43:43 | Some indicators add nothing. Cut them. |
+| `YmG9MxCfdmM` | 51:42 | Start with certain KPIs. Select more later. |
 | `fotRYY5cPvM` | 24:13 | Transport key indicators form one system. |
 | `fotRYY5cPvM` | 60:57 | Load cubication defines usable capacity. |
 

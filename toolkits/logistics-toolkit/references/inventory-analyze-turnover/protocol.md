@@ -61,8 +61,8 @@ Working formulas, derived arithmetic for step 2:
 
 - Never order disposal, markdown, or return by agent authority. A
   human decides every exit path for slow stock.
-- Never call deliberate safety stock dead stock. Confirm intent
-  with the owner first (`YmG9MxCfdmM` 30:58).
+- Never call deliberate safety stock dead stock. Ask the owner to
+  state the intent first (`YmG9MxCfdmM` 30:58).
 - State the period and basis on every rate you report. A rate
   without a period is not a result.
 
@@ -80,5 +80,5 @@ Working formulas, derived arithmetic for step 2:
 
 - `inventory-classify-abc` for class targets and cover levels.
 - `inventory-count-cycle` for record accuracy before analysis.
-- `production-plan-master` (not yet in repo; Fase 2 SSOT in
+- `production-plan-master` (not yet in repo. Fase 2 SSOT in
   manufacturing) for the master-plan view of rotation.

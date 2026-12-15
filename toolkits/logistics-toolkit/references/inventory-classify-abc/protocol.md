@@ -46,7 +46,7 @@ Ask for the data below. Do not invent missing values.
 8. Cross-check critical low-value items with a human. A cheap item
    can still stop production. Flag it for a criticality override.
 
-Working formula for step 6, to validate with user data:
+Working formula for step 6. Agree it with the user before use:
 
 - Minimum stock = demand during lead time + safety stock.
 - Maximum stock = minimum stock + planned order quantity.
@@ -81,5 +81,5 @@ Working formula for step 6, to validate with user data:
 
 - `inventory-count-cycle` for class-based count frequencies.
 - `inventory-analyze-turnover` for rotation after classification.
-- `demand-forecast-plan` (not yet in repo; Fase 2 SSOT in
+- `demand-forecast-plan` (not yet in repo. Fase 2 SSOT in
   manufacturing) for forecast inputs to min/max levels.

@@ -24,9 +24,9 @@
 
 ## 4. Lean logistics skills
 
-- [ ] 4.1 Write protocol and SSS shim for `logistics-map-value-stream`.
-- [ ] 4.2 Write protocol and SSS shim for `logistics-audit-reverse`.
-- [ ] 4.3 Add the two names to the toolkit `package.json` catalog.
+- [x] 4.1 Write protocol and SSS shim for `logistics-map-value-stream`.
+- [x] 4.2 Write protocol and SSS shim for `logistics-audit-reverse`.
+- [x] 4.3 Add the two names to the toolkit `package.json` catalog.
 
 ## 5. Verification and evidence
 

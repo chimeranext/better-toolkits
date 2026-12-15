@@ -29,7 +29,7 @@ Ask for the data below. Do not invent missing values.
 
 1. Run the logistic inspection first. Count units and match the
    count to the delivery documents (`coceRUnQW8w` 0:45–0:47).
-2. Run the technical inspection as a separate check. Verify state
+2. Run the technical inspection as a separate check. Check state
    and quality against certificates (`coceRUnQW8w` 1:48, 2:25).
 3. Check temperature at entry when the family needs it. Entry
    temperature is part of the intake check (`coceRUnQW8w` 2:48).

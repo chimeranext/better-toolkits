@@ -58,7 +58,7 @@ Ask for the data below. Do not invent missing values.
 
 - A human drives every route. This skill plans. It does not claim
   to execute transport by software alone.
-- Verify addresses and time windows with the user. Never invent a
+- Check addresses and time windows with the user. Never invent a
   stop address, quantity, or window.
 - Excel here is a working model. Do not promise an optimal route
   without solver evidence and user data.

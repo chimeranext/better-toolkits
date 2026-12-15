@@ -36,10 +36,10 @@ Ask for the data below. Do not invent missing values.
 4. Define utilization per unit. Working formula: operating hours
    or kilometres / available capacity in the same period.
 5. Define cost per kilometre per unit. Feed it from
-   `freight-calculate-costs` variable and fixed inputs.
+   `freight-calculate-costs` per-kilometre and per-period inputs.
 6. Track preventive maintenance due dates per unit. The transport
    source covers preventive upkeep of units (`fotRYY5cPvM` 49:01).
-7. Review on a fixed cadence the user approves. Weekly is a
+7. Review on a set cadence the user approves. Weekly is a
    working proposal here, not a source rule.
 8. Act on excursions with a named owner. A red indicator without
    an owner is wall decoration (`YmG9MxCfdmM` 43:00, §11).
@@ -53,8 +53,8 @@ Ask for the data below. Do not invent missing values.
 
 ## Guardrails
 
-- A human maintains and repairs vehicles. This skill monitors and
-  schedules. It never certifies a unit as road-safe.
+- A human repairs vehicles. This skill monitors and schedules. It
+  never certifies a unit as road-safe.
 - Never invent downtime causes. Mark unknown causes as unknown.
 - Do not add KPIs without a decision each one drives. The source
   position is few and actionable (`YmG9MxCfdmM` 43:43, §11).
