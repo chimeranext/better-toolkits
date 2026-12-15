@@ -18,6 +18,16 @@ Status: stub scaffold. Fill this protocol from the sources below before treating
 6. Classify consolidated risk per finding (HIGH, MEDIUM, LOW) with evidence.
 7. Write the assessment report. Create issues only with explicit user approval.
 
+## Multi-cloud cost audit orchestrator
+
+`scripts/run-cost-audit.sh` (this folder) runs the three vendored
+per-provider analyze scripts and merges one Markdown report
+(`cost-audit-report-<date>.md` in the chosen output dir). Usage:
+`bash scripts/run-cost-audit.sh [OUTPUT_DIR] [GCP_PROJECT_ID]`.
+The GCP project is explicit (argument or `GCP_PROJECT`); without it
+the GCP section records a skip instead of assuming the `gcloud`
+config default. Each provider script also runs standalone.
+
 ## Fill sources
 
 - Azure Well-Architected Framework: https://learn.microsoft.com/en-us/azure/well-architected

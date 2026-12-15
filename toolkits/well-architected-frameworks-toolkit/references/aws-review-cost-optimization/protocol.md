@@ -23,6 +23,15 @@ Status: stub scaffold. Fill this protocol from the sources below before treating
 - AWS agent-toolkit-for-aws `aws-well-architected-review` (Apache-2.0) — pattern reference only
 - AWS agent-toolkit-for-aws `aws-billing-and-cost-management` and `estimating-aws-workload-costs` — pattern reference only
 
+## CLI evidence (actuals)
+
+Actuals evidence for this pillar comes from the per-provider analyze
+skill's vendored audit script (see references for
+`aws-analyze-costs`). Run it read-only first; cite its output per
+finding. The cross-provider orchestrator is
+`well-architected-assessment` references
+`scripts/run-cost-audit.sh`.
+
 ## Guardrails
 
 - Read-only by default. Issue creation and any mutation need explicit approval.

@@ -1,6 +1,6 @@
 # aws-analyze-costs — protocol (stub)
 
-Status: stub scaffold. Fill this protocol from the sources below before treating it as a procedure.
+Status: executable. Vendored CLI audit script adapted from lapc506/personal-runbooks-portfolio (commit 83964ac1).
 
 ## Scope (to fill)
 
@@ -15,6 +15,24 @@ Status: stub scaffold. Fill this protocol from the sources below before treating
 3. Group spend by service, region, tag, and SKU. Reconcile against estimates where they exist.
 4. Flag anomalies, idle resources, and commitment gaps (reservations, savings plans, committed use).
 5. Report variance with sources per number. Separate observed spend from inferred allocation.
+
+## CLI audit script (vendored runbook)
+
+Script: `scripts/aws-cost-audit.sh` (this folder), adapted from
+lapc506/personal-runbooks-portfolio commit 83964ac1 (2026-05-20).
+
+Run: `bash scripts/aws-cost-audit.sh [profile]` — profile defaults to
+`$AWS_PROFILE` or `default`. Auth preflight uses STS; without
+credentials the script exits 2 with the login hint.
+
+Coverage: Well-Architected Tool cost-pillar answers per workload,
+Trusted Advisor cost checks, Cost Explorer last 30 days by service,
+stopped EC2 instances, available EBS volumes, unassociated Elastic IPs.
+
+Frontier: Trusted Advisor cost checks need a Business or Enterprise
+support plan. Cost Explorer needs billing permissions and ~24 h of
+billing data. WA Tool answers need a workload created first. Every
+command is read-only.
 
 ## Fill sources
 
