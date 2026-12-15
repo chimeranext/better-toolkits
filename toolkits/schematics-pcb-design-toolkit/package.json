@@ -11,6 +11,8 @@
     {
       "source": "chimeranext/better-toolkits",
       "skills": [
+        "altium-design-board",
+        "cadence-design-board",
         "deep-research",
         "schematics-pcb-design"
       ]

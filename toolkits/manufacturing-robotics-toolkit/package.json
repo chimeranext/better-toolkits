@@ -13,14 +13,19 @@
         "cad-cam-handoff",
         "dfm",
         "five-s",
+        "fusion360-model-parts",
         "jidoka-verification",
         "kraljic-matrix",
         "modeling-3d",
         "prototype-to-production",
+        "revit-model-bim",
+        "rhino-model-3d",
         "six-sigma",
+        "solidworks-model-parts",
         "tolerances-fits",
         "tpm-smed",
         "tps",
+        "visualarq-coordinate-bim",
         "waste"
       ]
     }
