@@ -130,7 +130,13 @@ y el [quickstart de Gmail para Node.js](https://developers.google.com/workspace/
    «Use this client for an AI-powered agent» (no se puede cambiar después;
    para el MCP conviene un client separado si el existente no lo tiene).
    Guardar el JSON descargado en
-   `~/.config/google-workspace/google-oauth-client.json`.
+   `~/.config/google-workspace/google-oauth-client.json`
+   (o en otro path + `--client` / `GOOGLE_OAUTH_CLIENT_JSON`).
+
+   Un client con Audience **Internal** rechaza cuentas personales con
+   `403 org_internal` (observado 2026-12-14 con la app «Google Drive MCP»):
+   para Gmail personal usar proyecto/client **External** separado, no
+   cambiar la audiencia de la app de la organización.
 
 Después, en esta carpeta:
 
