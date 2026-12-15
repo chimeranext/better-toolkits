@@ -6,7 +6,7 @@
 import { OPERATION_MAP, validateArgs } from "./operations.js";
 import { OpError, envelopeOf } from "./errors.js";
 import { buildRegistry, REGISTRY, type Adapter, type Ctx } from "./adapters/index.js";
-import { resolveCredentials, type ResolvedCredentials } from "./platform/credentials.js";
+import { resolveCredentials, adsCredentialsFile, type ResolvedCredentials } from "./platform/credentials.js";
 import { acquire } from "./platform/throttle.js";
 import { append as journalAppend, readLast, type JournalEntry } from "./platform/journal.js";
 import { checkDailyCap } from "./platform/guardrails.js";
@@ -47,15 +47,23 @@ function opContext(adapterNetworkId: string, args: Record<string, unknown>, cred
   };
 }
 
-function requiredCreds(adapter: Adapter, op: string, perCall?: Record<string, string>): ResolvedCredentials {
+function requiredCreds(adapter: Adapter, op: string, perCall?: Record<string, string>, workspace?: string): ResolvedCredentials {
   const required: string[] =
     adapter.network === "google" ? ["access_token", "developer_token"] : ["access_token"];
   try {
-    return resolveCredentials({ network: adapter.network, requiredFields: required, perCall });
+    return resolveCredentials({ network: adapter.network, requiredFields: required, perCall, workspace });
   } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if ((e as { unknownWorkspace?: boolean }).unknownWorkspace === true || msg.startsWith("Unknown Ads workspace")) {
+      throw new OpError("not_configured", msg, {
+        network: adapter.reportAs,
+        operation: op,
+        details: { missing: (e as { missing?: string[] }).missing ?? required },
+      });
+    }
     const missing = (e as { missing?: string[] }).missing ?? [];
     const source = (e as { source?: string }).source ?? "env";
-    throw new OpError("not_configured", `network '${adapter.reportAs}' is not configured: missing credential field(s) ${missing.join(", ")}. Provide them via ${source}, the toolkit config file, or the per-call credentials argument.`, {
+    throw new OpError("not_configured", `network '${adapter.reportAs}' is not configured: missing credential field(s) ${missing.join(", ")}. Provide them via ${source}, ${adsCredentialsFile()} (workspace/default), the toolkit config file, or the per-call credentials argument.`, {
       network: adapter.reportAs,
       operation: op,
       details: { missing },
@@ -233,7 +241,7 @@ async function dispatch(adapter: Adapter, op: string, args: Record<string, unkno
   }
 
   // 2. credentials + ctx
-  const creds = requiredCreds(adapter, op, args.credentials as Record<string, string> | undefined);
+  const creds = requiredCreds(adapter, op, args.credentials as Record<string, string> | undefined, typeof args.workspace === "string" ? args.workspace : undefined);
 
   // 3. mutation gating + guardrails BEFORE the adapter (before any outbound request)
   let mutating = false;

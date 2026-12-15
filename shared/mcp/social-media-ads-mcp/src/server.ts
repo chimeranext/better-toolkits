@@ -13,7 +13,7 @@ const registry = buildRegistry();
 
 const server = new ViteMCP({
   name: "ads-multi-network",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "Paid media operations over Meta, TikTok, LinkedIn, Google Ads, YouTube and Spotify behind one normalized tool contract. Drafts-first by construction; spend caps evaluated before any network call; null and zero are distinct in insights; journal keeps a directional lift readout.",
 });
