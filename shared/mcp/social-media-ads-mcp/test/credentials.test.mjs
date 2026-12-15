@@ -115,7 +115,7 @@ describe("resolveCredentials TOML layer", () => {
       caught = e;
     }
     assert.ok(caught, "expected throw");
-    assert.match(caught.message, /Unknown Ads workspace "personal" for network google/);
+    assert.match(caught.message, /Ads workspace "personal" has no credentials for network google/);
   });
   it("legacy JSON config still resolves as lowest layer", () => {
     const cfgDir = join(xdgDir, "media-buyer-toolkit");
@@ -133,5 +133,49 @@ describe("resolveCredentials TOML layer", () => {
   it("allSecretValues includes TOML tokens for redaction", () => {
     assert.ok(allSecretValues().includes("tok_vertivo_meta"));
     assert.ok(allSecretValues().includes("tok_vertivo_dev"));
+  });
+  it("two workspaces resolve independently per network", () => {
+    writeToml([
+      'default = "alpha"',
+      'alpha_meta_access_token = "tok_alpha_meta"',
+      'alpha_google_access_token = "tok_alpha_g"',
+      'alpha_google_developer_token = "tok_alpha_dev"',
+      'alpha_spotify_access_token = "tok_alpha_sp"',
+      'beta_meta_access_token = "tok_beta_meta"',
+      'beta_google_access_token = "tok_beta_g"',
+      'beta_google_developer_token = "tok_beta_dev"',
+      'beta_spotify_access_token = "tok_beta_sp"',
+      "",
+    ].join("\n"));
+    const meta = { network: "meta", requiredFields: ["access_token"] };
+    assert.equal(resolveCredentials({ ...meta, workspace: "alpha" }).values.access_token, "tok_alpha_meta");
+    assert.equal(resolveCredentials({ ...meta, workspace: "beta" }).values.access_token, "tok_beta_meta");
+    const gA = resolveCredentials({ network: "google", requiredFields: ["access_token", "developer_token"], workspace: "alpha" });
+    assert.equal(gA.values.developer_token, "tok_alpha_dev");
+    const gB = resolveCredentials({ network: "google", requiredFields: ["access_token", "developer_token"], workspace: "beta" });
+    assert.equal(gB.values.access_token, "tok_beta_g");
+    assert.equal(gB.values.developer_token, "tok_beta_dev");
+    assert.equal(
+      resolveCredentials({ network: "spotify", requiredFields: ["access_token"], workspace: "beta" }).values.access_token,
+      "tok_beta_sp",
+    );
+  });
+  it("known alias without credentials for a network says so per network", () => {
+    let caught;
+    try {
+      resolveCredentials({ network: "google", requiredFields: ["access_token", "developer_token"], workspace: "personal" });
+    } catch (e) {
+      caught = e;
+    }
+    assert.ok(caught, "expected throw");
+    assert.match(caught.message, /Ads workspace "personal" has no credentials for network google \(available for google: vertivo\)/);
+    assert.equal(caught.unknownWorkspace, true);
+    assert.ok(!caught.message.includes("tok_personal_meta"));
+  });
+  it("youtube network resolves its own toml key when called directly", () => {
+    writeToml('default = "vertivo"\nvertivo_youtube_access_token = "tok_vertivo_yt"\n');
+    const r = resolveCredentials({ network: "youtube", requiredFields: ["access_token"], workspace: "vertivo" });
+    assert.equal(r.values.access_token, "tok_vertivo_yt");
+    assert.equal(r.source, "toml");
   });
 });

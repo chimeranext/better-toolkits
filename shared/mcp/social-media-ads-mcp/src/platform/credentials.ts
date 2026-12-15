@@ -70,6 +70,21 @@ export function adsWorkspaceNames(creds: Record<string, string>): string[] {
   return [...names].sort();
 }
 
+/** Alias bases that define at least one credential field for one network. */
+export function adsWorkspaceNamesForNetwork(
+  creds: Record<string, string>,
+  network: Network,
+): string[] {
+  const names = new Set<string>();
+  for (const k of Object.keys(creds)) {
+    for (const field of ["access_token", "developer_token"]) {
+      const suffix = `_${network}_${field}`;
+      if (k.endsWith(suffix)) names.add(k.slice(0, -suffix.length));
+    }
+  }
+  return [...names].sort();
+}
+
 function tomlHitsFor(
   creds: Record<string, string>,
   alias: string,
@@ -144,11 +159,19 @@ export function resolveCredentials(req: CredentialRequest): ResolvedCredentials 
   if (req.workspace) {
     explicitHits = tomlHitsFor(toml, req.workspace, req.network, wantedFields);
     if (Object.keys(explicitHits).length === 0) {
-      const e = new Error(
-        `Unknown Ads workspace "${req.workspace}" for network ${req.network} (available: ${adsWorkspaceNames(toml).join(", ") || "none"})`,
-      ) as Error & { missing: string[]; source: CredentialSource };
+      const netNames = adsWorkspaceNamesForNetwork(toml, req.network);
+      const knownAnywhere = adsWorkspaceNames(toml).includes(req.workspace);
+      const message = knownAnywhere
+        ? `Ads workspace "${req.workspace}" has no credentials for network ${req.network} (available for ${req.network}: ${netNames.join(", ") || "none"})`
+        : `Unknown Ads workspace "${req.workspace}" for network ${req.network} (available: ${adsWorkspaceNames(toml).join(", ") || "none"})`;
+      const e = new Error(message) as Error & {
+        missing: string[];
+        source: CredentialSource;
+        unknownWorkspace: boolean;
+      };
       (e as { missing: string[] }).missing = [...req.requiredFields];
       (e as { source: CredentialSource }).source = "toml";
+      (e as { unknownWorkspace: boolean }).unknownWorkspace = true;
       throw e;
     }
   }

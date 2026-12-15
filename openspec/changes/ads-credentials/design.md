@@ -39,6 +39,17 @@ explicit -> legacy env -> TOML default, unknown alias lists names.
 
 ### D1: TOML keys are `<alias>_<network>_<field>`
 
+An alias is one startup, vertical, or project bundle on the consumer
+machine. It may define any subset of the six networks (`meta`,
+`tiktok`, `linkedin`, `google`, `youtube`, `spotify`); bundles never
+leak fields into each other. YouTube operations resolve through the
+Google adapter (existing behavior), so they consume the alias
+`google` keys through the router; a direct `youtube` network
+resolution reads `<alias>_youtube_<field>` keys. Unknown-alias
+errors distinguish a truly unknown alias from an alias with no
+credentials for the requested network, listing only the aliases
+that define that network.
+
 Field names reuse the resolver's normalized vocabulary
 (`access_token`, `developer_token`), nets reuse the network enum
 (`meta`, `tiktok`, `linkedin`, `google`, `youtube`, `spotify`).

@@ -54,7 +54,7 @@ function requiredCreds(adapter: Adapter, op: string, perCall?: Record<string, st
     return resolveCredentials({ network: adapter.network, requiredFields: required, perCall, workspace });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (msg.startsWith("Unknown Ads workspace")) {
+    if ((e as { unknownWorkspace?: boolean }).unknownWorkspace === true || msg.startsWith("Unknown Ads workspace")) {
       throw new OpError("not_configured", msg, {
         network: adapter.reportAs,
         operation: op,

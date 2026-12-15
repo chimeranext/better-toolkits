@@ -41,3 +41,11 @@ it into credential resolution for that call.
 #### Scenario: Google pair resolves together
 - **WHEN** a Google operation runs with `workspace: "client-a"` and the TOML holds both access and developer tokens for that alias
 - **THEN** both fields resolve from the same alias in one call
+
+#### Scenario: Each workspace is an independent bundle per network
+- **WHEN** the TOML defines two aliases (one startup or vertical each) with disjoint or overlapping subsets of meta, tiktok, linkedin, google, youtube, and spotify credentials
+- **THEN** each call resolves only the named alias fields for the requested network, with no cross-workspace leakage
+
+#### Scenario: Known alias without that network fails per network
+- **WHEN** a tool is called with `workspace: "personal"` for google and that alias defines only meta credentials
+- **THEN** the error states the workspace has no credentials for google and lists the aliases that do, without values
