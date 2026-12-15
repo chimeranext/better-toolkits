@@ -40,7 +40,6 @@ api_key_env = "OPENROUTER_API_KEY"
 
 [models.providers.nvidia]
 name = "NVIDIA NIM"
-# Endpoint lives in the secret store next to the keys (Heimdall chain).
 base_url_env = "NVIDIA_NIM_BASE_URL"
 api_key_env = "NVIDIA_API_KEY"
 api_key_env_fallbacks = [
