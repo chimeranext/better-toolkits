@@ -1,7 +1,7 @@
 {
   "name": "@chimeranext/google-workspace-apps-mcp",
-  "version": "0.1.0",
-  "description": "Local stateless ViteMCP server (stdio) exposing Google Drive operations via rclone with per-call remote resolution and per-remote credentials from rclone.conf.",
+  "version": "0.2.0",
+  "description": "Local stateless ViteMCP server (stdio) exposing Google Drive operations via rclone and Gmail audit/trash operations via the Gmail API, with per-call account resolution and credentials kept outside the repo.",
   "type": "module",
   "bin": {
     "google-workspace-apps-mcp": "./server.js"
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@vitemcp/server": "^1.9.7",
+    "googleapis": "^191.0.0",
     "zod": "^3.23.0"
   },
   "engines": {

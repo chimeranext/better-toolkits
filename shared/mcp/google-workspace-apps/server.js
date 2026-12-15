@@ -49,6 +49,20 @@
  *   - download  copyto <remote>:<remotePath> to a local path
  *   - delete    deletefile one remote file
  *   - mkdir     mkdir one remote folder
+ *
+ * Gmail tools (Gmail API via ./gmail.js, scope gmail.modify):
+ *   - gmail_profile         account address + message/thread totals
+ *   - gmail_list_messages   search one page (q, maxResults, pageToken)
+ *   - gmail_get_message     metadata headers, labels, size estimate
+ *   - gmail_search_summary  bounded audit: count, sizes, per-sender rows
+ *   - gmail_trash_messages  move explicit approved ids to Trash (no delete)
+ *
+ * Gmail credentials: one Desktop OAuth client file
+ * (~/.config/google-workspace/google-oauth-client.json) and one refresh
+ * token per account under ~/.config/google-workspace/gmail-tokens/,
+ * created by gmail-auth.mjs. Unlike Drive, the token is issued under
+ * that client, so refreshing with it is consistent. Setup is out of band;
+ * a missing token fails per call with the setup command.
  */
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
@@ -57,6 +71,14 @@ import { promisify } from "node:util";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
+import {
+  createGmailClient,
+  getProfile,
+  listMessagesPage,
+  getMessageMetadata,
+  searchSummary,
+  trashMessages,
+} from "./gmail.js";
 
 const execFileAsync = promisify(execFile);
 const REMOTE_RE = /^[A-Za-z0-9_-]+$/;
@@ -243,7 +265,17 @@ const workspaceParam = z
   .optional()
   .describe("Workspace alias from ~/.config/google-workspace/remotes.toml (e.g. personal, work). Default: toml default (personal) / RCLONE_REMOTE / .rclone-config.json.");
 
-const server = new ViteMCP({ name: "google-multi-workspace", version: "0.1.0" });
+const accountParam = z
+  .string()
+  .email()
+  .optional()
+  .describe("Gmail account email selecting the token file under ~/.config/google-workspace/gmail-tokens/. Default: GMAIL_TOKEN_JSON env, default.json, or the single stored token.");
+
+function gmailResult(label, value) {
+  return { content: [{ type: "text", text: `${label} OK\n${JSON.stringify(value, null, 2)}` }] };
+}
+
+const server = new ViteMCP({ name: "google-multi-workspace", version: "0.2.0" });
 
 server.addTool({
   name: "upload",
@@ -366,6 +398,80 @@ server.addTool({
     });
     await runRclone(args, { confPath, remote: resolved });
     return { content: [{ type: "text", text: `mkdir OK: ${resolved}:${remotePath}` }] };
+  },
+});
+
+server.addTool({
+  name: "gmail_profile",
+  description:
+    "Returns the authorized Gmail account address and message/thread totals (users.getProfile). Read-only.",
+  parameters: z.object({ account: accountParam }),
+  execute: async ({ account }) => {
+    const profile = await getProfile(createGmailClient({ account }));
+    return gmailResult("gmail_profile", profile);
+  },
+});
+
+server.addTool({
+  name: "gmail_list_messages",
+  description:
+    "Lists one page of Gmail message ids for a search query (users.messages.list). Read-only. Query syntax matches the Gmail search box, e.g. 'is:unread larger:10M'.",
+  parameters: z.object({
+    q: z.string().optional().describe("Gmail search query (e.g. 'is:unread larger:10M')"),
+    maxResults: z.number().int().min(1).max(500).optional().describe("Page size, 1-500 (default 100)"),
+    pageToken: z.string().optional().describe("Paging token from a previous call"),
+    account: accountParam,
+  }),
+  execute: async ({ q, maxResults, pageToken, account }) => {
+    const page = await listMessagesPage(createGmailClient({ account }), { q, maxResults, pageToken });
+    return gmailResult("gmail_list_messages", page);
+  },
+});
+
+server.addTool({
+  name: "gmail_get_message",
+  description:
+    "Returns metadata for one message: From/To/Subject/Date headers, labelIds, snippet, sizeEstimate (users.messages.get, format=metadata). Read-only.",
+  parameters: z.object({
+    id: z.string().min(1).describe("Message id from gmail_list_messages or gmail_search_summary"),
+    account: accountParam,
+  }),
+  execute: async ({ id, account }) => {
+    const message = await getMessageMetadata(createGmailClient({ account }), id);
+    return gmailResult("gmail_get_message", message);
+  },
+});
+
+server.addTool({
+  name: "gmail_search_summary",
+  description:
+    "Bounded mailbox audit for a query: pages message ids up to maxMessages, fetches metadata, and returns count, total sizeEstimate bytes, per-sender counts/sizes, largest messages, and the id list for review. Read-only; byte totals are estimates.",
+  parameters: z.object({
+    q: z.string().optional().describe("Gmail search query (e.g. 'is:unread larger:5M', 'older_than:2y larger:5M')"),
+    maxMessages: z.number().int().min(1).max(5000).optional().describe("How many messages to fetch at most (default 500, hard cap 5000)"),
+    account: accountParam,
+  }),
+  execute: async ({ q, maxMessages, account }) => {
+    const summary = await searchSummary(createGmailClient({ account }), { q, maxMessages });
+    return gmailResult("gmail_search_summary", summary);
+  },
+});
+
+server.addTool({
+  name: "gmail_trash_messages",
+  description:
+    "Moves an explicit list of message ids to Trash (batchModify add TRASH, remove INBOX/SPAM, 1000 ids per batch). Takes ids only, never a query. Messages stay in Trash 30 days and can be restored; quota frees only after Trash is emptied. No permanent deletion.",
+  parameters: z.object({
+    ids: z
+      .array(z.string().min(1))
+      .min(1)
+      .max(10000)
+      .describe("Exact message ids to trash, as returned and approved from gmail_search_summary"),
+    account: accountParam,
+  }),
+  execute: async ({ ids, account }) => {
+    const out = await trashMessages(createGmailClient({ account }), ids);
+    return gmailResult("gmail_trash_messages", out);
   },
 });
 
