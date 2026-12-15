@@ -21,10 +21,10 @@ guardá su token en `~/.config/notion/credentials.toml` (permisos
 
 ```toml
 default = "personal"
-vertivo = "ntn_…"
+vertivolatam = "ntn_…"
 ```
 
-Las tools aceptan `workspace`: `fetch_tree {root, workspace: "vertivo"}`.
+Las tools aceptan `workspace`: `fetch_tree {root, workspace: "vertivolatam"}`.
 Resolución: parámetro `workspace` → `NOTION_API_KEY` del env → `default`
 del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
 SSOT de rutas por servicio: `shared/bootstrap/agents/better.md`
