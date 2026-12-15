@@ -20,5 +20,5 @@
 
 ## 4. Evidence and commits
 
-- [ ] 4.1 Write `evidence/evidence-notion-api-migration.md` (before/after endpoints, test commands and results, uncertainties)
-- [ ] 4.2 Validate OpenSpec change and commit messages (`prose_gate.py commit-msg`); commit in logical groups staging only claimed paths; do not push
+- [x] 4.1 Write `evidence/evidence-notion-api-migration.md` (before/after endpoints, test commands and results, uncertainties)
+- [x] 4.2 Validate OpenSpec change and commit messages (`prose_gate.py commit-msg`); commit in logical groups staging only claimed paths; do not push
