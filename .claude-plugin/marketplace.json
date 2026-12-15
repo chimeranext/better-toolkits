@@ -703,6 +703,33 @@
         "security",
         "sustainability"
       ]
+    },
+    {
+      "name": "software-frameworks-toolkit",
+      "description": "Programming-framework toolkit: how to build and deploy on Node (API and serverless), React Native, .NET (API and MAUI frontend), and Webflow, against the language convention records ([COD] typescript/csharp) and the infrastructure baselines ([INF]). Frameworks here are programming stacks, never cloud providers: aws-*/azure-*/google-* skills belong exclusively to well-architected-frameworks-toolkit.",
+      "version": "0.1.0",
+      "source": "./toolkits/software-frameworks-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "node",
+        "typescript",
+        "serverless",
+        "react-native",
+        "dotnet",
+        "csharp",
+        "maui",
+        "webflow",
+        "api",
+        "build",
+        "deploy"
+      ]
     }
   ]
 }
