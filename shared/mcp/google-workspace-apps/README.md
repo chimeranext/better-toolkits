@@ -159,7 +159,13 @@ es consistente.
 1. **Auditoría primero, sin borrar:** `gmail_search_summary` con queries
    como `is:unread`, `larger:10M`, `is:unread larger:5M`,
    `older_than:2y larger:5M` devuelve conteo, tamaño estimado total,
-   remitentes y los ids.
+   remitentes y los ids. Por remitente (mismo `q` que la caja de búsqueda
+   de Gmail): `from:forms@notifications-dapta.ai`,
+   `from:forms@notifications-dapta.ai is:unread`,
+   `from:forms@notifications-dapta.ai larger:1M`,
+   `from:notifications-dapta.ai` (todo el dominio),
+   `from:{a@x.com b@y.com}` (varios remitentes, OR),
+   `-from:forms@notifications-dapta.ai larger:5M` (excluir un remitente).
 2. **Trash solo con ids explícitos aprobados:** `gmail_trash_messages`
    acepta una lista de ids (nunca una query) y los mueve a Trash en lotes
    de 1000 (`batchModify`). No hay borrado permanente en el server.
