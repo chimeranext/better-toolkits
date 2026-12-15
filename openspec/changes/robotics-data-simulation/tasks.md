@@ -34,4 +34,7 @@
 - [ ] T15: Controller bumps marketplace versions for the new skills
 - [ ] T16: Run a real IsaacLab training session on a GPU host
 - [ ] T17: Run a real teleoperation session on robot hardware
-- [ ] T18: Pin the Robotics Lab compare URL against a live page
+- [x] T18: Pin the Robotics Lab compare URL against a live page
+      (2026-12-15: `roboticslab.com/compare` stayed HTTP 404. Replaced with
+      verified live references: NVIDIA Jetson specifications comparison and
+      micro-ROS supported hardware, both HTTP 200 on 2026-12-15.)
