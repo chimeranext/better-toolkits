@@ -18,7 +18,7 @@ shared/references/engineering-standards/feature-flag-families.md: 51
 shared/references/engineering-standards/formal-model-tla.md: 4
 shared/references/engineering-standards/gitflow-trunk.md: 11
 shared/references/engineering-standards/index.md: 27
-shared/references/engineering-standards/main-protections-hitl.md: 19
+shared/references/engineering-standards/main-protections-hitl.md: 17
 shared/references/engineering-standards/no-deprecated-agent-shims.md: 1
 shared/references/engineering-standards/no-squash-merge.md: 1
 shared/references/engineering-standards/openspec-store-pr-traceability.md: 7
