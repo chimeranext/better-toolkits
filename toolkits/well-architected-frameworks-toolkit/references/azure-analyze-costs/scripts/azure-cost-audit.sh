@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Adapted from lapc506/personal-runbooks-portfolio
-# cross-platform/Multi_Cloud_Cost_Optimization_Audit/azure-cost-audit.sh
-# (commit 83964ac1, 2026-05-20; see upstream LICENSE).
 # Toolkit changes: explicit subscription argument (default: the az
 # session default, printed in preflight), auth preflight message, and
 # no discarded stderr streams (errors stay visible in terminal/report).

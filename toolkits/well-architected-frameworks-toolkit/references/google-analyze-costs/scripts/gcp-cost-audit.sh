@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Adapted from lapc506/personal-runbooks-portfolio
-# cross-platform/Multi_Cloud_Cost_Optimization_Audit/gcp-cost-audit.sh
-# (commit 83964ac1, 2026-05-20; see upstream LICENSE).
 # Toolkit changes: project is REQUIRED as $1 or $GCP_PROJECT and is
 # passed explicitly to every call (the original silently used the
 # gcloud config default project for compute-scope queries); auth

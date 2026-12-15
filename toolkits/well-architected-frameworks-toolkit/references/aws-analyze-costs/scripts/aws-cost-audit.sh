@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Adapted from lapc506/personal-runbooks-portfolio
-# cross-platform/Multi_Cloud_Cost_Optimization_Audit/aws-cost-audit.sh
-# (commit 83964ac1, 2026-05-20; see upstream LICENSE).
 # Toolkit changes: explicit AWS profile argument (default: $AWS_PROFILE
 # or "default") exported for all calls, auth preflight message, and no
 # discarded stderr streams (errors stay visible in terminal and report).
