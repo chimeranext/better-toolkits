@@ -12,6 +12,22 @@ markdown con inventario de URLs.
 2. Guarda el secret `ntn_…` con `/secret-input` → `NOTION_API_KEY` en `mcp-secrets.env` (nunca en claro).
 3. En Notion: Share de cada página/DB a extraer → invita a la integration.
 
+### Varios workspaces (mismo patrón que Linear/Slack)
+
+Una integration vive en **un solo** workspace. Para cada workspace
+extra: creá una integration propia ahí, invitala a sus páginas/DB y
+guardá su token en `~/.config/notion/credentials.toml` (permisos
+`0600`, nunca en el repo ni en chat):
+
+```toml
+default = "personal"
+vertivo = "ntn_…"
+```
+
+Las tools aceptan `workspace`: `fetch_tree {root, workspace: "vertivo"}`.
+Resolución: parámetro `workspace` → `NOTION_API_KEY` del env → `default`
+del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
+
 ## OpenCode (server oficial del better-toolkits)
 
 ```json

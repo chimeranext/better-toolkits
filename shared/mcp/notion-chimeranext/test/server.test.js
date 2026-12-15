@@ -1,7 +1,68 @@
 /** notion-batch tests — run with: node --test test/ (mocked fetch, no network, no token) */
-import { describe, it } from "node:test";
+import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { parseId, richText, renderBlock, fetchTree } from "../server.js";
+import { writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseId, richText, renderBlock, fetchTree, resolveNotionKey, loadNotionCredentials } from "../server.js";
+
+const FAKE = "ntn_dummy_env";
+const credFile = join(tmpdir(), "notion-creds-test.toml");
+
+describe("resolveNotionKey — multi-workspace (credentials.toml)", () => {
+  beforeEach(() => {
+    delete process.env.NOTION_API_KEY;
+    process.env.NOTION_CREDENTIALS_FILE = credFile;
+    writeFileSync(credFile, 'default = "beta"\n\nalpha = "ntn_dummy_alpha"\nbeta = "ntn_dummy_beta"\n');
+  });
+  afterEach(() => {
+    delete process.env.NOTION_CREDENTIALS_FILE;
+    delete process.env.NOTION_API_KEY;
+    rmSync(credFile, { force: true });
+  });
+  it("loads flat credentials and picks the default workspace", () => {
+    assert.deepEqual(loadNotionCredentials(), { default: "beta", alpha: "ntn_dummy_alpha", beta: "ntn_dummy_beta" });
+    assert.equal(resolveNotionKey(), "ntn_dummy_beta");
+  });
+  it("explicit workspace wins over env and default", () => {
+    process.env.NOTION_API_KEY = FAKE;
+    assert.equal(resolveNotionKey("alpha"), "ntn_dummy_alpha");
+  });
+  it("env wins over toml default when no workspace is given", () => {
+    process.env.NOTION_API_KEY = FAKE;
+    assert.equal(resolveNotionKey(), FAKE);
+  });
+  it("unknown workspace throws naming available workspaces (no secrets)", () => {
+    assert.throws(() => resolveNotionKey("gamma"), (e) => {
+      assert.match(e.message, /Unknown Notion workspace "gamma" \(available: alpha, beta\)/);
+      assert.ok(!e.message.includes("ntn_dummy_alpha"));
+      assert.ok(!e.message.includes(FAKE));
+      return true;
+    });
+  });
+  it("missing env and missing file throws naming the env var and file", () => {
+    process.env.NOTION_CREDENTIALS_FILE = join(tmpdir(), "notion-creds-absent.toml");
+    assert.throws(() => resolveNotionKey(), /NOTION_API_KEY is not set/);
+  });
+  it("fetchTree sends the workspace token on every call", async () => {
+    const ROOT = "c".repeat(32);
+    const seenAuth = [];
+    const captureFetch = async (url, init) => {
+      seenAuth.push(init.headers.Authorization);
+      const path = new URL(url).pathname;
+      if (path === `/v1/pages/${ROOT}`) {
+        return { ok: true, json: async () => ({ object: "page", id: ROOT, properties: { title: { type: "title", title: [{ plain_text: "Hub" }] } } }) };
+      }
+      if (path === `/v1/blocks/${ROOT}/children`) {
+        return { ok: true, json: async () => ({ results: [] }) };
+      }
+      throw new Error(`unexpected request: ${url}`);
+    };
+    await fetchTree(ROOT, { maxDepth: 0, maxPages: 2, fetchFn: captureFetch, throttleMs: 0, workspace: "alpha" });
+    assert.ok(seenAuth.length >= 2);
+    assert.ok(seenAuth.every((a) => a === "Bearer ntn_dummy_alpha"));
+  });
+});
 
 describe("parseId", () => {
   it("extracts 32-hex from notion URLs", () => {
