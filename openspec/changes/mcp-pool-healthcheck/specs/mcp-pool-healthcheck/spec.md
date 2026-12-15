@@ -30,6 +30,10 @@ authentication, and exit 0 when `opencode` is not installed.
 - **WHEN** the only non-connected server reports `needs authentication`
 - **THEN** the check warns and exits 0
 
+#### Scenario: Session down still probes binaries
+- **WHEN** no OpenCode session or background service is running
+- **THEN** the check still spawn-probes every installed workspace server with a closed stdin and fails naming any server that does not start cleanly
+
 ### Requirement: Dead-server rule documented in SSOT
 The agent profile SSOT SHALL state that local servers spawn per
 directory, lazy-reconnect on next tool call only when their resolved

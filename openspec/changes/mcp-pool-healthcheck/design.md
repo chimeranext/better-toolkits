@@ -70,6 +70,21 @@ after MCP/config changes, `Error` = Jidoka stop at the resolution
 source). `AGENTS.md` gets one hooks-table row. The cascade sync
 propagates both to every harness copy.
 
+### D4: Spawn probes are the primary signal, session list secondary
+
+A check that only reads `opencode mcp list` goes vacuous exactly
+when it matters: after the session dies, the list is empty and a
+skip-with-exit-0 gate passes while every server is dead. The script
+therefore spawn-probes each installed workspace server directly
+(closed stdin, short timeout; ViteMCP servers exit 0 on EOF) and
+only then consults the live session list as a secondary signal
+(`Error` lines also fail; `needs authentication` warns). The probe
+set is exactly the seven workspace servers under the installed
+destination (`MCP_HEALTH_DEST` override for tests); remote servers
+and binary-only locals (dart, open-ontologies, chrome-devtools) are
+not probed. Dest absent on a machine without the stack skips
+cleanly, preserving the pre-push gate's no-op behavior elsewhere.
+
 ## Risks
 
 - Pooled local servers share one process across sessions and
