@@ -282,7 +282,7 @@ paths. Server code also defaults to these paths; keep both in sync.
 | Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
 | PostHog | `~/.config/posthog/credentials.toml` (`<alias>`, `<alias>_host`, `<alias>_project_id`) | `POSTHOG_CREDENTIALS_FILE` | `POSTHOG_PERSONAL_API_KEY` (+HOST/PROJECT_ID) |
 | Stitch | `~/.config/stitch/credentials.toml` (`<alias>_gcp_project`, `<alias>_project_id`; token minted via gcloud per call) | `STITCH_CREDENTIALS_FILE` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` |
-| Ads (social-media-ads) | `~/.config/ads/credentials.toml` (`<alias>_<network>_access_token`, Google also `<alias>_google_developer_token`) | `ADS_CREDENTIALS_FILE` | `MEDIA_BUYER_*` env + legacy `credentials.json` |
+| Ads (social-media-ads) | `~/.config/ads/credentials.toml` (`<alias>_<network>_access_token`, Google also `<alias>_google_developer_token`; one startup/vertical/project bundle per alias, any subset of meta/tiktok/linkedin/google/youtube/spotify) | `ADS_CREDENTIALS_FILE` | `MEDIA_BUYER_*` env + legacy `credentials.json` |
 | Google Drive (aliases) | `~/.config/google-workspace/remotes.toml` (alias map only; secrets stay in rclone.conf sections) | `RCLONE_REMOTE` / `RCLONE_CONFIG` | — |
 | Google Gmail | `~/.config/google-workspace/gmail-tokens/<account>.json` | `GMAIL_TOKEN_JSON` / `GMAIL_TOKENS_DIR` | — |
 
