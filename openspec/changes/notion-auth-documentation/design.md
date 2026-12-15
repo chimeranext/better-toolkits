@@ -61,6 +61,16 @@ naming the Content access tab, the direct per-connection URL when
 the payload carries the integration id, and the no-endpoint fact —
 instead of leaking the raw upstream message alone.
 
+### D5: Package identity follows the registration name
+
+Consumer-visible identity is the MCP registration key
+(`<service>-multi-workspace` in the canonical installer). Every
+multi-workspace server package SHALL carry that same identity in
+its npm `name`, `bin`, and ViteMCP handshake `name`, with matching
+patch versions. Folder paths stay unchanged (installer destination
+paths are an internal migration, not naming), and historic spec or
+changelog names stay as written.
+
 ## Risks
 
 - Portal UI labels change over time; the docs describe the decision

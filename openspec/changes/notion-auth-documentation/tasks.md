@@ -21,3 +21,7 @@
 
 - [x] 4.1 Server: `contentAccessHint` names the owner grant action and the direct connections URL (with integration id when the API payload carries it) on every 404; fetchTree root probe keeps the hint
 - [x] 4.2 Tests for the hint and the inaccessible-root path; MCP patch version bump
+
+## 5. Package identity alignment (consumer naming)
+
+- [x] 5.1 Rename the six remaining multi-workspace MCP packages (name, bin, lockfile root, ViteMCP handshake name, README example keys) to the `<service>-multi-workspace` registration pattern, patch bump each; `otb-feature-factory-client` excluded (consumer client, not the credential multi-workspace family)
