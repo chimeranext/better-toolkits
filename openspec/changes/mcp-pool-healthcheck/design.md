@@ -52,14 +52,23 @@ same `npx` string everywhere, so the sharing preconditions in the
 docs hold. Remote entries already default to pooled and stay
 untouched; Cursor installers stay untouched.
 
-### D2: Status check is a small shell gate, local-only
+### D2: Status check is a small shell gate, local at commit and push
+
+The hook id is stage-neutral (`mcp-status-check`) and runs at both
+`pre-commit` and `pre-push` stages: commit time gives early
+feedback right after MCP or config edits, push time is the final
+gate (like the marketplace version check, which genuinely needs
+push-range semantics). Naming the hook after one stage would be
+brittle and misleading.
+
+### D2b: Status check mechanics (session-independent probes)
 
 `shared/scripts/check-mcp-status.sh` captures `opencode mcp list`,
 echoes it (stderr stays attached to the terminal, nothing is
 discarded), and fails only on lines reporting `Error`.
 `needs authentication` prints a warning and passes. No `opencode`
 binary, or an empty list output, skips with exit 0 so machines
-without the stack never block. Wired as `mcp-status-check-push`
+without the stack never block. Wired as `mcp-status-check`
 with `stages: [pre-push]`, mirroring the marketplace check entry.
 
 ### D3: The rule lives in the SSOT, not just the script

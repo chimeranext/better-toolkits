@@ -315,10 +315,10 @@ on its next tool call only when its resolved command works, or via
 set `pool: true`, so one shared process serves every directory on
 the machine. After any MCP or config change, and before pushing,
 run `bash shared/scripts/check-mcp-status.sh` (direct spawn probes
-are session-independent; also wired as a local pre-push hook): any
-`Error` line or failed probe is a Jidoka stop — fix the resolution
-source first, never paper over it with symlinks or retries against
-a broken command.
+are session-independent; also wired as a local commit + pre-push
+hook): any `Error` line or failed probe is a Jidoka stop — fix the
+resolution source first, never paper over it with symlinks or
+retries against a broken command.
 
 ### When a CI check fails
 

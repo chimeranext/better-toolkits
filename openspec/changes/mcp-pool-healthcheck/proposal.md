@@ -23,8 +23,8 @@ and nothing detects a dead server until a human notices.
   prints it, and exits 1 when any server reports `Error`.
   `needs authentication` is a warning, not a failure. Missing
   `opencode` binary skips cleanly with exit 0.
-- Wire the check as a local pre-push hook
-  (`mcp-status-check-push`) in `.pre-commit-config.yaml`.
+- Wire the check as a local commit + pre-push hook
+  (`mcp-status-check`) in `.pre-commit-config.yaml`.
 - Document the dead-server rule in the credential SSOT
   (`shared/bootstrap/agents/better.md`) and the `AGENTS.md` hooks
   table.

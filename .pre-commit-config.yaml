@@ -14,13 +14,13 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-push]
-      - id: mcp-status-check-push
-        name: opencode MCP servers connected (pre-push)
+      - id: mcp-status-check
+        name: opencode MCP servers connected (commit + pre-push)
         entry: bash shared/scripts/check-mcp-status.sh
         language: system
         pass_filenames: false
         always_run: true
-        stages: [pre-push]
+        stages: [pre-commit, pre-push]
       - id: better-profile-sync-check
         name: repo better.md in sync with ~/.config/opencode/agents/better.md
         entry: bash shared/bootstrap/scripts/sync-better-profile.sh --check --quiet

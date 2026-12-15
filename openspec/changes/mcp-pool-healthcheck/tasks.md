@@ -8,7 +8,7 @@
 ## 2. Status gate
 
 - [x] 2.1 Add `shared/scripts/check-mcp-status.sh` (skip cleanly without opencode; fail on `Error` lines; warn only on `needs authentication`)
-- [x] 2.2 Wire `mcp-status-check-push` pre-push hook in `.pre-commit-config.yaml`; install pre-push hooks locally when supported
+- [x] 2.2 Wire `mcp-status-check` pre-push hook in `.pre-commit-config.yaml`; install pre-push hooks locally when supported
 
 ## 3. SSOT docs
 
