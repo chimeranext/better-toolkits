@@ -64,6 +64,32 @@ inputs SHALL be labeled assumptions, never silently filled.
 - **THEN** the protocol directs the agent to emit scenario ranges
   and a NOT VERIFIABLE verdict for the exact total.
 
+### Requirement: Executable multi-cloud cost audit scripts
+
+Each provider analyze protocol (`aws-analyze-costs`,
+`azure-analyze-costs`, `google-analyze-costs`) SHALL name a vendored
+read-only CLI audit script under its `scripts/` folder, adapted from
+lapc506/personal-runbooks-portfolio (commit 83964ac1). Every script
+SHALL take its scope explicitly (AWS profile argument, Azure
+subscription argument, GCP project argument or `GCP_PROJECT`) and
+SHALL NOT silently assume CLI config defaults for scope. The
+assessment orchestrator script SHALL run each provider script
+standalone-capable and merge one report. The Google analyze protocol
+SHALL include a Google Workspace pooled-quota section (Gmail, Drive,
+Photos) that labels Photos as not CLI-auditable in this toolkit.
+
+#### Scenario: GCP script without a project fails closed
+- **WHEN** `gcp-cost-audit.sh` runs without a project argument and without `GCP_PROJECT`
+- **THEN** it exits with a usage error and queries nothing
+
+#### Scenario: Provider script runs standalone
+- **WHEN** a reader runs only `aws-cost-audit.sh` with a profile argument
+- **THEN** it emits the AWS audit sections without the orchestrator or other clouds
+
+#### Scenario: Workspace quota frontier is labeled
+- **WHEN** a quota finding concerns Photos storage
+- **THEN** the protocol directs the agent to the account storage page as ground truth and marks the CLI-only split NOT VERIFIABLE
+
 ### Requirement: Read-only assessment default
 
 Assessment protocols SHALL be read-only by default. IaC discovery,
