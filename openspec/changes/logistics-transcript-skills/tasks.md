@@ -30,9 +30,9 @@
 
 ## 5. Verification and evidence
 
-- [ ] 5.1 Run the SSS shim gate. Record exit code and output.
-- [ ] 5.2 Run the skills catalog gate. Record exit code and output.
-- [ ] 5.3 Check each protocol cites video id plus timestamp per claim.
-- [ ] 5.4 Check each shim frontmatter name equals its folder name.
-- [ ] 5.5 Write `evidence/evidence-logistics-skills.md` and commit it.
-- [ ] 5.6 Delete `subordinate-logistics-skills.md` before commit 5.5.
+- [x] 5.1 Run the SSS shim gate. Record exit code and output.
+- [x] 5.2 Run the skills catalog gate. Record exit code and output.
+- [x] 5.3 Check each protocol cites video id plus timestamp per claim.
+- [x] 5.4 Check each shim frontmatter name equals its folder name.
+- [x] 5.5 Write `evidence/evidence-logistics-skills.md` and commit it.
+- [x] 5.6 Delete `subordinate-logistics-skills.md` before commit 5.5.
