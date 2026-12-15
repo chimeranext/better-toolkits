@@ -112,6 +112,12 @@ else
 	else
 		check "main ruleset deletion rule" FAIL "missing"
 	fi
+	BYP=$(gh api "repos/$REPO/rulesets/$RSID" --jq '[.bypass_actors[] | select(.actor_type=="OrganizationAdmin")] | length')
+	if [ "$BYP" != "0" ]; then
+		check "main bypass is OrganizationAdmin" PASS
+	else
+		check "main bypass is OrganizationAdmin" FAIL "actors=$BYP"
+	fi
 fi
 
 # MPH s7: a review-gated branch needs CODEOWNERS with a team owner.
