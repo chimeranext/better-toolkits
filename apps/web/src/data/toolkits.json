@@ -136,5 +136,11 @@
     "dir": "quant-trader-toolkit",
     "version": "0.1.0",
     "category": "growth"
+  },
+  {
+    "plugin": "well-architected-frameworks-toolkit",
+    "dir": "well-architected-frameworks-toolkit",
+    "version": "0.1.0",
+    "category": "productivity"
   }
 ]
