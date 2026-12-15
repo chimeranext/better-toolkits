@@ -10,7 +10,7 @@ markdown con inventario de URLs.
 
 1. `notion.so/my-account/integrations` → New integration → Internal (`academy-fetch`).
 2. Guarda el secret `ntn_…` en `~/.config/notion/credentials.toml` (alias por workspace + `default`, modo `0600`, nunca en claro en chat ni en el repo). Ver sección siguiente.
-3. En Notion: Share de cada página/DB a extraer → invita a la integration.
+3. Concedé el acceso al contenido de cada página/DB a extraer (paso manual obligatorio, ver *Acceso al contenido* más abajo).
 
 ### Varios workspaces (mismo patrón que Linear/Slack)
 
@@ -50,9 +50,34 @@ desde el portal). Vencimiento finito más corto solo si el token se
 comparte ampliamente; al expirar hay que renovarlo en
 el TOML o el server deja de responder.
 
-Al crear: 1) copiá el secret una sola vez, 2) en la página/DB destino:
-`••• → Connections → Add connections` → agregá la conexión,
-3) guardá el token en el TOML de la sección anterior.
+Al crear: 1) copiá el secret una sola vez, 2) concedé el acceso al
+contenido (sección siguiente, obligatorio), 3) guardá el token en el
+TOML de la sección anterior.
+
+### Acceso al contenido: grant manual obligatorio (sin endpoint API/CLI)
+
+El token de una internal connection actúa como bot **sin acceso por
+defecto**: cada página/database que el bot debe leer tiene que ser
+concedida explícitamente por un dueño de la conexión. No existe
+endpoint en la API pública ni comando en el CLI oficial (`ntn`) para
+otorgarlo — verificado contra el inventario completo de endpoints del
+CLI (2026-12-15) — así que ningún server, incluido este, puede
+auto-concedérselo; un bot que pudiera hacerlo dejaría de ser scoping
+de seguridad. El login del CLI tampoco ayuda acá: actúa como otro
+actor (su propio bot/sesión) y no concede acceso a esta conexión.
+
+Concedé cada página/DB por una de estas vías (1 minuto, una vez):
+
+- **Portal (directo):** `https://app.notion.com/developers/connections/<connection-id>?spaceId=<workspace-id>` → **Acceso al contenido** → **Editar acceso** → seleccionar la página/DB.
+- **En Notion:** abrir la página/DB → `••• → Conexiones → Agregar conexión` → buscar el nombre de la conexión.
+
+Síntomas al diagnosticar:
+
+| Error | Causa | Acción |
+|---|---|---|
+| `404 object_not_found` / `neither an accessible page nor database` (con el alias correcto) | Grant ausente para esa página/DB en ese workspace | Conceder acceso según arriba; el mensaje de error del server incluye la URL directa de la conexión |
+| `401 unauthorized` | Token inválido o expirado | Rotar/renovar el secret en el portal y en el TOML |
+| `Unknown Notion workspace` | Alias inexistente en el TOML | Revisar el nombre del alias (suele ser el slug del workspace, p. ej. `vertivolatam`) |
 
 Fuentes:
 
@@ -63,6 +88,7 @@ Fuentes:
 - Guía de bases de datos: https://developers.notion.com/guides/data-apis/working-with-databases
 - Colección Postman: https://www.postman.com/notionhq/notion-s-api-workspace/collection/52041987-03f70d8f-b6e5-4306-805c-f95f7cdf05b9
 - CLI de Notion: https://developers.notion.com/cli/get-started/overview · https://developers.notion.com/cli/guides/api-requests
+- Content access de internal connections: https://developers.notion.com/guides/connections-and-tokens/internal-connections
 
 ## OpenCode (server oficial del better-toolkits)
 
