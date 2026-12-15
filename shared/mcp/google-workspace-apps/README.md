@@ -98,8 +98,9 @@ Multi-workspace: creá secciones como `[gdrive-vainilla]` /
 ## Gmail (API oficial, no navegador)
 
 Tools: `gmail_profile`, `gmail_list_messages`, `gmail_get_message`,
-`gmail_search_summary`, `gmail_trash_messages` — cada una acepta `account`
-(email) opcional para elegir el token guardado.
+`gmail_search_summary`, `gmail_trash_messages`, `gmail_create_label`,
+`gmail_label_messages` — cada una acepta `account` (email) opcional
+para elegir el token guardado.
 
 **Por qué API y no automatización de navegador:** el 2026-12-14 Google
 rechazó el inicio de sesión desde el perfil de Chrome automatizado
@@ -175,6 +176,10 @@ es consistente.
 2. **Trash solo con ids explícitos aprobados:** `gmail_trash_messages`
    acepta una lista de ids (nunca una query) y los mueve a Trash en lotes
    de 1000 (`batchModify`). No hay borrado permanente en el server.
+   Alternativa sin borrar: `gmail_create_label` (get-or-create por
+   nombre) + `gmail_label_messages` aplican un label dedicado a ids
+   aprobados y pueden sacarlos de inbox (archivar/reubicar; el mensaje
+   sigue en la cuenta bajo el label y no libera cuota por sí solo).
 3. **La cuota se libera al vaciar Trash:** los mensajes en Trash siguen
    contando. El dueño vacía la papelera desde Gmail (web/normal) y recién
    ahí baja el uso en la página de almacenamiento.

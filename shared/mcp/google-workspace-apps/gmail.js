@@ -35,7 +35,7 @@ export const UNKNOWN_SENDER = "(unknown)";
  * per-minute-per-user limit is 6,000 units. messages.list=5, messages.get
  * with format=metadata=20, messages.batchModify=50 per call, getProfile=1.
  */
-export const QUOTA_COSTS = { list: 5, getMetadata: 20, batchModify: 50, profile: 1 };
+export const QUOTA_COSTS = { list: 5, getMetadata: 20, batchModify: 50, profile: 1, labelsList: 1, labelsCreate: 5 };
 export const QUOTA_UNITS_PER_MINUTE = 6000;
 const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -433,4 +433,75 @@ export async function trashMessages(client, ids) {
     throw toUserError("trashMessages", e);
   }
   return { trashed: unique.length, batches: batches.length };
+}
+
+/** Pure request bodies to add one label, optionally removing INBOX (relocate). */
+export function buildLabelBatches(ids, labelId, { removeFromInbox = true } = {}) {
+  return chunkIds(ids).map((chunk) => ({
+    ids: chunk,
+    addLabelIds: [labelId],
+    removeLabelIds: removeFromInbox ? ["INBOX"] : [],
+  }));
+}
+
+export async function listLabels(client) {
+  try {
+    const res = await withQuotaRetry(() => client.users.labels.list({ userId: "me" }));
+    const labels = res?.data?.labels || [];
+    return labels.map((l) => ({ id: l.id ?? "", name: l.name ?? "", type: l.type ?? null }));
+  } catch (e) {
+    throw toUserError("labels.list", e);
+  }
+}
+
+export async function createLabel(client, { name } = {}) {
+  const clean = typeof name === "string" ? name.trim() : "";
+  if (!clean) throw new UserError("label name must be a non-empty string");
+  try {
+    const res = await withQuotaRetry(() =>
+      client.users.labels.create({
+        userId: "me",
+        requestBody: { name: clean, labelListVisibility: "labelShow", messageListVisibility: "show" },
+      }),
+    );
+    const d = res?.data || {};
+    return { id: d.id ?? "", name: d.name ?? clean, created: true };
+  } catch (e) {
+    throw toUserError("labels.create", e);
+  }
+}
+
+/** Find a label by name (case-insensitive) or create it. Idempotent by name. */
+export async function getOrCreateLabel(client, { name } = {}) {
+  const clean = typeof name === "string" ? name.trim() : "";
+  if (!clean) throw new UserError("label name must be a non-empty string");
+  const labels = await listLabels(client);
+  const found = labels.find((l) => l.name.toLowerCase() === clean.toLowerCase());
+  if (found) return { id: found.id, name: found.name, created: false };
+  return createLabel(client, { name: clean });
+}
+
+/** Apply one label to explicit ids (batchModify), optionally removing INBOX. */
+export async function labelMessages(client, { ids, labelId, removeFromInbox = true } = {}) {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    throw new UserError("ids must be a non-empty array of message ids");
+  }
+  const lid = typeof labelId === "string" ? labelId.trim() : "";
+  if (!lid) throw new UserError("labelId must be a non-empty string");
+  if (typeof client.users.messages.batchModify !== "function") {
+    throw new UserError("labelMessages requires batchModify support in the Gmail client");
+  }
+  const unique = [...new Set(ids.map((v) => String(v).trim()).filter(Boolean))];
+  if (unique.length === 0) throw new UserError("ids must contain at least one non-empty message id");
+  const batches = buildLabelBatches(unique, lid, { removeFromInbox });
+  try {
+    for (const body of batches) {
+      await withQuotaRetry(() =>
+        client.users.messages.batchModify({ userId: "me", requestBody: body }),
+      );
+    }
+  } catch (e) {
+    throw toUserError("labelMessages", e);
+  }
+  return { labeled: unique.length, batches: batches.length, labelId: lid, removedFromInbox: !!removeFromInbox };
 }

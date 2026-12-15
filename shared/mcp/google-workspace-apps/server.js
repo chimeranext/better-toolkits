@@ -56,6 +56,8 @@
  *   - gmail_get_message     metadata headers, labels, size estimate
  *   - gmail_search_summary  bounded audit: count, sizes, per-sender rows
  *   - gmail_trash_messages  move explicit approved ids to Trash (no delete)
+ *   - gmail_create_label    get-or-create a label by name (idempotent)
+ *   - gmail_label_messages  apply a label to explicit ids, optionally archive
  *
  * Gmail credentials: one Desktop OAuth client file
  * (~/.config/google-workspace/google-oauth-client.json) and one refresh
@@ -78,6 +80,8 @@ import {
   getMessageMetadata,
   searchSummary,
   trashMessages,
+  getOrCreateLabel,
+  labelMessages,
 } from "./gmail.js";
 
 const execFileAsync = promisify(execFile);
@@ -275,7 +279,7 @@ function gmailResult(label, value) {
   return { content: [{ type: "text", text: `${label} OK\n${JSON.stringify(value, null, 2)}` }] };
 }
 
-const server = new ViteMCP({ name: "google-multi-workspace", version: "0.2.0" });
+const server = new ViteMCP({ name: "google-multi-workspace", version: "0.3.0" });
 
 server.addTool({
   name: "upload",
@@ -472,6 +476,49 @@ server.addTool({
   execute: async ({ ids, account }) => {
     const out = await trashMessages(createGmailClient({ account }), ids);
     return gmailResult("gmail_trash_messages", out);
+  },
+});
+
+server.addTool({
+  name: "gmail_create_label",
+  description:
+    "Returns the label with the given name, creating it when missing (idempotent by name; case-insensitive match). Returns its label id for gmail_label_messages.",
+  parameters: z.object({
+    name: z.string().min(1).describe("Label display name, e.g. 'Facturas'"),
+    account: accountParam,
+  }),
+  execute: async ({ name, account }) => {
+    const label = await getOrCreateLabel(createGmailClient({ account }), { name });
+    return gmailResult("gmail_create_label", label);
+  },
+});
+
+server.addTool({
+  name: "gmail_label_messages",
+  description:
+    "Applies one label to an explicit list of message ids (batchModify, 1000 ids per batch) and optionally removes INBOX (archive/relocate; messages stay in the account under the label). Takes ids only, never a query. Resolve the label with labelId, or with labelName (get-or-create by name).",
+  parameters: z.object({
+    ids: z
+      .array(z.string().min(1))
+      .min(1)
+      .max(10000)
+      .describe("Exact message ids to label, as returned and approved from gmail_search_summary"),
+    labelId: z.string().min(1).optional().describe("Label id from gmail_create_label or gmail_list via listLabels"),
+    labelName: z.string().min(1).optional().describe("Label display name; get-or-create when labelId is absent"),
+    removeFromInbox: z.boolean().optional().describe("Also remove INBOX (archive/relocate). Default true"),
+    account: accountParam,
+  }),
+  execute: async ({ ids, labelId, labelName, removeFromInbox, account }) => {
+    const client = createGmailClient({ account });
+    let resolvedId = labelId;
+    if (!resolvedId && labelName) {
+      resolvedId = (await getOrCreateLabel(client, { name: labelName })).id;
+    }
+    if (!resolvedId) {
+      throw new UserError("pass labelId, or labelName to get-or-create the label");
+    }
+    const out = await labelMessages(client, { ids, labelId: resolvedId, removeFromInbox });
+    return gmailResult("gmail_label_messages", out);
   },
 });
 

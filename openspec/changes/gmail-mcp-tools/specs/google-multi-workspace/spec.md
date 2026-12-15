@@ -53,6 +53,22 @@ SHALL NOT expose permanent deletion.
 - **WHEN** `gmail_trash_messages` is called with an empty id array
 - **THEN** zod validation rejects the call and no message is touched
 
+### Requirement: Relocate messages under an explicit label
+The server SHALL expose `gmail_create_label` (get-or-create by display
+name, case-insensitive, idempotent) and `gmail_label_messages`, which
+SHALL accept an explicit non-empty id list plus a label id or label
+name, SHALL apply the label by batchModify (1000 ids per batch), and
+SHALL remove `INBOX` only when the caller asks to archive. Neither
+tool SHALL accept a search query.
+
+#### Scenario: Existing label is reused, not duplicated
+- **WHEN** `gmail_create_label` is called with a name that already exists in another case
+- **THEN** the result returns the existing label id with `created: false` and no label is created
+
+#### Scenario: Relocate keeps the message in the account
+- **WHEN** `gmail_label_messages` runs with `removeFromInbox: true`
+- **THEN** each id gains the label and loses `INBOX`, and no message moves to Trash
+
 ### Requirement: Gmail credentials stay local and out of logs
 The server SHALL read the OAuth client only from
 `~/.config/google-workspace/google-oauth-client.json` (or

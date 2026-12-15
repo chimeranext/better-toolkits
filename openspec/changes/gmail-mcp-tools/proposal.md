@@ -25,7 +25,7 @@ normal browser.
   parse, size summary by sender, id chunking, trash request body, token path
   resolution) plus a client factory built on the official `googleapis`
   package. No network call runs at import time.
-- Register five Gmail tools in `server.js`:
+- Register seven Gmail tools in `server.js`:
   - `gmail_profile` — account address, message and thread totals.
   - `gmail_list_messages` — Gmail search query with paging (`q`,
     `maxResults`, `pageToken`).
@@ -33,6 +33,9 @@ normal browser.
   - `gmail_search_summary` — bounded audit over a query: count, total size,
     counts and sizes by sender, largest messages first.
   - `gmail_trash_messages` — move an explicit id list to Trash in batches.
+  - `gmail_create_label` — get-or-create a label by name (idempotent).
+  - `gmail_label_messages` — apply a label to an explicit id list,
+    optionally removing INBOX to relocate without deleting.
 - Add `gmail-auth.mjs`, a local setup CLI: it starts a loopback listener,
   opens the Google consent page in the user's normal browser, exchanges the
   code, and stores the refresh token under

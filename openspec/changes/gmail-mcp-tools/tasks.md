@@ -6,6 +6,7 @@
 - [x] 1.2 Client factory `createGmailClient({account, env})` using `googleapis` OAuth2 + refresh token from the token file; missing files raise `UserError` naming the path and the setup command, with no secret values in the message
 - [x] 1.3 Operations over an injected client: `getProfile`, `listMessagesPage`, `getMessageMetadata`, `searchSummary` (bounded paging + metadata reduction), `trashMessages` (chunked batchModify, or per-message trash fallback if the installed client lacks batchModify — verify against installed types first)
 - [x] 1.4 Quota pacing and backoff (added after live dogfood hit `Units per minute per user`): minute-window budget in `searchSummary` (list=5, metadata get=20, limit 6000/min/user), truncated exponential backoff on quota errors in all operations, metadata concurrency 3
+- [x] 1.5 Label relocation ops (added for factura reubicación): `listLabels`/`createLabel`/`getOrCreateLabel`, `buildLabelBatches`, `labelMessages` (batchModify add label, optional INBOX removal), tools `gmail_create_label` + `gmail_label_messages`, fake-client tests
 
 ## 2. Server registration (`server.js`)
 

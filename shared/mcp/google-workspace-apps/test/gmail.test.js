@@ -19,14 +19,18 @@ import {
   withQuotaRetry,
   createMinuteQuotaBudget,
   QUOTA_COSTS,
+  buildLabelBatches,
+  getOrCreateLabel,
+  createLabel,
+  labelMessages,
 } from "../gmail.js";
 
 const TOKENS = join(tmpdir(), "google-gmail-test-tokens");
 const DUMMY_SECRET = "dummy-secret-should-not-leak";
 const DUMMY_TOKEN = "dummy-refresh-token";
 
-function fakeClient({ pages = [], messages = {} } = {}) {
-  const calls = { list: [], get: [], batchModify: [], trash: [] };
+function fakeClient({ pages = [], messages = {}, labels = [] } = {}) {
+  const calls = { list: [], get: [], batchModify: [], trash: [], labelsList: 0, labelsCreate: [] };
   let pageIdx = 0;
   const client = {
     users: {
@@ -49,6 +53,16 @@ function fakeClient({ pages = [], messages = {} } = {}) {
         async trash(params) {
           calls.trash.push(params);
           return { data: {} };
+        },
+      },
+      labels: {
+        async list() {
+          calls.labelsList += 1;
+          return { data: { labels } };
+        },
+        async create(params) {
+          calls.labelsCreate.push(params);
+          return { data: { id: "Label_99", name: params.requestBody.name } };
         },
       },
     },
@@ -260,6 +274,43 @@ describe("quota errors: detection, backoff, minute budget", () => {
     assert.equal(s.count, 3);
     assert.equal(calls.get.length, 3);
     assert.ok(now >= 5_000_000 + 60000); // crossed into a second window
+  });
+});
+
+describe("label operations", () => {
+  it("getOrCreateLabel reuses an existing label case-insensitively", async () => {
+    const { client, calls } = fakeClient({ labels: [{ id: "Label_1", name: "Facturas", type: "user" }] });
+    const out = await getOrCreateLabel(client, { name: "facturas" });
+    assert.deepEqual(out, { id: "Label_1", name: "Facturas", created: false });
+    assert.equal(calls.labelsCreate.length, 0);
+  });
+  it("getOrCreateLabel creates when missing", async () => {
+    const { client, calls } = fakeClient();
+    const out = await getOrCreateLabel(client, { name: "Facturas" });
+    assert.equal(out.id, "Label_99");
+    assert.equal(out.created, true);
+    assert.equal(calls.labelsCreate[0].requestBody.name, "Facturas");
+  });
+  it("createLabel rejects an empty name", async () => {
+    const { client } = fakeClient();
+    await assert.rejects(createLabel(client, { name: "  " }), /non-empty/);
+  });
+  it("buildLabelBatches honors removeFromInbox and chunking", () => {
+    const ids = Array.from({ length: 1001 }, (_, i) => `id-${i}`);
+    const a = buildLabelBatches(ids, "Label_1");
+    assert.equal(a.length, 2);
+    assert.deepEqual(a[0].addLabelIds, ["Label_1"]);
+    assert.deepEqual(a[0].removeLabelIds, ["INBOX"]);
+    const b = buildLabelBatches(["x"], "Label_1", { removeFromInbox: false });
+    assert.deepEqual(b[0].removeLabelIds, []);
+  });
+  it("labelMessages applies via batchModify and rejects empty inputs", async () => {
+    const { client, calls } = fakeClient();
+    const out = await labelMessages(client, { ids: ["a", "b", "a"], labelId: "Label_1" });
+    assert.deepEqual(out, { labeled: 2, batches: 1, labelId: "Label_1", removedFromInbox: true });
+    assert.deepEqual(calls.batchModify[0].requestBody.ids, ["a", "b"]);
+    await assert.rejects(labelMessages(client, { ids: [], labelId: "Label_1" }), /non-empty/);
+    await assert.rejects(labelMessages(client, { ids: ["a"] }), /labelId/);
   });
 });
 

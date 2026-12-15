@@ -152,3 +152,14 @@ internally and reports totals per chunk).
 - API quota: list/get calls are metered per user. Bounded caps and paging
   in the summary tool keep one audit well inside limits; sequential reads
   with small internal batches avoid bursts.
+
+### D6: Label relocation reuses batchModify
+
+Relocating mail to a dedicated label (for example, every `factura`
+message to `Facturas`) needs label create/apply without deletion.
+`getOrCreateLabel` lists labels and creates by exact case-insensitive
+name when missing; `labelMessages` applies one label by batchModify
+(50 units per 1,000 ids, same quota path as trash) and removes `INBOX`
+only when the caller asks to archive. Messages stay in the account:
+relocation organizes, it does not free quota. Both tools take explicit
+id lists only, same rule as trash.
