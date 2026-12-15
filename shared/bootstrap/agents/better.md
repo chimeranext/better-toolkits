@@ -280,6 +280,17 @@ paths. Server code also defaults to these paths; keep both in sync.
 | Linear | `~/.config/linear/credentials.toml` | `LINEAR_CREDENTIALS_FILE` | `LINEAR_API_KEY` |
 | Slack | `~/.config/slack/tokens.toml` | `SLACK_TOKENS_FILE` | `SLACK_BOT_TOKEN` |
 | Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
+| Google Drive (aliases) | `~/.config/google-workspace/remotes.toml` (alias map only; secrets stay in rclone.conf sections) | `RCLONE_REMOTE` / `RCLONE_CONFIG` | — |
+| Google Gmail | `~/.config/google-workspace/gmail-tokens/<account>.json` | `GMAIL_TOKEN_JSON` / `GMAIL_TOKENS_DIR` | — |
+
+Env-only or per-call services (no credential file by design): PostHog
+(`POSTHOG_PERSONAL_API_KEY` + host/project env), Stitch (gcloud OAuth
+token; `STITCH_GCP_PROJECT` + `STITCH_PROJECT_ID` env), Ads
+(per-call `credentials` parameter, never stored).
+Related local TOML configs agents should know: Herdr agent terminals
+(`~/.config/herdr/config.toml`) and Wrangler Cloudflare auth
+(`~/.config/.wrangler/config/default.toml`, holds OAuth tokens —
+prefer `CLOUDFLARE_API_TOKEN` env for agents; never print values).
 
 File shape: flat `key = "value"` lines, no tables. Each key is a
 workspace alias. One optional `default = "<alias>"` line selects the
