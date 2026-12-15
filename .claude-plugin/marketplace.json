@@ -675,6 +675,34 @@
         "machine-learning",
         "risk-management"
       ]
+    },
+    {
+      "name": "well-architected-frameworks-toolkit",
+      "description": "Well-Architected Frameworks toolkit stub scaffold — 24 skills: cross-provider assessment orchestrator, 17 pillar reviews (Azure 5, AWS 6, Google 6), and 6 cost data skills (estimate and analyze per provider) with official pricing API procedures. Structure only; protocols pending.",
+      "version": "0.1.0",
+      "source": "./toolkits/well-architected-frameworks-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "well-architected",
+        "waf",
+        "azure",
+        "aws",
+        "google-cloud",
+        "cost-management",
+        "finops",
+        "pricing",
+        "assessment",
+        "reliability",
+        "security",
+        "sustainability"
+      ]
     }
   ]
 }
