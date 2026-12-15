@@ -269,6 +269,43 @@ for the work, create one first. This rule persists in the agent profile, in
 Prefer `/subagents-opencode` for delegating independent tasks to worker TUIs via
 herdr, and `/dogfood` to gate any piece of work before it is considered done.
 
+### Per-service MCP credential files (multi-workspace)
+
+Multi-workspace MCP servers resolve one credential per workspace from a
+flat TOML file per service. This profile is the SSOT for the default
+paths. Server code also defaults to these paths; keep both in sync.
+
+| Service | Credentials file | Path override env | Legacy env fallback |
+|---|---|---|---|
+| Linear | `~/.config/linear/credentials.toml` | `LINEAR_CREDENTIALS_FILE` | `LINEAR_API_KEY` |
+| Slack | `~/.config/slack/tokens.toml` | `SLACK_TOKENS_FILE` | `SLACK_BOT_TOKEN` |
+| Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
+| Google Drive (aliases) | `~/.config/google-workspace/remotes.toml` (alias map only; secrets stay in rclone.conf sections) | `RCLONE_REMOTE` / `RCLONE_CONFIG` | — |
+| Google Gmail | `~/.config/google-workspace/gmail-tokens/<account>.json` | `GMAIL_TOKEN_JSON` / `GMAIL_TOKENS_DIR` | — |
+
+Env-only or per-call services (no credential file by design): PostHog
+(`POSTHOG_PERSONAL_API_KEY` + host/project env), Stitch (gcloud OAuth
+token; `STITCH_GCP_PROJECT` + `STITCH_PROJECT_ID` env), Ads
+(per-call `credentials` parameter, never stored).
+Related local TOML configs agents should know: Herdr agent terminals
+(`~/.config/herdr/config.toml`) and Wrangler Cloudflare auth
+(`~/.config/.wrangler/config/default.toml`, holds OAuth tokens —
+prefer `CLOUDFLARE_API_TOKEN` env for agents; never print values).
+
+File shape: flat `key = "value"` lines, no tables. Each key is a
+workspace alias. One optional `default = "<alias>"` line selects the
+default workspace. Token values stay in the TOML only: never in repo
+files, chat, or logs. Mode `0600` is recommended.
+Resolution order for every call: explicit `workspace` parameter, then
+the legacy env var, then the TOML `default`. An unknown alias fails
+listing available alias names only, with no values.
+Users create one integration per workspace themselves and write the
+tokens into the TOML in their own terminal. Agents never type or
+display token values.
+Google workspace servers use different stores by design: Drive
+credentials stay in the rclone config, and Gmail tokens stay in
+`~/.config/google-workspace/gmail-tokens/<account>.json`.
+
 ### When a CI check fails
 
 Do not guess at the cause. Run `/explain <failing-check>` (e.g. `/explain
