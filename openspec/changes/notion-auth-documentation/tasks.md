@@ -4,6 +4,7 @@
 
 - [x] 1.1 README: auth method + expiration subsection in the token requirement area (developer portal URL with `spaceId`, Token de API vs OAuth, sin vencimiento o ventana de un año guidance, share-with-DB step)
 - [x] 1.2 README: source URL list (portal, MCP guide + SSE migration, SDK, Workers overview, databases guide, Postman collection, CLI overview + API requests)
+- [x] 1.3 README: mandatory manual content access grant subsection (direct per-connection portal URL, no-API/CLI-endpoint statement, 404/401/unknown-alias symptom table)
 
 ## 2. SSOT and skill pointers
 
@@ -15,3 +16,8 @@
 
 - [x] 3.1 Confirm zero `mcp-secrets` mentions remain under `shared/mcp/notion-chimeranext/`; run folder tests and catalog check
 - [ ] 3.2 Commit in logic groups (CvC, STE gate), push `docs/notion-auth-methods`, open draft PR to `dev`; HITL merge, then remove this worktree
+
+## 4. Actionable content access errors (live follow-up)
+
+- [x] 4.1 Server: `contentAccessHint` names the owner grant action and the direct connections URL (with integration id when the API payload carries it) on every 404; fetchTree root probe keeps the hint
+- [x] 4.2 Tests for the hint and the inaccessible-root path; MCP patch version bump

@@ -21,6 +21,23 @@ agent profile credential SSOT and referenced from the
 - **WHEN** a reader questions any creation claim (portal behavior, SSE migration, data-source model)
 - **THEN** the README source list links the exact upstream page that proves it
 
+### Requirement: Missing content access is an actionable owner action
+The server SHALL state on every `404 object_not_found` response that
+content access is not granted to the connection, that a connection
+owner must grant it in the Developer Portal Content access tab or
+via Add connections on the page, that no API or CLI endpoint can
+grant it, and SHALL include the direct per-connection portal URL
+when the API payload carries the integration id. The README SHALL
+document the same mandatory manual grant next to the token steps.
+
+#### Scenario: Consumer hits an unshared database
+- **WHEN** a consumer calls `fetch_tree` or `query_database` on a page/database not yet granted to their connection
+- **THEN** the error names the Content access grant, links the exact connection URL, and states that no API or CLI endpoint can grant it (no guesswork, no retry loop)
+
+#### Scenario: Granted database works unchanged
+- **WHEN** the owner grants content access in the portal
+- **THEN** the same call succeeds with no server or config change
+
 ### Requirement: No obsolete secret-store references
 Files under `shared/mcp/notion-chimeranext/` SHALL NOT mention the
 legacy shared secrets env file. Canonical credential location is

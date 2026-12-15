@@ -26,6 +26,13 @@ database returned 404 through a personal-workspace integration.
   (`shared/bootstrap/agents/better.md`) and a pointer section in the
   `notion-content-ingestion` skill protocol, the skill that invokes
   Notion ingestion.
+- Follow-up finding (live, 2026-12-15): the content access grant that
+  makes an internal connection token usable cannot be granted by this
+  server, the public API, or the official CLI (verified in vivo:
+  `ntn api ls` inventory, PATCH specs, and an authenticated CLI login
+  probe acting as a different bot). Document the mandatory manual
+  grant with the direct per-connection portal URL, a symptom table,
+  and make every server 404 name that owner action.
 
 ## Capabilities
 
@@ -39,6 +46,7 @@ database returned 404 through a personal-workspace integration.
 
 ## Impact
 
-- Docs only: MCP README, agent profile SSOT, one skill protocol.
-  No server code, config, or behavior changes.
+- MCP README, agent profile SSOT, one skill protocol, plus server
+  error text on 404 paths only (success paths unchanged), its tests,
+  and a patch version bump for the MCP package.
 - Independent of PRs #220, #222, #224, #225, #226, #227. Base: `dev`.

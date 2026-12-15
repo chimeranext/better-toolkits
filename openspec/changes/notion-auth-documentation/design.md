@@ -46,6 +46,21 @@ overview, databases guide, Postman collection, CLI guides) so the
 next reader can re-verify instead of re-deriving. No `mcp-secrets`
 file is mentioned anywhere in the Notion server folder.
 
+### D4: Missing grant is reported as an owner action, never retried
+
+Live probe (2026-12-15): an internal connection token returns 404
+`object_not_found` until an owner grants content access. The public
+API surface (CLI `ntn api ls`, 49 paths) carries no share,
+permission, connection, or content-access endpoint, and the PATCH
+specs for databases and data sources carry no sharing field; an
+authenticated `ntn login` session acts as a different bot and only
+passes through the same public API. So the grant is a manual owner
+action by design (a self-granting bot would void scoping). The
+server therefore appends one actionable sentence to every 404 —
+naming the Content access tab, the direct per-connection URL when
+the payload carries the integration id, and the no-endpoint fact —
+instead of leaking the raw upstream message alone.
+
 ## Risks
 
 - Portal UI labels change over time; the docs describe the decision
