@@ -62,6 +62,8 @@ store. The repo holds only the names.
 The five entries and their order come from the owner's message:
 Muse Ember 1.1, SubQ Savant 1.4 Free, OpenRouter Gemma 4 26B free,
 NVIDIA Nemotron 3.5 Super VL 120B, Numes DeepSeek V4.1 Flash free.
+Each entry names the serving provider alias and the native model id
+as separate fields. A model served by two providers is two entries.
 Agents read the ranking; they do not reorder it.
 
 ## Risks

@@ -1,18 +1,33 @@
 # better-toolkits model preferences
 #
 # Owner ranking for subagent dispatch and model selection.
-# `models.ranking` is ordered: the first entry is the most preferred.
+# Each ranking entry names the SERVING provider alias and that provider's
+# native model id. The same model may be served by several providers; list
+# each as its own entry. The first entry is the most preferred.
 # Credentials are referenced by environment variable name only.
 # Never write a token, its prefix, or a fragment of it in this file.
 
 [models]
-ranking = [
-  "opencode/muse-ember-1.1-free",              # 1
-  "opencode/subq-savant-1.4-free",             # 2
-  "openrouter/google/gemma-4-26b-a4b-it:free", # 3
-  "nvidia/nemotron-3.5-super-vl-120b-a12b",    # 4
-  "numes/deepseek/deepseek-v4.1-flash:free",   # 5
-]
+
+[[models.ranking]]
+provider = "opencode"
+model = "muse-ember-1.1-free"
+
+[[models.ranking]]
+provider = "opencode"
+model = "subq-savant-1.4-free"
+
+[[models.ranking]]
+provider = "openrouter"
+model = "google/gemma-4-26b-a4b-it:free"
+
+[[models.ranking]]
+provider = "nvidia"
+model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[[models.ranking]]
+provider = "numes"
+model = "deepseek/deepseek-v4.1-flash:free"
 
 [models.providers.opencode]
 name = "OpenCode API"

@@ -9,14 +9,19 @@ needed to use each entry, without storing any credential value.
 
 ### Requirement: Root config records an ordered ranking
 The repo SHALL contain `config.toml` at the root with
-`models.ranking` as an ordered array of `provider/model` ids, where
-the first entry is the most preferred.
+`models.ranking` as an ordered array of tables, each with an explicit
+`provider` (the serving provider alias) and `model` (that provider's
+native model id), where the first entry is the most preferred.
 The ranking SHALL list the owner-provided entries in the
 owner-provided order.
 
 #### Scenario: Ranking order is preserved
 - **WHEN** a reader parses `config.toml` with a TOML parser
-- **THEN** `models.ranking` equals the five owner entries in the exact order given, starting with `opencode/muse-ember-1.1-free`
+- **THEN** the first `models.ranking` entry is `provider = "opencode"` with `model = "muse-ember-1.1-free"`, and the five entries follow the owner order exactly
+
+#### Scenario: Serving provider is never ambiguous
+- **WHEN** the same model is available from two providers
+- **THEN** each appears as its own entry with a different `provider` field, and no entry relies on parsing a slash prefix to know who serves it
 
 ### Requirement: Provider metadata is complete for each ranked provider
 Every provider named in `models.ranking` SHALL have a
