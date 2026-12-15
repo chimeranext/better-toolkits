@@ -1,0 +1,39 @@
+# better-toolkits model preferences
+#
+# Owner ranking for subagent dispatch and model selection.
+# `models.ranking` is ordered: the first entry is the most preferred.
+# Credentials are referenced by environment variable name only.
+# Never write a token, its prefix, or a fragment of it in this file.
+
+[models]
+ranking = [
+  "opencode/muse-ember-1.1-free",              # 1
+  "opencode/subq-savant-1.4-free",             # 2
+  "openrouter/google/gemma-4-26b-a4b-it:free", # 3
+  "nvidia/nemotron-3.5-super-vl-120b-a12b",    # 4
+  "numes/deepseek/deepseek-v4.1-flash:free",   # 5
+]
+
+[models.providers.opencode]
+name = "OpenCode API"
+kind = "builtin"
+
+[models.providers.openrouter]
+name = "OpenRouter"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[models.providers.nvidia]
+name = "NVIDIA NIM"
+# Endpoint lives in the secret store next to the keys (Heimdall chain).
+base_url_env = "NVIDIA_NIM_BASE_URL"
+api_key_env = "NVIDIA_API_KEY"
+api_key_env_fallbacks = [
+  "NVIDIA_API_KEY_PUBLIC_PROD",
+  "NVIDIA_API_KEY_INTERNAL_STAGING",
+]
+
+[models.providers.numes]
+name = "Numes"
+base_url = "https://api.numes.ai/api/v1"
+api_key_env = "NUMES_API_KEY"
