@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * stitch-chimeranext — local stateless ViteMCP server (stdio) for Google Stitch.
+ * stitch-multi-workspace — local stateless ViteMCP server (stdio) for Google Stitch.
  *
  * Why this exists: the public `google-stitch-mcp` package hardcodes an
  * `X-Goog-Api-Key: "YOUR-API-KEY"` placeholder and was left disabled pending an
@@ -204,7 +204,7 @@ export function extractScreenResult(rpc) {
   }
 }
 
-const server = new ViteMCP({ name: "stitch-chimeranext", version: "0.2.0" });
+const server = new ViteMCP({ name: "stitch-multi-workspace", version: "0.2.1" });
 
 server.addTool({
   name: "get_screen",

@@ -21,7 +21,7 @@ postear un mensaje y listar usuarios. Stateless / ViteMCP (revisión MCP
 {
   "mcp": {
     "servers": {
-      "slack-chimeranext": {
+      "slack-multi-workspace": {
         "type": "local",
         "command": ["node", "shared/mcp/slack-chimeranext/server.js"],
         "environment": { "SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}" }

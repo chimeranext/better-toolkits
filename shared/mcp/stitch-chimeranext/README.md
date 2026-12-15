@@ -1,4 +1,4 @@
-# @chimeranext/stitch-mcp
+# @chimeranext/stitch-multi-workspace
 
 A local, **stateless** ViteMCP server (stdio) for [Google Stitch](https://stitch.withgoogle.com/)
 that replaces the public `google-stitch-mcp` package (which hardcoded
@@ -74,7 +74,7 @@ Returns `{ screenshot_download_url, html_download_url, css_download_url }`.
 {
   "mcp": {
     "servers": {
-      "stitch-chimeranext": {
+      "stitch-multi-workspace": {
         "type": "local",
         "command": ["node", "shared/mcp/stitch-chimeranext/server.js"],
         "environment": {

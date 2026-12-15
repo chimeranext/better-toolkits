@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * notion-batch-mcp — custom local MCP server (stdio) for loss-less Notion extraction.
+ * notion-multi-workspace — custom local MCP server (stdio) for loss-less Notion extraction.
  *
  * Why this exists: the native Notion MCP (`https://mcp.notion.com/mcp`) renders
  * bookmark blocks as opaque `<unknown url="page#fragment">` pointers — the
@@ -12,9 +12,10 @@
  * ~/.config/notion/credentials.toml holds one token per Notion workspace
  * plus a `default` workspace name. Resolution order: explicit `workspace`
  * param -> NOTION_API_KEY env -> credentials.toml default. The file is
- * flat key = "value" (no tables). Integrations are per-workspace and must
- * be shared with (invited to) every page/database fetched. Secrets stay
- * in env/TOML — never in config JSON, chat, or logs.
+ * flat key = "value" (no tables). Integrations are per-workspace and an
+ * owner must grant Content access to every page/database fetched (manual
+ * Developer Portal step; see README). Secrets stay in env/TOML — never
+ * in config JSON, chat, or logs.
  *
  * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
  * `initialize` handshake and no `Mcp-Session-Id` — every request is
@@ -80,6 +81,21 @@ function token(workspace) {
   return resolveNotionKey(workspace);
 }
 
+/** Owner-action hint for missing content access. No endpoint can grant it. */
+export function contentAccessHint(source = "") {
+  const m = String(source).match(
+    /integration_id["']?\s*:\s*["']([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
+  );
+  const url = m
+    ? `https://app.notion.com/developers/connections/${m[1]}`
+    : "https://app.notion.com/developers/connections";
+  return (
+    `Content access is not granted to this connection: a connection owner must add this page/database ` +
+    `under Content access (${url} → Content access → Edit access) or via ••• → Add connections on the page. ` +
+    `No API or CLI endpoint can grant it.`
+  );
+}
+
 async function api(path, { method = "GET", body } = {}, fetchFn = fetch, workspace) {
   const res = await fetchFn(`${API}${path}`, {
     method,
@@ -92,7 +108,8 @@ async function api(path, { method = "GET", body } = {}, fetchFn = fetch, workspa
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`Notion API ${res.status} on ${path}: ${text.slice(0, 300)}`);
+    const hint = res.status === 404 ? ` ${contentAccessHint(text)}` : "";
+    throw new Error(`Notion API ${res.status} on ${path}: ${text.slice(0, 300)}${hint}`);
   }
   return res.json();
 }
@@ -239,13 +256,20 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
 
   // Root may be a database: probe both, prefer page then database.
   async function kindOf(id) {
+    let probeErrors = "";
     await sleep(throttleMs);
-    const pg = await api(`/pages/${id}`, {}, fetchFn, workspace).catch(() => null);
+    const pg = await api(`/pages/${id}`, {}, fetchFn, workspace).catch((e) => {
+      probeErrors += ` ${e?.message ?? e}`;
+      return null;
+    });
     if (pg?.object === "page") return { kind: "page", page: pg };
     await sleep(throttleMs);
-    const db = await api(`/databases/${id}`, {}, fetchFn, workspace).catch(() => null);
+    const db = await api(`/databases/${id}`, {}, fetchFn, workspace).catch((e) => {
+      probeErrors += ` ${e?.message ?? e}`;
+      return null;
+    });
     if (db?.object === "database") return { kind: "database", db };
-    throw new Error(`id ${id} is neither an accessible page nor database (shared with the integration?)`);
+    throw new Error(`id ${id} is neither an accessible page nor database. ${contentAccessHint(probeErrors)}`);
   }
 
   async function fetchPage(id, depth) {
@@ -320,12 +344,12 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
 // via closure. They reference `queue` declared above — kept as module pattern
 // (single-flight per call since state is per-invocation).
 
-const server = new ViteMCP({ name: "notion-batch", version: "0.2.0" });
+const server = new ViteMCP({ name: "notion-multi-workspace", version: "0.2.2" });
 
 server.addTool({
   name: "fetch_tree",
   description:
-    "Recursively fetch a Notion page or database with VERBATIM bookmark/video/file URLs (fixes the native Notion MCP blind spot). Returns markdown per page plus inventory. Needs NOTION_API_KEY or a credentials.toml workspace whose integration is invited to the pages.",
+    "Recursively fetch a Notion page or database with VERBATIM bookmark/video/file URLs (fixes the native Notion MCP blind spot). Returns markdown per page plus inventory. Needs NOTION_API_KEY or a credentials.toml workspace whose connection owner granted Content access to those pages (manual Developer Portal step; a 404 error names the exact grant URL).",
   parameters: z.object({
     root: z.string().describe("Page/database URL or id (32-hex with or without dashes)"),
     max_depth: z.number().int().min(0).max(6).default(4),

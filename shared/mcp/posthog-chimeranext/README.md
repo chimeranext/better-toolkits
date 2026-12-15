@@ -1,4 +1,4 @@
-# @chimeranext/posthog-chimeranext-mcp
+# @chimeranext/posthog-multi-workspace
 
 A local, **stateless** ViteMCP server (stdio) that queries a **self-hosted**
 PostHog instance over its REST API. It replaces the previous `posthog` MCP
@@ -77,7 +77,7 @@ All tools target `POSTHOG_HOST`; **none** route to `mcp.posthog.com`.
 {
   "mcp": {
     "servers": {
-      "posthog-chimeranext": {
+      "posthog-multi-workspace": {
         "type": "local",
         "command": ["node", "shared/mcp/posthog-chimeranext/server.js"],
         "environment": {

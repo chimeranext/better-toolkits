@@ -279,7 +279,7 @@ function gmailResult(label, value) {
   return { content: [{ type: "text", text: `${label} OK\n${JSON.stringify(value, null, 2)}` }] };
 }
 
-const server = new ViteMCP({ name: "google-multi-workspace", version: "0.3.0" });
+const server = new ViteMCP({ name: "google-multi-workspace", version: "0.3.1" });
 
 server.addTool({
   name: "upload",

@@ -1,10 +1,10 @@
 {
-  "name": "@chimeranext/google-workspace-apps-mcp",
-  "version": "0.3.0",
+  "name": "@chimeranext/google-multi-workspace",
+  "version": "0.3.1",
   "description": "Local stateless ViteMCP server (stdio) exposing Google Drive operations via rclone and Gmail audit/trash operations via the Gmail API, with per-call account resolution and credentials kept outside the repo.",
   "type": "module",
   "bin": {
-    "google-workspace-apps-mcp": "./server.js"
+    "google-multi-workspace": "./server.js"
   },
   "scripts": {
     "start": "node server.js",

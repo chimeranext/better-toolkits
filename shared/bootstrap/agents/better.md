@@ -304,6 +304,14 @@ listing available alias names only, with no values.
 Users create one integration per workspace themselves and write the
 tokens into the TOML in their own terminal. Agents never type or
 display token values.
+Notion creation detail: build each integration in the developer
+portal (`app.notion.com/developers?spaceId=<workspace-id>`, workspace
+fixed at creation) with the static API token method and no
+expiration (or a one-year window with documented rotation) for
+private automation. OAuth belongs to the official
+hosted MCP and Marketplace-style apps; the custom server never uses
+it. Finite expiry only when a token is shared widely, with manual
+rotation in the TOML.
 Google workspace servers use different stores by design: Drive
 credentials stay in the rclone config, and Gmail tokens stay in
 `~/.config/google-workspace/gmail-tokens/<account>.json`.
