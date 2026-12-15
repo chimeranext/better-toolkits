@@ -7,6 +7,9 @@
 # Credentials are referenced by environment variable name only.
 # Never write a token, its prefix, or a fragment of it in this file.
 
+[secrets]
+env_path = "~/.agents/secrets.env"
+
 [models]
 
 [[models.ranking]]

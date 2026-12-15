@@ -34,7 +34,9 @@ provider is harness-builtin.
 - **THEN** it sees `kind = "builtin"` and no endpoint, while `openrouter`, `nvidia`, and `numes` each declare an endpoint
 
 ### Requirement: Credentials appear only as variable names
-`config.toml` SHALL NOT contain any credential value or prefix.
+`config.toml` SHALL declare the secret store location in
+`[secrets] env_path` and SHALL NOT contain any credential value or
+prefix.
 Each provider that needs a credential SHALL declare its environment
 variable name in `api_key_env`, and MAY declare ordered
 `api_key_env_fallbacks`.
