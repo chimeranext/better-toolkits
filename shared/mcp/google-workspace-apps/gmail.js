@@ -30,6 +30,74 @@ export const MAX_PAGE_RESULTS = 500;
 export const HARD_MAX_MESSAGES = 5000;
 export const UNKNOWN_SENDER = "(unknown)";
 
+/**
+ * Gmail API quota units (developers.google.com/gmail/api/reference/quota):
+ * per-minute-per-user limit is 6,000 units. messages.list=5, messages.get
+ * with format=metadata=20, messages.batchModify=50 per call, getProfile=1.
+ */
+export const QUOTA_COSTS = { list: 5, getMetadata: 20, batchModify: 50, profile: 1 };
+export const QUOTA_UNITS_PER_MINUTE = 6000;
+const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function isQuotaError(e) {
+  const status = e?.response?.status ?? e?.status ?? e?.code;
+  const message = String(e?.response?.data?.error?.message || e?.message || "");
+  if (Number(status) === 429) return true;
+  return Number(status) === 403 && /quota|rate.?limit|too many requests/i.test(message);
+}
+
+/**
+ * Truncated exponential backoff for quota errors only (per Google quota
+ * guidance): wait min(2^n seconds + up to 1s jitter, 32s), then retry.
+ * Non-quota errors throw immediately.
+ */
+export async function withQuotaRetry(fn, { maxAttempts = 6, sleep = realSleep, random = Math.random } = {}) {
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await fn();
+    } catch (e) {
+      attempt += 1;
+      if (!isQuotaError(e) || attempt >= maxAttempts) throw e;
+      const backoff = Math.min(1000 * 2 ** (attempt - 1) + Math.floor(random() * 1000), 32000);
+      await sleep(backoff);
+    }
+  }
+}
+
+/**
+ * Minute-window quota pacing: charge `cost` units before a call; when the
+ * next call would cross the per-minute limit, sleep until the window
+ * resets instead of spending a failed call against the quota.
+ */
+export function createMinuteQuotaBudget({
+  limitPerMinute = QUOTA_UNITS_PER_MINUTE,
+  nowFn = Date.now,
+  sleepFn = realSleep,
+} = {}) {
+  let windowStart = nowFn();
+  let used = 0;
+  return {
+    async acquire(cost) {
+      for (;;) {
+        const now = nowFn();
+        if (now - windowStart >= 60000) {
+          windowStart = now;
+          used = 0;
+        }
+        if (used + cost <= limitPerMinute || (cost >= limitPerMinute && used === 0)) {
+          used += cost;
+          return;
+        }
+        await sleepFn(windowStart + 60000 - now + 250);
+      }
+    },
+    snapshot() {
+      return { used, windowStart, limitPerMinute };
+    },
+  };
+}
+
 const CONFIG_DIR = () => join(homedir(), ".config", "google-workspace");
 
 export function oauthClientPath(env = process.env) {
@@ -238,7 +306,7 @@ async function mapWithConcurrency(items, limit, fn) {
 
 export async function getProfile(client) {
   try {
-    const res = await client.users.getProfile({ userId: "me" });
+    const res = await withQuotaRetry(() => client.users.getProfile({ userId: "me" }));
     const d = res?.data || {};
     return {
       emailAddress: d.emailAddress ?? "",
@@ -254,12 +322,14 @@ export async function getProfile(client) {
 export async function listMessagesPage(client, { q, maxResults = 100, pageToken } = {}) {
   const capped = Math.min(MAX_PAGE_RESULTS, Math.max(1, Math.floor(maxResults) || 100));
   try {
-    const res = await client.users.messages.list({
-      userId: "me",
-      q: q || undefined,
-      maxResults: capped,
-      pageToken: pageToken || undefined,
-    });
+    const res = await withQuotaRetry(() =>
+      client.users.messages.list({
+        userId: "me",
+        q: q || undefined,
+        maxResults: capped,
+        pageToken: pageToken || undefined,
+      }),
+    );
     const d = res?.data || {};
     return {
       messages: Array.isArray(d.messages) ? d.messages : [],
@@ -273,12 +343,14 @@ export async function listMessagesPage(client, { q, maxResults = 100, pageToken 
 
 export async function getMessageMetadata(client, id) {
   try {
-    const res = await client.users.messages.get({
-      userId: "me",
-      id,
-      format: "metadata",
-      metadataHeaders: METADATA_HEADERS,
-    });
+    const res = await withQuotaRetry(() =>
+      client.users.messages.get({
+        userId: "me",
+        id,
+        format: "metadata",
+        metadataHeaders: METADATA_HEADERS,
+      }),
+    );
     return normalizeMessage(res?.data || {});
   } catch (e) {
     throw toUserError(`messages.get ${id}`, e);
@@ -290,10 +362,14 @@ export async function getMessageMetadata(client, id) {
  * `truncated` is true when the cap stopped the scan while more pages
  * existed. Byte totals are API size estimates.
  */
-export async function searchSummary(client, { q, maxMessages = 500 } = {}) {
+export async function searchSummary(
+  client,
+  { q, maxMessages = 500, budget, concurrency = 3 } = {},
+) {
   const requested = Math.floor(maxMessages) || 500;
   if (requested < 1) throw new UserError("maxMessages must be at least 1");
   const cap = Math.min(requested, HARD_MAX_MESSAGES);
+  const quota = budget || createMinuteQuotaBudget();
   const ids = [];
   let pageToken;
   let truncated = false;
@@ -304,6 +380,7 @@ export async function searchSummary(client, { q, maxMessages = 500 } = {}) {
       truncated = pageToken !== undefined;
       break;
     }
+    await quota.acquire(QUOTA_COSTS.list);
     const page = await listMessagesPage(client, {
       q,
       maxResults: Math.min(MAX_PAGE_RESULTS, remaining),
@@ -318,7 +395,11 @@ export async function searchSummary(client, { q, maxMessages = 500 } = {}) {
       break;
     }
   }
-  const entries = await mapWithConcurrency(ids, 10, (id) => getMessageMetadata(client, id));
+  const width = Math.max(1, Math.min(10, Math.floor(concurrency) || 3));
+  const entries = await mapWithConcurrency(ids, width, async (id) => {
+    await quota.acquire(QUOTA_COSTS.getMetadata);
+    return getMessageMetadata(client, id);
+  });
   return {
     query: q || "",
     resultSizeEstimate: lastEstimate,
@@ -339,11 +420,13 @@ export async function trashMessages(client, ids) {
   try {
     if (typeof client.users.messages.batchModify === "function") {
       for (const body of batches) {
-        await client.users.messages.batchModify({ userId: "me", requestBody: body });
+        await withQuotaRetry(() =>
+          client.users.messages.batchModify({ userId: "me", requestBody: body }),
+        );
       }
     } else {
       for (const id of unique) {
-        await client.users.messages.trash({ userId: "me", id });
+        await withQuotaRetry(() => client.users.messages.trash({ userId: "me", id }));
       }
     }
   } catch (e) {

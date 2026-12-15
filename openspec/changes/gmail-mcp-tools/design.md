@@ -90,6 +90,15 @@ Metadata fetch uses `format: "metadata"` with headers `From`, `To`,
 `Subject`, `Date`. Sender key is the lowercased address inside `<...>`
 when present, else the trimmed raw header, else `(unknown)`.
 
+Quota handling (observed live 2026-12-14, values per the Gmail API quota
+reference): the per-minute-per-user budget is 6,000 units; `messages.list`
+costs 5 and a metadata `messages.get` costs 20, so a 500-message audit
+needs ~10,000 units and cannot fit in one minute. `searchSummary`
+therefore charges each call against a minute-window budget and sleeps to
+the next window instead of spending failed calls, concurrency is 3 by
+default, and every operation wraps quota errors (403 quota / 429) in
+truncated exponential backoff per Google guidance.
+
 ### D4: One token file per account, loopback setup CLI
 
 Token resolution order per call: `GMAIL_TOKEN_JSON` env, then

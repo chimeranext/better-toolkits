@@ -445,7 +445,7 @@ server.addTool({
 server.addTool({
   name: "gmail_search_summary",
   description:
-    "Bounded mailbox audit for a query: pages message ids up to maxMessages, fetches metadata, and returns count, total sizeEstimate bytes, per-sender counts/sizes, largest messages, and the id list for review. Read-only; byte totals are estimates.",
+    "Bounded mailbox audit for a query: pages message ids up to maxMessages, fetches metadata, and returns count, total sizeEstimate bytes, per-sender counts/sizes, largest messages, and the id list for review. Read-only; byte totals are estimates. Calls are paced under the Gmail per-minute quota (6000 units/min/user; list=5, metadata get=20) with exponential backoff on quota errors, so large caps can take minutes.",
   parameters: z.object({
     q: z.string().optional().describe("Gmail search query (e.g. 'is:unread larger:5M', 'older_than:2y larger:5M')"),
     maxMessages: z.number().int().min(1).max(5000).optional().describe("How many messages to fetch at most (default 500, hard cap 5000)"),

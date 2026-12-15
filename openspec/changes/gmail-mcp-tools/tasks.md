@@ -5,6 +5,7 @@
 - [x] 1.1 Pure helpers: `extractSender(fromHeader)`, `summarizeMessages(entries)` (count, total bytes, by-sender, largest), `chunkIds(ids, size)`, `buildTrashBatches(ids)` (batchModify bodies), `resolveGmailTokenPath({account, env, tokensDir})`, `parseOAuthClient(json)` (installed shape)
 - [x] 1.2 Client factory `createGmailClient({account, env})` using `googleapis` OAuth2 + refresh token from the token file; missing files raise `UserError` naming the path and the setup command, with no secret values in the message
 - [x] 1.3 Operations over an injected client: `getProfile`, `listMessagesPage`, `getMessageMetadata`, `searchSummary` (bounded paging + metadata reduction), `trashMessages` (chunked batchModify, or per-message trash fallback if the installed client lacks batchModify — verify against installed types first)
+- [x] 1.4 Quota pacing and backoff (added after live dogfood hit `Units per minute per user`): minute-window budget in `searchSummary` (list=5, metadata get=20, limit 6000/min/user), truncated exponential backoff on quota errors in all operations, metadata concurrency 3
 
 ## 2. Server registration (`server.js`)
 

@@ -15,6 +15,10 @@ import {
   loadGmailToken,
   searchSummary,
   trashMessages,
+  isQuotaError,
+  withQuotaRetry,
+  createMinuteQuotaBudget,
+  QUOTA_COSTS,
 } from "../gmail.js";
 
 const TOKENS = join(tmpdir(), "google-gmail-test-tokens");
@@ -173,6 +177,89 @@ describe("searchSummary with a fake client", () => {
     assert.equal(s.count, 0);
     assert.deepEqual(s.ids, []);
     assert.equal(s.truncated, false);
+  });
+});
+
+describe("quota errors: detection, backoff, minute budget", () => {
+  const quotaErr = () =>
+    Object.assign(new Error("Quota exceeded for quota metric 'Total Query Cost'"), {
+      response: { status: 403, data: { error: { message: "Quota exceeded for quota metric 'Total Query Cost' and limit 'Units per minute per user'" } } },
+    });
+  it("detects 403-quota and 429, ignores other errors", () => {
+    assert.equal(isQuotaError(quotaErr()), true);
+    assert.equal(isQuotaError(Object.assign(new Error("slow down"), { code: 429 })), true);
+    assert.equal(isQuotaError(Object.assign(new Error("not found"), { code: 404 })), false);
+    assert.equal(isQuotaError(new Error("boom")), false);
+  });
+  it("retries quota errors with growing bounded delays, then succeeds", async () => {
+    let calls = 0;
+    const delays = [];
+    const out = await withQuotaRetry(
+      async () => {
+        calls += 1;
+        if (calls < 3) throw quotaErr();
+        return "ok";
+      },
+      { sleep: async (ms) => delays.push(ms), random: () => 0 },
+    );
+    assert.equal(out, "ok");
+    assert.equal(calls, 3);
+    assert.deepEqual(delays, [1000, 2000]);
+  });
+  it("does not retry non-quota errors", async () => {
+    let calls = 0;
+    await assert.rejects(
+      withQuotaRetry(
+        async () => {
+          calls += 1;
+          throw new Error("invalid id");
+        },
+        { sleep: async () => {} },
+      ),
+      /invalid id/,
+    );
+    assert.equal(calls, 1);
+  });
+  it("minute budget sleeps to the next window instead of overspending", async () => {
+    let now = 1_000_000;
+    const sleeps = [];
+    const budget = createMinuteQuotaBudget({
+      limitPerMinute: 50,
+      nowFn: () => now,
+      sleepFn: async (ms) => {
+        sleeps.push(ms);
+        now += ms;
+      },
+    });
+    await budget.acquire(QUOTA_COSTS.getMetadata); // 20
+    await budget.acquire(QUOTA_COSTS.getMetadata); // 40
+    assert.deepEqual(sleeps, []);
+    await budget.acquire(QUOTA_COSTS.getMetadata); // would hit 60 > 50: waits for reset
+    assert.equal(sleeps.length, 1);
+    assert.ok(sleeps[0] >= 60000 - 250);
+    assert.equal(budget.snapshot().used, 20);
+  });
+  it("searchSummary paces metadata fetches through an injected budget", async () => {
+    let now = 5_000_000;
+    const budget = createMinuteQuotaBudget({
+      limitPerMinute: 45, // list(5) + 2 gets(40) fit; the 3rd get waits a window
+      nowFn: () => now,
+      sleepFn: async (ms) => {
+        now += ms;
+      },
+    });
+    const { client, calls } = fakeClient({
+      pages: [{ messages: [{ id: "a" }, { id: "b" }, { id: "c" }], resultSizeEstimate: 3 }],
+      messages: {
+        a: rawMessage("a", 10, "s@x.com"),
+        b: rawMessage("b", 10, "s@x.com"),
+        c: rawMessage("c", 10, "s@x.com"),
+      },
+    });
+    const s = await searchSummary(client, { q: "is:unread", budget });
+    assert.equal(s.count, 3);
+    assert.equal(calls.get.length, 3);
+    assert.ok(now >= 5_000_000 + 60000); // crossed into a second window
   });
 });
 
