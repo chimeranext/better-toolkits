@@ -38,6 +38,10 @@ Vendor with `shared/bootstrap/scripts/sync-hooks-from-shared.sh`
 (Windows: `shared/bootstrap/scripts/sync-hooks-from-shared.ps1`, run via `pwsh -File …`).
 See [`docs/multi-harness-ssot.md`](docs/multi-harness-ssot.md).
 
+## Per-service MCP credentials (multi-workspace)
+
+Canonical map lives in `shared/bootstrap/agents/better.md` (SSOT, synced by `shared/bootstrap/scripts/sync-better-profile.sh`): Linear `~/.config/linear/credentials.toml`, Slack `~/.config/slack/tokens.toml`, Notion `~/.config/notion/credentials.toml` — flat TOML, one token per workspace alias plus optional `default`. Resolution: explicit `workspace` param → legacy env var → TOML `default`; unknown alias lists names only. Secrets never enter the repo, chat, or logs; users write tokens themselves (mode `0600`).
+
 ## Issue tracking for this monorepo
 
 `better-toolkits` is a public collaborative monorepo with GitHub Issues enabled

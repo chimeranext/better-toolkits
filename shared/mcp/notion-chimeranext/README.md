@@ -9,7 +9,7 @@ markdown con inventario de URLs.
 ## Requisito: token (una vez, 5 min)
 
 1. `notion.so/my-account/integrations` → New integration → Internal (`academy-fetch`).
-2. Guarda el secret `ntn_…` con `/secret-input` → `NOTION_API_KEY` en `mcp-secrets.env` (nunca en claro).
+2. Guarda el secret `ntn_…` en `~/.config/notion/credentials.toml` (alias por workspace + `default`, modo `0600`, nunca en claro en chat ni en el repo). Ver sección siguiente.
 3. En Notion: Share de cada página/DB a extraer → invita a la integration.
 
 ### Varios workspaces (mismo patrón que Linear/Slack)
@@ -27,6 +27,8 @@ vertivo = "ntn_…"
 Las tools aceptan `workspace`: `fetch_tree {root, workspace: "vertivo"}`.
 Resolución: parámetro `workspace` → `NOTION_API_KEY` del env → `default`
 del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
+SSOT de rutas por servicio: `shared/bootstrap/agents/better.md`
+(sección *Per-service MCP credential files*); resumen en el `AGENTS.md` raíz.
 
 ## OpenCode (server oficial del better-toolkits)
 
@@ -36,8 +38,7 @@ del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
     "servers": {
       "notion-chimeranext": {
         "type": "local",
-        "command": ["node", "/ABS/better-toolkits/shared/mcp/notion-chimeranext/server.js"],
-        "environment": { "NOTION_API_KEY": "{env:NOTION_API_KEY}" }
+        "command": ["node", "/ABS/better-toolkits/shared/mcp/notion-chimeranext/server.js"]
       }
     }
   }
