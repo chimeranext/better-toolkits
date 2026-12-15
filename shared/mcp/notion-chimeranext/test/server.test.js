@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseId, richText, renderBlock, fetchTree, resolveNotionKey, loadNotionCredentials } from "../server.js";
+import { parseId, richText, renderBlock, fetchTree, resolveNotionKey, loadNotionCredentials, contentAccessHint } from "../server.js";
 
 const FAKE = "ntn_dummy_env";
 const credFile = join(tmpdir(), "notion-creds-test.toml");
@@ -61,6 +61,47 @@ describe("resolveNotionKey — multi-workspace (credentials.toml)", () => {
     await fetchTree(ROOT, { maxDepth: 0, maxPages: 2, fetchFn: captureFetch, throttleMs: 0, workspace: "alpha" });
     assert.ok(seenAuth.length >= 2);
     assert.ok(seenAuth.every((a) => a === "Bearer ntn_dummy_alpha"));
+  });
+});
+
+describe("contentAccessHint — grant missing is an owner action with a direct URL", () => {
+  it("names the exact connection URL from an object_not_found payload", () => {
+    const hint = contentAccessHint(
+      JSON.stringify({ code: "object_not_found", additional_data: { integration_id: "43750e16-ac2f-81e1-9784-0027025075cf" } }),
+    );
+    assert.match(hint, /Content access is not granted/);
+    assert.match(hint, /developers\/connections\/43750e16-ac2f-81e1-9784-0027025075cf/);
+    assert.match(hint, /No API or CLI endpoint can grant it/);
+  });
+  it("falls back to the connections list without an integration id", () => {
+    const hint = contentAccessHint("404 object_not_found");
+    assert.match(hint, /developers\/connections → Content access/);
+  });
+  it("fetchTree on an inaccessible root fails with the grant hint (no silent generic error)", async () => {
+    process.env.NOTION_API_KEY = "test-dummy";
+    const ROOT = "d".repeat(32);
+    const denied = async () => ({
+      ok: false,
+      status: 404,
+      text: async () =>
+        JSON.stringify({
+          object: "error",
+          status: 404,
+          code: "object_not_found",
+          message: "Could not find database. Make sure the database is shared with your integration.",
+          additional_data: { integration_id: "43750e16-ac2f-81e1-9784-0027025075cf" },
+        }),
+    });
+    await assert.rejects(
+      fetchTree(ROOT, { maxDepth: 0, maxPages: 2, fetchFn: denied, throttleMs: 0 }),
+      (e) => {
+        assert.match(e.message, /neither an accessible page nor database/);
+        assert.match(e.message, /Content access is not granted/);
+        assert.match(e.message, /developers\/connections\/43750e16-ac2f-81e1-9784-0027025075cf/);
+        return true;
+      },
+    );
+    delete process.env.NOTION_API_KEY;
   });
 });
 
