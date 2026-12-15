@@ -31,12 +31,17 @@ mutations), [`docs/multi-harness-ssot.md`](docs/multi-harness-ssot.md).
 | BIB issue body (+ EARS on behavioral AC) | [`shared/hooks/bilingual/`](shared/hooks/bilingual/) + [`ears-lint.py`](shared/references/ears/scripts/ears-lint.py) | Claude / Cursor / OpenCode |
 | CvC ASD-STE100 commit prose | [`prose_gate.py`](shared/references/asd-ste100/scripts/prose_gate.py) + pre-commit `asd-ste100-commit-prose` | local `commit-msg` |
 | No deprecated shims | [`shared/scripts/lint/check_no_stale_deprecated_shims.py`](shared/scripts/lint/check_no_stale_deprecated_shims.py) | CI, pre-commit, pre-push, Cursor `beforeShellExecution` on `git commit` |
+| MCP status gate (commit + pre-push) | [`shared/scripts/check-mcp-status.sh`](shared/scripts/check-mcp-status.sh) | local commit + pre-push (dead local MCP server = Jidoka stop) |
 
 Renames of slash commands or bootstrap scripts are **clean-cut** — update references and delete the old path. Do not add “MOVED (shim)” commands or `exec` wrapper scripts. Policy: [`shared/references/engineering-standards/no-deprecated-agent-shims.md`](shared/references/engineering-standards/no-deprecated-agent-shims.md).
 
 Vendor with `shared/bootstrap/scripts/sync-hooks-from-shared.sh`
 (Windows: `shared/bootstrap/scripts/sync-hooks-from-shared.ps1`, run via `pwsh -File …`).
 See [`docs/multi-harness-ssot.md`](docs/multi-harness-ssot.md).
+
+## Per-service MCP credentials (multi-workspace)
+
+Canonical map lives in `shared/bootstrap/agents/better.md` (SSOT, synced by `shared/bootstrap/scripts/sync-better-profile.sh`): Linear `~/.config/linear/credentials.toml`, Slack `~/.config/slack/tokens.toml`, Notion `~/.config/notion/credentials.toml`, PostHog `~/.config/posthog/credentials.toml`, Stitch `~/.config/stitch/credentials.toml`, Ads `~/.config/ads/credentials.toml` — flat TOML, one token per workspace alias plus optional `default`. Google aliases live in `~/.config/google-workspace/remotes.toml` (secrets in rclone.conf) and Gmail tokens in `~/.config/google-workspace/gmail-tokens/<account>.json`. Related local TOMLs: Herdr `~/.config/herdr/config.toml`, Wrangler auth `~/.config/.wrangler/config/default.toml`. Resolution: explicit `workspace` param → legacy env var → TOML `default`; unknown alias lists names only. Secrets never enter the repo, chat, or logs; users write tokens themselves (mode `0600`).
 
 ## Issue tracking for this monorepo
 

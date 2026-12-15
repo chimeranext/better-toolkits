@@ -43,6 +43,7 @@ export function canonicalServers(opts = {}) {
     "ads-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
     },
 
@@ -50,6 +51,7 @@ export function canonicalServers(opts = {}) {
     "chrome-devtools-mcp": {
 
       type: "local",
+      pool: true,
       command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
       environment: {
         PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
@@ -63,6 +65,7 @@ export function canonicalServers(opts = {}) {
     "dart": {
 
       type: "local",
+      pool: true,
       command: [join(home, "flutter", "bin", "dart"), "mcp-server", "--force-roots-fallback"],
     },
     "deepwiki": {
@@ -73,28 +76,33 @@ export function canonicalServers(opts = {}) {
     "google-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
     },
     "linear-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
       environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
     },
     "notion-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
       environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
     },
     "open-ontologies": {
 
       type: "local",
+      pool: true,
       command: [join(home, ".local", "bin", "open-ontologies"), "serve"],
     },
     "posthog-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "posthog-chimeranext", "server.js")],
       environment: {
         POSTHOG_HOST: "{env:POSTHOG_HOST}",
@@ -105,12 +113,14 @@ export function canonicalServers(opts = {}) {
     "slack-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
       environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
     },
     "stitch-multi-workspace": {
 
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "stitch-chimeranext", "server.js")],
       environment: {
         STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",

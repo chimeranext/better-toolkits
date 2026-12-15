@@ -10,9 +10,15 @@
  *   - `Authorization: Bearer <token>` where token = `gcloud auth print-access-token`
  *   - `X-Goog-User-Project: <GCP_PROJECT_NUMBER>` for quota attribution
  *
- * Config comes only from env (never from config JSON, chat, or logs):
+ * Config comes from env or ~/.config/stitch/credentials.toml (never from
+ * config JSON in the repo, chat, or logs):
  *   - `STITCH_GCP_PROJECT` (GCP project NUMBER, for the X-Goog-User-Project header)
  *   - `STITCH_PROJECT_ID`   (Stitch project id, used as the default `projectId`)
+ * Multi-workspace: the TOML holds `<alias>_gcp_project` and
+ * `<alias>_project_id` per alias plus a `default` alias. Resolution:
+ * explicit `workspace` param -> env vars -> TOML default. The TOML
+ * stores project configuration only; the access token is still minted
+ * per call via gcloud and never persisted.
  *
  * The reference for the wire protocol is the vendored `fetch_stitch.sh`:
  * Stitch MCP is a JSON-RPC endpoint at `https://stitch.googleapis.com/mcp`
@@ -31,6 +37,9 @@
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 const API = "https://stitch.googleapis.com/mcp";
 const PROTOCOL_VERSION = "2024-11-05";
@@ -45,6 +54,71 @@ export function requireEnv(name) {
     throw new UserError(`${name} is not set in the server environment`);
   }
   return v.trim();
+}
+
+/**
+ * Multi-workspace project config: ~/.config/stitch/credentials.toml holds
+ * `<alias>_gcp_project` and `<alias>_project_id` per workspace plus a
+ * `default` alias. Resolution order: explicit `workspace` param ->
+ * STITCH_* env vars -> credentials.toml default. The file is flat
+ * key = "value" (no tables). Override the path with
+ * STITCH_CREDENTIALS_FILE (used by tests).
+ */
+export function credentialsFile() {
+  return (
+    process.env.STITCH_CREDENTIALS_FILE ||
+    join(homedir(), ".config", "stitch", "credentials.toml")
+  );
+}
+
+export function loadStitchCredentials(file = credentialsFile()) {
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
+    if (m) out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+/** Resolve {gcpProject, projectId?} for one workspace (see header). */
+export function resolveStitchConfig(workspace) {
+  const creds = loadStitchCredentials();
+  const names = [
+    ...new Set(
+      Object.keys(creds)
+        .filter((k) => k.endsWith("_gcp_project"))
+        .map((k) => k.slice(0, -"_gcp_project".length)),
+    ),
+  ];
+  if (workspace) {
+    if (!creds[`${workspace}_gcp_project`]) {
+      throw new UserError(
+        `Unknown Stitch workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
+      );
+    }
+    return {
+      gcpProject: creds[`${workspace}_gcp_project`],
+      projectId: creds[`${workspace}_project_id`] || undefined,
+    };
+  }
+  const envGcp = process.env.STITCH_GCP_PROJECT?.trim();
+  if (envGcp) {
+    return {
+      gcpProject: envGcp,
+      projectId: process.env.STITCH_PROJECT_ID?.trim() || undefined,
+    };
+  }
+  if (creds.default && creds[`${creds.default}_gcp_project`]) {
+    const alias = creds.default;
+    return {
+      gcpProject: creds[`${alias}_gcp_project`],
+      projectId: creds[`${alias}_project_id`] || undefined,
+    };
+  }
+  throw new UserError(
+    `STITCH_GCP_PROJECT is not set in the server environment and no default workspace exists in ${credentialsFile()}`,
+  );
 }
 
 /**
@@ -85,9 +159,9 @@ export function buildGetScreenRequest(projectId, screenId) {
  * Bearer token + X-Goog-User-Project headers. `fetchFn`/`tokenFn` are
  * injectable for tests.
  */
-export async function callStitch(body, { fetchFn = fetch, tokenFn = gcloudAccessToken } = {}) {
+export async function callStitch(body, { fetchFn = fetch, tokenFn = gcloudAccessToken, workspace } = {}) {
   const token = tokenFn();
-  const quotaProject = requireEnv("STITCH_GCP_PROJECT");
+  const quotaProject = resolveStitchConfig(workspace).gcpProject;
   const res = await fetchFn(API, {
     method: "POST",
     headers: {
@@ -130,25 +204,27 @@ export function extractScreenResult(rpc) {
   }
 }
 
-const server = new ViteMCP({ name: "stitch-chimeranext", version: "0.1.0" });
+const server = new ViteMCP({ name: "stitch-chimeranext", version: "0.2.0" });
 
 server.addTool({
   name: "get_screen",
   description:
-    "Fetch a Stitch design screen's assets (screenshot / HTML / CSS download URLs) from a Stitch project. Authenticates via gcloud OAuth (Bearer token + X-Goog-User-Project); no API key. Needs STITCH_GCP_PROJECT (GCP project number) and either STITCH_PROJECT_ID or an explicit projectId.",
+    "Fetch a Stitch design screen's assets (screenshot / HTML / CSS download URLs) from a Stitch project. Authenticates via gcloud OAuth (Bearer token + X-Goog-User-Project); no API key. Needs a GCP project number (STITCH_GCP_PROJECT env or a credentials.toml workspace) and either STITCH_PROJECT_ID, a workspace default, or an explicit projectId.",
   parameters: z.object({
     projectId: z
       .string()
       .optional()
-      .describe("Stitch project id (not the GCP project number); defaults to STITCH_PROJECT_ID env"),
+      .describe("Stitch project id (not the GCP project number); defaults to the workspace/env STITCH_PROJECT_ID"),
     screenId: z.string().describe("Stitch screen id to fetch"),
+    workspace: z.string().optional().describe("Stitch workspace alias from ~/.config/stitch/credentials.toml (default: env or toml default)"),
   }),
-  execute: async ({ projectId, screenId }) => {
-    const pid = projectId ?? process.env.STITCH_PROJECT_ID;
+  execute: async ({ projectId, screenId, workspace }) => {
+    const cfg = resolveStitchConfig(workspace);
+    const pid = projectId ?? cfg.projectId;
     if (!pid || !pid.trim()) {
       throw new UserError("STITCH_PROJECT_ID is not set and projectId was not provided");
     }
-    const rpc = await callStitch(buildGetScreenRequest(pid.trim(), screenId));
+    const rpc = await callStitch(buildGetScreenRequest(pid.trim(), screenId), { workspace });
     return {
       content: [{ type: "text", text: JSON.stringify(extractScreenResult(rpc), null, 2) }],
     };
