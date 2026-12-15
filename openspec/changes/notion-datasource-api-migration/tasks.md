@@ -7,16 +7,16 @@
 
 ## 2. Server migration (`shared/mcp/notion-chimeranext/server.js`)
 
-- [ ] 2.1 Set `VERSION` to `2025-09-03`
-- [ ] 2.2 Add `firstDataSourceId(db)`, `resolveDataSourceId(...)`, and `queryDataSource(...)`; rework `queryDb` to resolve then query (exported for tests)
-- [ ] 2.3 Pass the retrieved database from `fetchDatabase` into `queryDb`; keep `kindOf` probe unchanged
-- [ ] 2.4 Document the first-data-source rule in the `query_database` tool description; bump ViteMCP server version to `0.3.0`
+- [x] 2.1 Set `VERSION` to `2025-09-03`
+- [x] 2.2 Add `firstDataSourceId(db)`, `resolveDataSourceId(...)`, and `queryDataSource(...)`; rework `queryDb` to resolve then query (exported for tests)
+- [x] 2.3 Pass the retrieved database from `fetchDatabase` into `queryDb`; keep `kindOf` probe unchanged
+- [x] 2.4 Document the first-data-source rule in the `query_database` tool description; bump ViteMCP server version to `0.3.0`
 
 ## 3. Tests and version bump
 
-- [ ] 3.1 Add data source tests: resolve-then-query with version header, legacy path never called, first-of-two rule, cursor pagination, empty `data_sources` error, 404 hint, `fetch_tree` database root
-- [ ] 3.2 Bump `package.json` and `package-lock.json` root version entries `0.2.2` -> `0.3.0`
-- [ ] 3.3 Run `node --test test/` from the package folder; all pre-existing tests pass
+- [x] 3.1 Add data source tests: resolve-then-query with version header, legacy path never called, first-of-two rule, cursor pagination, empty `data_sources` error, 404 hint, `fetch_tree` database root
+- [x] 3.2 Bump `package.json` and `package-lock.json` root version entries `0.2.2` -> `0.3.0`
+- [x] 3.3 Run `node --test test/` from the package folder; all pre-existing tests pass
 
 ## 4. Evidence and commits
 

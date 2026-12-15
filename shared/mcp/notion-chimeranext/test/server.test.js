@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseId, richText, renderBlock, fetchTree, resolveNotionKey, loadNotionCredentials, contentAccessHint } from "../server.js";
+import { parseId, richText, renderBlock, fetchTree, resolveNotionKey, loadNotionCredentials, contentAccessHint, firstDataSourceId, queryDb } from "../server.js";
 
 const FAKE = "ntn_dummy_env";
 const credFile = join(tmpdir(), "notion-creds-test.toml");
@@ -183,5 +183,145 @@ describe("fetchTree (mocked API)", () => {
     assert.ok(tree.pages[0].markdown.includes("[https://example.com/guide](https://example.com/guide)"));
     assert.ok(tree.pages[1].markdown.includes("hello"));
     delete process.env.NOTION_API_KEY;
+  });
+});
+
+describe("queryDb — data source resolution (API 2025-09-03)", () => {
+  const DB = "e".repeat(32);
+  const DS1 = "f".repeat(32);
+  const DS2 = "1".repeat(32);
+  const ROW1 = "2".repeat(32);
+  const ROW2 = "3".repeat(32);
+  const INTEGRATION = "43750e16-ac2f-81e1-9784-0027025075cf";
+  const row = (id, title) => ({
+    object: "page", id,
+    properties: { Name: { type: "title", title: [{ plain_text: title }] } },
+  });
+  const dbObj = (data_sources) => ({
+    object: "database", id: DB,
+    title: [{ plain_text: "Tasks" }],
+    data_sources,
+  });
+  const notFound = () => ({
+    ok: false, status: 404,
+    text: async () => JSON.stringify({
+      object: "error", status: 404, code: "object_not_found",
+      message: "Could not find database. Make sure the database is shared with your integration.",
+      additional_data: { integration_id: INTEGRATION },
+    }),
+  });
+
+  // handlers: map "METHOD /path" -> response object | () => response | {status:404}
+  function makeFetch(handlers) {
+    const calls = [];
+    const fetchFn = async (url, init = {}) => {
+      const path = new URL(url).pathname;
+      const body = init.body ? JSON.parse(init.body) : undefined;
+      calls.push({ path, method: init.method ?? "GET", version: init.headers?.["Notion-Version"], body });
+      const handler = handlers[`${calls[calls.length - 1].method} ${path}`];
+      assert.ok(handler, `unexpected request: ${init.method ?? "GET"} ${path}`);
+      const res = typeof handler === "function" ? handler(body) : handler;
+      if (res?.status === 404) return notFound();
+      return { ok: true, json: async () => res };
+    };
+    return { fetchFn, calls };
+  }
+
+  beforeEach(() => { process.env.NOTION_API_KEY = "test-dummy"; });
+  afterEach(() => { delete process.env.NOTION_API_KEY; });
+
+  it("firstDataSourceId returns the first entry id and throws on empty/missing", () => {
+    assert.equal(firstDataSourceId(dbObj([{ id: DS1, name: "A" }, { id: DS2, name: "B" }])), DS1);
+    assert.throws(() => firstDataSourceId(dbObj([])), /has no data sources to query/);
+    assert.throws(() => firstDataSourceId({ object: "database", id: DB }), /has no data sources to query/);
+  });
+
+  it("resolves via retrieve database, then queries the data source — never the legacy path", async () => {
+    const { fetchFn, calls } = makeFetch({
+      [`GET /v1/databases/${DB}`]: dbObj([{ id: DS1, name: "Tasks" }]),
+      [`POST /v1/data_sources/${DS1}/query`]: { results: [row(ROW1, "One")], has_more: false, next_cursor: null },
+    });
+    const rows = await queryDb(DB, fetchFn, 0, undefined);
+    assert.deepEqual(rows.map((r) => r.id), [ROW1]);
+    assert.deepEqual(calls.map((c) => `${c.method} ${c.path}`), [
+      `GET /v1/databases/${DB}`,
+      `POST /v1/data_sources/${DS1}/query`,
+    ]);
+    assert.ok(calls.every((c) => c.version === "2025-09-03"));
+    assert.ok(!calls.some((c) => c.path === `/v1/databases/${DB}/query`));
+    assert.equal(calls[1].body.page_size, 100);
+  });
+
+  it("multi-source database queries only the first data source", async () => {
+    const { fetchFn, calls } = makeFetch({
+      [`GET /v1/databases/${DB}`]: dbObj([{ id: DS1, name: "A" }, { id: DS2, name: "B" }]),
+      [`POST /v1/data_sources/${DS1}/query`]: { results: [row(ROW1, "One")], has_more: false, next_cursor: null },
+    });
+    const rows = await queryDb(DB, fetchFn, 0, undefined);
+    assert.deepEqual(rows.map((r) => r.id), [ROW1]);
+    assert.ok(!calls.some((c) => c.path === `/v1/data_sources/${DS2}/query`));
+  });
+
+  it("paginates the data source query with start_cursor on the same data source", async () => {
+    const { fetchFn, calls } = makeFetch({
+      [`GET /v1/databases/${DB}`]: dbObj([{ id: DS1, name: "Tasks" }]),
+      [`POST /v1/data_sources/${DS1}/query`]: (body) =>
+        body.start_cursor === "cursor2"
+          ? { results: [row(ROW2, "Two")], has_more: false, next_cursor: null }
+          : { results: [row(ROW1, "One")], has_more: true, next_cursor: "cursor2" },
+    });
+    const rows = await queryDb(DB, fetchFn, 0, undefined);
+    assert.deepEqual(rows.map((r) => r.id), [ROW1, ROW2]);
+    const posts = calls.filter((c) => c.method === "POST");
+    assert.equal(posts.length, 2);
+    assert.equal(posts[1].body.start_cursor, "cursor2");
+    assert.ok(posts.every((c) => c.path === `/v1/data_sources/${DS1}/query`));
+  });
+
+  it("empty data_sources fails naming the database and issues no query", async () => {
+    const { fetchFn, calls } = makeFetch({
+      [`GET /v1/databases/${DB}`]: dbObj([]),
+    });
+    await assert.rejects(queryDb(DB, fetchFn, 0, undefined), (e) => {
+      assert.match(e.message, /has no data sources to query/);
+      assert.ok(e.message.includes(DB));
+      return true;
+    });
+    assert.deepEqual(calls.map((c) => c.method), ["GET"]);
+  });
+
+  it("404 on resolve keeps the content-access hint with the exact connection URL", async () => {
+    const { fetchFn } = makeFetch({
+      [`GET /v1/databases/${DB}`]: { status: 404 },
+    });
+    await assert.rejects(queryDb(DB, fetchFn, 0, undefined), (e) => {
+      assert.match(e.message, /Content access is not granted/);
+      assert.ok(e.message.includes(`/developers/connections/${INTEGRATION}`));
+      return true;
+    });
+  });
+
+  it("404 on the data source query keeps the content-access hint", async () => {
+    const { fetchFn } = makeFetch({
+      [`GET /v1/databases/${DB}`]: dbObj([{ id: DS1, name: "Tasks" }]),
+      [`POST /v1/data_sources/${DS1}/query`]: { status: 404 },
+    });
+    await assert.rejects(queryDb(DB, fetchFn, 0, undefined), /Content access is not granted/);
+  });
+
+  it("fetchTree on a database root lists rows from the data source query", async () => {
+    const { fetchFn, calls } = makeFetch({
+      [`GET /v1/pages/${DB}`]: { status: 404 },
+      [`GET /v1/databases/${DB}`]: dbObj([{ id: DS1, name: "Tasks" }]),
+      [`POST /v1/data_sources/${DS1}/query`]: { results: [row(ROW1, "One"), row(ROW2, "Two")], has_more: false, next_cursor: null },
+    });
+    const tree = await fetchTree(DB, { maxDepth: 0, maxPages: 10, fetchFn, throttleMs: 0 });
+    assert.equal(tree.pages.length, 1);
+    assert.equal(tree.pages[0].title, "Tasks");
+    assert.ok(tree.pages[0].markdown.includes("- [One]("));
+    assert.ok(tree.pages[0].markdown.includes("- [Two]("));
+    assert.ok(calls.some((c) => c.path === `/v1/data_sources/${DS1}/query`));
+    assert.ok(!calls.some((c) => c.path === `/v1/databases/${DB}/query`));
+    assert.ok(calls.every((c) => c.version === "2025-09-03"));
   });
 });
