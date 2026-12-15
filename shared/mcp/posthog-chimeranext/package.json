@@ -1,7 +1,7 @@
 {
   "name": "@chimeranext/posthog-chimeranext-mcp",
-  "version": "0.1.0",
-  "description": "Local, stateless ViteMCP server (stdio) that queries a self-hosted PostHog instance (insights/funnel/retention) over POSTHOG_HOST — no cloud MCP, no embedded secrets.",
+  "version": "0.2.0",
+  "description": "Local, stateless ViteMCP server (stdio) that queries a self-hosted PostHog instance (insights/funnel/retention) over POSTHOG_HOST \u2014 no cloud MCP, no embedded secrets.",
   "type": "module",
   "bin": {
     "posthog-chimeranext-mcp": "./server.js"

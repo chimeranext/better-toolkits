@@ -280,13 +280,14 @@ paths. Server code also defaults to these paths; keep both in sync.
 | Linear | `~/.config/linear/credentials.toml` | `LINEAR_CREDENTIALS_FILE` | `LINEAR_API_KEY` |
 | Slack | `~/.config/slack/tokens.toml` | `SLACK_TOKENS_FILE` | `SLACK_BOT_TOKEN` |
 | Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
+| PostHog | `~/.config/posthog/credentials.toml` (`<alias>`, `<alias>_host`, `<alias>_project_id`) | `POSTHOG_CREDENTIALS_FILE` | `POSTHOG_PERSONAL_API_KEY` (+HOST/PROJECT_ID) |
+| Stitch | `~/.config/stitch/credentials.toml` (`<alias>_gcp_project`, `<alias>_project_id`; token minted via gcloud per call) | `STITCH_CREDENTIALS_FILE` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` |
 | Google Drive (aliases) | `~/.config/google-workspace/remotes.toml` (alias map only; secrets stay in rclone.conf sections) | `RCLONE_REMOTE` / `RCLONE_CONFIG` | — |
 | Google Gmail | `~/.config/google-workspace/gmail-tokens/<account>.json` | `GMAIL_TOKEN_JSON` / `GMAIL_TOKENS_DIR` | — |
 
-Env-only or per-call services (no credential file by design): PostHog
-(`POSTHOG_PERSONAL_API_KEY` + host/project env), Stitch (gcloud OAuth
-token; `STITCH_GCP_PROJECT` + `STITCH_PROJECT_ID` env), Ads
-(per-call `credentials` parameter, never stored).
+Ads is the remaining per-call exception: its tools take a
+`credentials` parameter (never stored server-side) and have no
+credential file by design.
 Related local TOML configs agents should know: Herdr agent terminals
 (`~/.config/herdr/config.toml`) and Wrangler Cloudflare auth
 (`~/.config/.wrangler/config/default.toml`, holds OAuth tokens —
