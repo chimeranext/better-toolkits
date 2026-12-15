@@ -16,11 +16,11 @@
 
 ## 3. Transport skills
 
-- [ ] 3.1 Write protocol and SSS shim for `transport-plan-routes`.
-- [ ] 3.2 Write protocol and SSS shim for `freight-calculate-costs`.
-- [ ] 3.3 Write protocol and SSS shim for `fleet-monitor-kpis`.
-- [ ] 3.4 Write protocol and SSS shim for `transport-measure-kpis`.
-- [ ] 3.5 Add the four names to the toolkit `package.json` catalog.
+- [x] 3.1 Write protocol and SSS shim for `transport-plan-routes`.
+- [x] 3.2 Write protocol and SSS shim for `freight-calculate-costs`.
+- [x] 3.3 Write protocol and SSS shim for `fleet-monitor-kpis`.
+- [x] 3.4 Write protocol and SSS shim for `transport-measure-kpis`.
+- [x] 3.5 Add the four names to the toolkit `package.json` catalog.
 
 ## 4. Lean logistics skills
 
