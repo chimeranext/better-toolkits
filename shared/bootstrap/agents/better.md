@@ -308,6 +308,17 @@ Google workspace servers use different stores by design: Drive
 credentials stay in the rclone config, and Gmail tokens stay in
 `~/.config/google-workspace/gmail-tokens/<account>.json`.
 
+Local MCP processes spawn per session directory and are not
+auto-respawned by `opencode reload`: a dead server lazy-reconnects
+on its next tool call only when its resolved command works, or via
+`/mcps` reconnect / a fresh session. Canonical local registrations
+set `pool: true`, so one shared process serves every directory on
+the machine. After any MCP or config change, and before pushing,
+run `bash shared/scripts/check-mcp-status.sh` (also wired as a
+local pre-push hook): any `Error` line is a Jidoka stop — fix the
+resolution source first, never paper over it with symlinks or
+retries against a broken command.
+
 ### When a CI check fails
 
 Do not guess at the cause. Run `/explain <failing-check>` (e.g. `/explain
