@@ -458,7 +458,7 @@
     {
       "name": "schematics-pcb-design-toolkit",
       "description": "Schematic capture and PCB layout toolkit for hardware/IoT startups \u2014 KiCad project structure, design rules, layout guidelines, ERC/DRC, manufacturing outputs, and netlist diff.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./toolkits/schematics-pcb-design-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -707,7 +707,7 @@
     {
       "name": "content-creator-toolkit",
       "description": "Recorded/post content production: creative ideation, animation reels without footage, clipping long recordings to verticals, video editing, and photo editing as operator/protocol skills over external tools.",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "source": "./toolkits/content-creator-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
