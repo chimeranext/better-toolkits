@@ -132,7 +132,7 @@ herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
 
 # 2. worker TUI in that tab root pane; native flags after `--`
 herdr agent start fix-loops --kind opencode --pane <root_pane_id> -- \
-  --dangerously-skip-permissions "<subordinate>"
+  --standalone --auto --prompt "<subordinate>"
 herdr agent start audit-auth --kind codex --pane <root_pane_id> -- --yolo
 ```
 
@@ -401,6 +401,25 @@ See [`subagents-harness-capabilities.md`](../subagents-harness-capabilities.md),
 a harness-agnostic matrix (subagents, cross-session messaging, worktrees
 `.agents/worktrees`, workflows, channels). The worktree convention is
 `.agents/worktrees`.
+
+## Model selection
+
+Choose a worker model from the owner ranking before dispatch.
+
+- Sources, in precedence order: `~/.agents/llm-providers.toml`
+  (`[models] ranking`, personal) then `config.toml` at the repo root
+  (`[models] ranking`, team default).
+- Each entry names the serving provider alias and that provider's native
+  model id. The first entry that resolves wins. A model served by two
+  providers is two entries.
+- Resolve credentials by the provider's `api_key_env` name. Never print
+  the value.
+- Pass the chosen model through the harness configuration or its
+  documented model flag. Do not invent a flag.
+- If no entry resolves, stop and report. Do not silently fall back to
+  another model.
+- Validate the model id against the provider catalog at use time:
+  upstream ids drift.
 
 ## References
 

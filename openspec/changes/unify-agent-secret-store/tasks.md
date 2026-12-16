@@ -25,3 +25,9 @@ Change slug: `unify-agent-secret-store`. No GitHub issue linked.
 - [x] 4.1 Add OpenSpec change files and capability spec.
 - [x] 4.2 Run CLI tests, Heimdall tests, loader selftest, OpenSpec validate, prose gate, and SSS shim check; record evidence.
 - [x] 4.3 Remove the subordinate contract file before the final commit.
+
+## 5. Same-PR hotfixes (owner request, 2026-12-15)
+
+- [x] 5.1 Fix `shared/scripts/llm-providers.py` for the CI Python gate (`flake8` E203 removed via `removeprefix`, `black` applied; `mypy` clean).
+- [x] 5.2 Extend `shared/references/conventions/language/python.md` with the lint/type baseline (blocking flake8 + mypy, advisory black + ruff, E203 policy, no local hook yet).
+- [x] 5.3 Add a "Model selection" section to `subagents-opencode`, `subagents-claude`, `subagents-cursor`, and `parallel-subagents` protocols, and replace the stale `--dangerously-skip-permissions` boot example with `--standalone --auto --prompt`.

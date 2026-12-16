@@ -12,6 +12,7 @@ Subcommands:
   run --    load secrets + non-secret values and execute a command
   selftest  run temporary-fixture checks (exit 0 only when all pass)
 """
+
 from __future__ import annotations
 
 import os
@@ -192,7 +193,9 @@ def load_config(path: Path | str | None = None) -> Config:
                 raise ConfigError(
                     f"provider '{alias}': base_url must start with http:// or https://"
                 )
-        providers[alias] = Provider(alias=alias, base_url=base_url, api_key_env=api_key_env)
+        providers[alias] = Provider(
+            alias=alias, base_url=base_url, api_key_env=api_key_env
+        )
 
     ranking_raw = models.get("ranking", [])
     if not isinstance(ranking_raw, list):
@@ -259,7 +262,7 @@ def parse_secrets_env(path: Path) -> dict[str, str]:
         if not line or line.startswith("#"):
             continue
         if line.startswith("export "):
-            line = line[len("export ") :].lstrip()
+            line = line.removeprefix("export ").lstrip()
         if "=" not in line:
             continue
         key, _, value = line.partition("=")
@@ -378,7 +381,9 @@ def run_selftest() -> int:
     with tempfile.TemporaryDirectory(prefix="llm-providers-selftest-") as tmp:
         root = Path(tmp)
         env_path = root / "secrets.env"
-        env_path.write_text("export OPENROUTER_API_KEY=selftest-secret\n", encoding="utf-8")
+        env_path.write_text(
+            "export OPENROUTER_API_KEY=selftest-secret\n", encoding="utf-8"
+        )
         os.chmod(env_path, 0o600)
 
         def write_cfg(name: str, text: str) -> Path:
@@ -411,7 +416,9 @@ def run_selftest() -> int:
             results.append(("missing env_path", False, str(exc)))
 
         bad_mode_env = root / "bad-mode.env"
-        bad_mode_env.write_text("export OPENROUTER_API_KEY=selftest-secret\n", encoding="utf-8")
+        bad_mode_env.write_text(
+            "export OPENROUTER_API_KEY=selftest-secret\n", encoding="utf-8"
+        )
         os.chmod(bad_mode_env, 0o644)
         bad_mode_cfg = write_cfg("bad-mode", _fixture_valid(bad_mode_env))
         try:

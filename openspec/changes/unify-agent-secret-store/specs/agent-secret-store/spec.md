@@ -120,3 +120,13 @@ the manual host migration steps.
 #### Scenario: Protocol carries host migration steps
 - **WHEN** the owner follows the protocol
 - **THEN** the steps move values to `~/.agents/secrets.env` without printing them and update rc source lines to the full path
+
+### Requirement: Subagent dispatch consumes the ranking
+The subagent protocols SHALL read the ranking from
+`~/.agents/llm-providers.toml` first and the repo `config.toml` second,
+SHALL choose the first entry whose provider credentials resolve, and SHALL
+stop and report when none resolves. They SHALL NOT print a credential value.
+
+#### Scenario: No credential resolves
+- **WHEN** no ranked provider has a resolvable credential
+- **THEN** dispatch stops with a report and no worker starts on a different model

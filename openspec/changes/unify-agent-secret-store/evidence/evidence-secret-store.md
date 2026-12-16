@@ -135,3 +135,17 @@ No secret values and no invented throughput values are present.
   in `shared/bootstrap/references/agent-secret-store/protocol.md`.
 - Root marketplace version was not modified (out of scope).
 - No push was run.
+
+## Same-PR hotfixes (controller, 2026-12-15)
+
+Owner ruling: the code-conventions gap and the model-selection docs belong in this PR, not a new change.
+
+| Command | Result |
+|---|---|
+| `flake8 shared/scripts/llm-providers.py` (before) | FAIL E203 at the `export ` slice |
+| `black shared/scripts/llm-providers.py` | reformatted |
+| `flake8 …` (after) | exit 0 |
+| `uvx mypy …` | Success: no issues found |
+| `python3 … selftest` | 4/4 passed |
+
+Files added by the hotfix: the lint baseline in `language/python.md`, the "Model selection" section in four subagent protocols, and the corrected OpenCode boot example (`--standalone --auto --prompt`).
