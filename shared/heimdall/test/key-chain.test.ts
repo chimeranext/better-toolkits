@@ -359,6 +359,44 @@ test("resolveNvidiaKey: en prod lee la decorada PROD del mismo archivo", async (
   expect(key).toBe("nvapi-prod")
 })
 
+test("resolveNvidiaKey: archivo de usuario sin NVIDIA cae a la env key", async () => {
+  const home = freshDir()
+  const agentsDir = join(home, ".agents")
+  require("node:fs").mkdirSync(agentsDir, { recursive: true })
+  const f = join(agentsDir, ".heimdall.env")
+  writeFileSync(f, "OPENROUTER_API_KEY=or-solo-otra-key\n")
+  require("node:fs").chmodSync(f, 0o600)
+  const key = await resolveNvidiaKey({
+    env: "staging",
+    overrideEnv: { NVIDIA_API_KEY: "nvapi-from-env" },
+    cwd: freshRepo(),
+    checkIgnored: async () => true,
+    platform: "linux",
+    homeDir: home,
+  })
+  expect(key).toBe("nvapi-from-env")
+})
+
+test("resolveNvidiaKey: archivo de usuario sin NVIDIA cae al archivo del repo", async () => {
+  const dir = freshRepo()
+  writeFileSync(join(dir, HEIMDALL_ENV_BASENAME), "NVIDIA_API_KEY=nvapi-repo\n")
+  const home = freshDir()
+  const agentsDir = join(home, ".agents")
+  require("node:fs").mkdirSync(agentsDir, { recursive: true })
+  const f = join(agentsDir, ".heimdall.env")
+  writeFileSync(f, "OPENROUTER_API_KEY=or-solo-otra-key\n")
+  require("node:fs").chmodSync(f, 0o600)
+  const key = await resolveNvidiaKey({
+    env: "staging",
+    overrideEnv: {},
+    cwd: dir,
+    checkIgnored: async () => true,
+    platform: "linux",
+    homeDir: home,
+  })
+  expect(key).toBe("nvapi-repo")
+})
+
 test("resolveNvidiaKey: REHÚSA ~/.agents/.heimdall.env permisivo aunque tenga key", async () => {
   const home = freshDir()
   const agentsDir = join(home, ".agents")

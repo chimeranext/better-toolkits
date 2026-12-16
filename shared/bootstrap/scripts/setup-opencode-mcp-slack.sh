@@ -21,7 +21,7 @@
 set -euo pipefail
 
 SECRET_NAME="SLACK_MCP_CLIENT_SECRET"
-USER_ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/mcp-secrets.env"
+USER_ENV_FILE="$HOME/.agents/secrets.env"
 SYSTEM_ENV_FILE="/etc/profile.d/opencode-mcp.sh"
 SYSTEM_MODE=0
 WITH_CLIENT_ID=0
@@ -171,9 +171,10 @@ persist_user() {
   mv "$USER_ENV_FILE.tmp" "$USER_ENV_FILE"
   printf 'Guardado en %s (mode 0600).\n' "$USER_ENV_FILE"
 
-  # Auto-source desde la shell interactiva (idempotente).
+  # Auto-source desde la shell interactiva (idempotente). Detecta el path
+  # completo para no confundir mcp-secrets.env con secrets.env.
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
-    if [ -f "$rc" ] && ! grep -qF "mcp-secrets.env" "$rc"; then
+    if [ -f "$rc" ] && ! grep -qF "$USER_ENV_FILE" "$rc"; then
       printf '\n# OpenCode MCP secrets (ver better-toolkits: opencode-mcp-config)\n[ -f "%s" ] && source "%s"\n' \
         "$USER_ENV_FILE" "$USER_ENV_FILE" >> "$rc"
       printf 'Agregado source en %s.\n' "$rc"

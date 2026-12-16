@@ -338,11 +338,13 @@ export function isOwnerOnly(
  * Resuelve la NIM key con la precedencia documentada:
  *   1. El archivo de usuario `~/.agents/` (ver `agentsKeyFile`), SIEMPRE que
  *      pase el guardrail solo-dueno (`isOwnerOnly`). Si existe pero está
- *      permisivo, REHÚSA y aborta con guía de chmod.
+ *      permisivo, REHÚSA y aborta con guía de chmod. Si pasa el guardrail pero
+ *      no trae key NVIDIA, continúa al siguiente scope.
  *   2. El archivo `.heimdall.env` en la raíz del repo que contiene el cwd
  *      (project scope), SIEMPRE que `git check-ignore` confirme que está
  *      ignorado. Si existe pero NO está ignorado, REHÚSA y aborta (no filtramos
- *      la key por un archivo que podría terminar commiteado).
+ *      la key por un archivo que podría terminar commiteado). Si no trae key
+ *      NVIDIA, continúa al env.
  *   3. `process.env.NVIDIA_API_KEY` (o `overrideEnv` inyectado en tests) si está.
  *   4. Si nada de lo anterior, `failMissingNvidiaKey`.
  *
@@ -384,9 +386,8 @@ export async function resolveNvidiaKey(opts: {
     const vars = parseEnvFile(readFileSync(agentsFile, "utf8"))
     const key = pickNvidiaKeyForEnv(vars, opts.env)
     if (key) return key
-    fail(
-      `${agentsFile} existe pero no contiene ${opts.env === "prod" ? "NVIDIA_API_KEY_PUBLIC_PROD ni " : "NVIDIA_API_KEY_INTERNAL_STAGING ni "}NVIDIA_API_KEY con valor.`,
-    )
+    // El archivo de usuario puede traer solo otras keys (por ejemplo
+    // OPENROUTER_API_KEY): sin key NVIDIA sigue al project scope y al env.
   }
 
   // 2. Archivo .heimdall.env en la raíz del repo (project scope).
@@ -402,9 +403,7 @@ export async function resolveNvidiaKey(opts: {
     const vars = parseEnvFile(readFileSync(filePath, "utf8"))
     const key = pickNvidiaKeyForEnv(vars, opts.env)
     if (key) return key
-    fail(
-      `${filePath} existe pero no contiene ${opts.env === "prod" ? "NVIDIA_API_KEY_PUBLIC_PROD ni " : "NVIDIA_API_KEY_INTERNAL_STAGING ni "}NVIDIA_API_KEY con valor.`,
-    )
+    // Sin key NVIDIA en el archivo del repo: sigue al env.
   }
 
   // 3. Variable de entorno.
