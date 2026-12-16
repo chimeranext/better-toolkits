@@ -14,7 +14,7 @@ This skill provides machine-readable ingestion of Notion self-study guide databa
 
 ## Usage
 
-This skill enables Notion-content ingestion for agents operating across Claude Code, Cursor, and OpenCode. Runs the shared pipeline (`notion-batch` MCP + `scripts/notion-enrich.py`); protocol SSOT is `references/logistics-import/protocol.md`.
+This skill enables Notion-content ingestion for agents operating across Claude Code, Cursor, and OpenCode. Runs the shared pipeline (`notion-multi-workspace` MCP + `scripts/notion-enrich.py`); protocol SSOT is `references/logistics-import/protocol.md`.
 
 ## Authentication
 

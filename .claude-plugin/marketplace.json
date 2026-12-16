@@ -433,7 +433,7 @@
     {
       "name": "logistics-toolkit",
       "description": "Supply chain / import toolkit for LATAM \u2014 procurement (P2P, SRM, Kraljic), customs regimes, import documents, INCOTERMS 2020, free trade agreements, and inventory management. Notion-agnostic ingestion.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./toolkits/logistics-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -458,7 +458,7 @@
     {
       "name": "schematics-pcb-design-toolkit",
       "description": "Schematic capture and PCB layout toolkit for hardware/IoT startups \u2014 KiCad project structure, design rules, layout guidelines, ERC/DRC, manufacturing outputs, and netlist diff.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": "./toolkits/schematics-pcb-design-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
