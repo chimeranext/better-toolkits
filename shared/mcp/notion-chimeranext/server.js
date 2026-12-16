@@ -32,7 +32,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 const API = "https://api.notion.com/v1";
-const VERSION = "2022-06-28";
+// Notion API 2025-09-03: databases are containers; rows live in a data source.
+const VERSION = "2025-09-03";
 
 /**
  * Multi-workspace credentials: ~/.config/notion/credentials.toml holds one
@@ -149,8 +150,30 @@ async function listChildren(blockId, fetchFn, throttleMs, workspace) {
   return items;
 }
 
-async function queryDb(dbId, fetchFn, throttleMs, workspace) {
-  return paged(`/databases/${dbId}/query`, { page_size: 100 }, fetchFn, throttleMs, workspace);
+/** First data source id of a retrieved database (2025-09-03 shape). */
+export function firstDataSourceId(db) {
+  const id = db?.data_sources?.[0]?.id;
+  if (!id) throw new Error(`database ${db?.id ?? "(unknown)"} has no data sources to query`);
+  return id;
+}
+
+async function resolveDataSourceId(dbId, fetchFn, throttleMs, workspace) {
+  await sleep(throttleMs);
+  const db = await api(`/databases/${dbId}`, {}, fetchFn, workspace);
+  return firstDataSourceId(db);
+}
+
+async function queryDataSource(dsId, fetchFn, throttleMs, workspace) {
+  return paged(`/data_sources/${dsId}/query`, { page_size: 100 }, fetchFn, throttleMs, workspace);
+}
+
+/**
+ * Rows of a database via its first data source (2025-09-03).
+ * Pass the already-retrieved `db` to skip the resolve call.
+ */
+export async function queryDb(dbId, fetchFn, throttleMs, workspace, db) {
+  const dsId = db ? firstDataSourceId(db) : await resolveDataSourceId(dbId, fetchFn, throttleMs, workspace);
+  return queryDataSource(dsId, fetchFn, throttleMs, workspace);
 }
 
 /** Rich text array → markdown, links verbatim, annotations preserved. */
@@ -302,7 +325,7 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
     await sleep(throttleMs);
     const db = await api(`/databases/${id}`, {}, fetchFn, workspace);
     const title = richText(db.title ?? []);
-    const rows = await queryDb(id, fetchFn, throttleMs, workspace);
+    const rows = await queryDb(id, fetchFn, throttleMs, workspace, db);
     const lines = [`# ${title || "database"}`, ``, `> source: ${pageUrl(id)} · rows: ${rows.length}`, ``];
     for (const r of rows) {
       const t = pageTitle(r);
@@ -344,7 +367,7 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
 // via closure. They reference `queue` declared above — kept as module pattern
 // (single-flight per call since state is per-invocation).
 
-const server = new ViteMCP({ name: "notion-multi-workspace", version: "0.2.2" });
+const server = new ViteMCP({ name: "notion-multi-workspace", version: "0.3.0" });
 
 server.addTool({
   name: "fetch_tree",
@@ -366,7 +389,7 @@ server.addTool({
 
 server.addTool({
   name: "query_database",
-  description: "Flat rows (title + URL + raw properties) for one Notion database. No recursion.",
+  description: "Flat rows (title + URL + raw properties) for one Notion database. No recursion. Multi-source databases return only the first data source (order returned by retrieve database).",
   parameters: z.object({
     database: z.string().describe("Database URL or id"),
     workspace: z.string().optional().describe("Notion workspace alias from ~/.config/notion/credentials.toml (default: NOTION_API_KEY env or toml default)"),
