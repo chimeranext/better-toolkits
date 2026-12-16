@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "better-toolkits-bootstrap",
-      "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: npx @chimeranext/better-toolkits setup.",
+      "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor.",
       "version": "0.3.8",
       "source": "./shared/bootstrap",
       "category": "workflow",
