@@ -31,6 +31,17 @@ permissions. Part R reports `no-enforced`/`GAP` when it cannot activate protecti
 
 ## Part L — Local (dev machine)
 
+## Adapters
+
+Four harness adapters ship under `adapters/`:
+
+| Harness | Adapter file | Main configuration surfaces |
+| --- | --- | --- |
+| Claude Code | [`setup-claude.md`](adapters/setup-claude.md) | Claude marketplace plugins plus `hooks/hooks.json` |
+| Cursor | [`setup-cursor.md`](adapters/setup-cursor.md) | Cursor marketplace plugins plus `~/.cursor/hooks.json` |
+| OpenCode | [`setup-opencode.md`](adapters/setup-opencode.md) | `~/.config/opencode/opencode.json(c)` and discovery plugins |
+| Pi | [`setup-pi.md`](adapters/setup-pi.md) | `~/.pi/agent/settings.json`, `~/.pi/agent/mcp.json`, and `~/.agents/skills` |
+
 ## Phase 1 — Detect harness
 
 Infer active harness(es) from context:
@@ -40,8 +51,9 @@ Infer active harness(es) from context:
 | Cursor workspace, `.cursor/` present | **cursor** |
 | `CLAUDE_PLUGIN_ROOT`, Claude Code session | **claude** |
 | User invoked CLI or `opencode.jsonc` context | **opencode** |
+| `PI_CODING_AGENT=true`, `PI_CODING_AGENT_DIR`, or `~/.pi/agent/` context | **pi** |
 
-If `$ARGUMENTS` names a harness (`cursor`, `claude`, `opencode`), use only that adapter.
+If `$ARGUMENTS` names a harness (`cursor`, `claude`, `opencode`, `pi`), use only that adapter.
 Otherwise run all detected adapters.
 
 Load the matching adapter(s) from `adapters/setup-{harness}.md` (e.g. `setup-cursor.md`).
@@ -278,7 +290,7 @@ standard lives in `index.md`.
 
 The setup also installs the scripts/hooks that enforce StS (stderr adapter), the
 OpenSpec pipeline discipline, and the GGT audit. `sync-better-profile.sh` syncs
-the Better profile to each harness (OpenCode / Claude / Cursor) from
+the Better profile to each harness (OpenCode / Claude / Cursor / Pi) from
 `shared/bootstrap/agents/better.md` (multi-harness schema conversion).
 
 ## Mandatory discipline — OpenSpec pipeline (no shortcuts)
@@ -292,7 +304,7 @@ is forbidden — including by this setup's own tooling.
 ## Arguments
 
 ```text
-/toolkits-initial-setup [cursor|claude|opencode] [--expert-mode] [--no-auto-update] [--no-ruleset] [--skip-ggt] [toolkit names…]
+/toolkits-initial-setup [cursor|claude|opencode|pi] [--expert-mode] [--no-auto-update] [--no-ruleset] [--skip-ggt] [toolkit names…]
 ```
 
 - `--expert-mode` — author flow: never switch the clone's branch, never touch a dirty tree.
@@ -325,6 +337,7 @@ Harness detection and HITL remain runtime.
 | **OpenCode** | No — installs ALL toolkits | The harness exposes no selector. If `--plugins` differs from `all` → **explicit failure (fail-closed)**, not silence. |
 | **Cursor** | Yes | Marketplace `.cursor-plugin/marketplace.json`. Install only the chosen `plugins[]`. Install the plugin dir / `agent plugin install <name>`. |
 | **Claude Code** | Yes | `claude plugin install <toolkit>@better-toolkits --scope user\|project\|local` per chosen toolkit (nominal installation, do not guess). |
+| **Pi** | No — shared skills only | Pi has no better-toolkits marketplace plugin. Install shared skills through `npx skills add … --agent '*'`; if `--plugins` differs from `all` → **explicit failure (fail-closed)**, not silence. |
 
 Deterministic rule: same inputs (`--harness` + `--plugins`) ⇒ same installed set. If `--plugins` asks for something the harness cannot honor → error, never silent ignore.
 
