@@ -126,7 +126,7 @@ Record findings with:
 
 ### Step 3 — Report
 
-```
+```text
 # Audit <repo> — <date>
 ## Status by practice (✔ ready / ⚠ partial / ✖ absent)
 ## Findings by severity
