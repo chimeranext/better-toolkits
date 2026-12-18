@@ -22,3 +22,21 @@ Worktree: `.agents/worktrees/install-canon` · Branch: `fix/canonical-install-on
 - The MCP asset download path was not exercised (stubbed `curl`).
 - The PowerShell script was written by mirroring `install-opencode.ps1`; it was
   not executed on this Linux host.
+
+## Real-artifact runs (2026-12-17)
+
+| Command | Result |
+|---|---|
+| `shellcheck apps/web/public/install-pi.sh` | exit 0 |
+| `install-pi.sh` with a temporary HOME, real `curl`, real `npm ci`, only `pi` stubbed | exit 0; 7 MCP server assets installed, 7 servers registered, 476 skills installed |
+| `pwsh install-pi.ps1` with `PI_CODING_AGENT_DIR` temporary and `npx` stubbed | exit 0 after the fix; 7 servers; second run keeps 7 (idempotent) |
+| `bash apps/web/public/tests/install-pi.test.sh` | 5 passed, 0 failed |
+
+### Declared side effect
+
+The first `pwsh` run set `$env:HOME`, but .NET on Linux resolves the user profile
+from the account entry, so the real global `npx skills add --all -g` ran against the
+owner's `~/.agents/skills` and agent symlinks. That is the same global install the
+owner normally runs, so the state is idempotent, but it was not isolated. The real
+`~/.pi/agent/mcp.json` was NOT written: the script failed at the merge step first.
+Later runs use `PI_CODING_AGENT_DIR` and a stubbed `npx`.

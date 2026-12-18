@@ -36,7 +36,7 @@ $servers = @{
   "google-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/google-workspace-apps/server.js");      env = @{} }
 }
 foreach ($name in $servers.Keys) {
-  if (-not $doc.mcpServers.PSObject.Properties.Name.Contains($name)) {
+  if (-not ($doc.mcpServers.PSObject.Properties.Name -contains $name)) {
     $entry = [pscustomobject]@{ command = $servers[$name].command; args = @($servers[$name].args); env = [pscustomobject]$servers[$name].env }
     $doc.mcpServers | Add-Member -NotePropertyName $name -NotePropertyValue $entry -Force
   }
