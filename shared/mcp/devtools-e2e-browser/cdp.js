@@ -3,6 +3,7 @@
  */
 import { chromium } from "playwright-core";
 import { assertHeadedEnv, assertHeadedUserAgent } from "./headed.js";
+import { buildHar, defaultHarPath, recordNetwork, writeHar } from "./har.js";
 
 export const DEFAULT_CDP_URL = "http://127.0.0.1:9222";
 
@@ -43,11 +44,19 @@ export async function withCdpPage(fn, opts = {}) {
   assertHeadedUserAgent(ua);
 
   const browser = await chromium.connectOverCDP(cdpUrl);
+  const harPath = opts.harPath || defaultHarPath(env);
+  let recorder = null;
   try {
     const context = browser.contexts()[0] || (await browser.newContext());
     const page = context.pages()[0] || (await context.newPage());
-    return await fn({ browser, context, page, cdpUrl, version });
+    // Network is always enabled and a HAR is always written for every attach.
+    const cdp = await context.newCDPSession(page);
+    recorder = await recordNetwork(cdp);
+    return await fn({ browser, context, page, cdpUrl, version, harPath });
   } finally {
+    const entries = recorder ? await recorder.stop() : [];
+    writeHar(buildHar(entries), harPath);
+    console.error(`[devtools-e2e] HAR saved: ${harPath} (${entries.length} entries)`);
     // Disconnect client only — do not close the headed Chrome process.
     await browser.close().catch(() => {});
   }
