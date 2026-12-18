@@ -18,12 +18,20 @@ python3 shared/hooks/makefile-scripts/detect.py --root .
 # exit 0 allow · exit 2 deny
 ```
 
+## Pre-commit
+
+`.pre-commit-config.yaml` hook `makefile-scripts-only` calls
+`adapters/pre-commit.sh` with `--root .`.
+
 ## Opt-out
 
 | Mechanism | Effect |
 |-----------|--------|
 | `MNM_DISABLE_MAKEFILE_SCRIPTS_HOOK=1` | Skip adapters that call this detector |
 | `CLAUDE_DISABLE_PLUGIN_HOOKS=1` | Skip all plugin hooks (Claude) |
+
+The variable name follows the StS/NoSquash pattern
+(`MNM_DISABLE_<AREA>_HOOK`).
 
 ## Tests
 
