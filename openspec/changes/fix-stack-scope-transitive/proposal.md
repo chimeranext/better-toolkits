@@ -5,7 +5,7 @@
 The stack-scope detector (`toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh`)
 only resolved one direct hop (`other_base == HEAD_BRANCH` or
 `CURRENT_BASE == other_head`). In a declared three-level stack such as
-#248 → #246 → #233, the two-hop ancestor #233 looked like an accidental
+`#248 → #246 → #233`, the two-hop ancestor #233 looked like an accidental
 superset and blocked with exit 1.
 
 A second defect: when the script ran from the trunk checkout (`dev`), every

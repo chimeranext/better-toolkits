@@ -78,7 +78,7 @@ base_of() {
 # Walk the declared stack map (headRefName -> baseRefName) from a start branch.
 # True when target appears in the chain (inclusive of start), stopping at trunk.
 chain_contains() {
-  local start="$1" target="$2" cur="$1" seen="" depth=0
+  local target="$2" cur="$1" seen="" depth=0
   while [ -n "$cur" ] && [ "$depth" -lt 100 ]; do
     if [ "$cur" = "$target" ]; then return 0; fi
     if [ "$cur" = "$TRUNK_BRANCH" ] || [ "$cur" = "$BASE_BRANCH" ]; then break; fi
