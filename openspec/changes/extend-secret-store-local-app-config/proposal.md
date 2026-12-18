@@ -21,11 +21,11 @@ do not invent parallel stores.
 - Extend `shared/bootstrap/references/agent-secret-store/protocol.md` with a
   **project / local app config** profile: committable TOML, secrets-only env,
   precedence, fail-closed, and loader subcommands (`show` / `env` / `run --`).
-- Add `local-stack.example.toml` (Medusa + Compose-style ports and S3 public
-  fields; no secret values).
+- Add `local-stack.example.toml` (product-agnostic project-level ports,
+  URLs, object store, postgres/redis, `*_env`; no secret values).
 - OpenSpec delta under `agent-secret-store` for the generalized pattern.
 - Evidence and validation tasks; no new Python loader in this repo (reference
-  remains `shared/scripts/llm-providers.py`).
+  remains `shared/scripts/llm-providers.py`; consumers wire Make/scripts).
 
 ## Capabilities
 
