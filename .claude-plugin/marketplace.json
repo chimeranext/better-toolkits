@@ -433,7 +433,7 @@
     {
       "name": "logistics-toolkit",
       "description": "Supply chain / import toolkit for LATAM \u2014 procurement (P2P, SRM, Kraljic), customs regimes, import documents, INCOTERMS 2020, free trade agreements, and inventory management. Notion-agnostic ingestion.",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "source": "./toolkits/logistics-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
