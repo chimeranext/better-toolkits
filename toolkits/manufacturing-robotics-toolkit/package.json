@@ -11,6 +11,7 @@
       "skills": [
         "additive-manufacturing",
         "cad-cam-handoff",
+        "cad-draft-workshop-plans",
         "dfm",
         "five-s",
         "jidoka-verification",
@@ -18,10 +19,13 @@
         "modeling-3d",
         "prototype-to-production",
         "six-sigma",
+        "solidcraft-export-urdf",
+        "solidcraft-model-parts",
         "tolerances-fits",
         "tpm-smed",
         "tps",
-        "waste"
+        "waste",
+        "welding-read-blueprints"
       ]
     }
   ]
