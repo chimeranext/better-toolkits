@@ -40,3 +40,17 @@ owner's `~/.agents/skills` and agent symlinks. That is the same global install t
 owner normally runs, so the state is idempotent, but it was not isolated. The real
 `~/.pi/agent/mcp.json` was NOT written: the script failed at the merge step first.
 Later runs use `PI_CODING_AGENT_DIR` and a stubbed `npx`.
+
+## Gate closure (2026-12-17)
+
+| Check | Result |
+|---|---|
+| `shellcheck apps/web/public/install-pi.sh` | exit 0 |
+| `pwsh install-pi.ps1` (isolated `PI_CODING_AGENT_DIR`, stubbed `npx`) | exit 0; 7 servers; idempotent |
+| `bash apps/web/public/tests/install-pi.test.sh` | 5 passed, 0 failed (with `set -euo pipefail`) |
+| `detect_code_smells.py` on the three new scripts | 0 findings |
+| `bun -e "import('./apps/web/src/lib/copy.ts')"` (tsconfig paths) | module loads, 5 exports (liveness) |
+| `/local-pr-review` (Heimdall) on the final head | APPROVE, confidence 4.80/5.00, 0 findings |
+| `check-pr-stack-scope.sh --pr 251 --base dev` | PASS |
+| Issue anchor | #268 (`Fixes #268`) |
+| Human review | requested from vcv506 |
