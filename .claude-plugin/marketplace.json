@@ -703,6 +703,32 @@
         "security",
         "sustainability"
       ]
+    },
+    {
+      "name": "streamer-vtuber-toolkit",
+      "description": "Streamer / VTuber toolkit \u2014 produce live: rig a Live2D model from an illustration, manage Live2D models with a CLI harness, design OBS scenes via MCP, plan a livestream, and produce VTuber shows.",
+      "version": "0.1.0",
+      "source": "./toolkits/streamer-vtuber-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "streamer",
+        "vtuber",
+        "live2d",
+        "obs",
+        "livestream",
+        "moc3",
+        "vtube-studio",
+        "scene-design",
+        "broadcast",
+        "avatar"
+      ]
     }
   ]
 }
