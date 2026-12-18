@@ -5,7 +5,7 @@
 | Scope | Non-secret TOML | Secrets dotenv |
 | --- | --- | --- |
 | Agent / harness (existing) | `~/.agents/llm-providers.toml` | `[secrets].env_path` → e.g. `~/.agents/secrets.env` |
-| Project / local stack (new) | Committable path under the repo (e.g. `config/local-stack.toml`) | `[secrets].env_path` → gitignored file (e.g. `.env.secrets` or `environments/.env.local`) |
+| Project / local stack (new) | Committable path under the repo (e.g. `config/local-stack.toml`) | `[secrets].env_path` → gitignored file **inside the repo** (e.g. `.env.secrets`). Never `~/.agents/…`. |
 
 Both scopes use the same **rules**:
 
@@ -21,8 +21,8 @@ Both scopes use the same **rules**:
 1. **Explicit** (CLI flag / constructor argument).
 2. **Environment** (`NAME=value` on the process; config file override such as
    `LOCAL_STACK_FILE` or project-specific `STACK_CONFIG_FILE`).
-3. **User** (optional `~/.agents/<project>-local.toml` when documented by the
-   repo; same schema).
+3. **User** (optional non-secret override the repo documents; MUST NOT place
+   **project secrets** under `~/.agents/` — that tree is agent/LLM harness only).
 4. **Repo** (committable default, e.g. `config/local-stack.toml`).
 
 Explicit beats environment; environment beats user; user beats repo default.

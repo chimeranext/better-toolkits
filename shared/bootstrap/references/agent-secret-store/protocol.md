@@ -120,11 +120,17 @@ Además del registro LLM en `~/.agents/`, cada aplicación puede commitear
 TOML y dejar **solo credenciales** en el archivo que nombra
 `[secrets].env_path`.
 
+**Jidoka — alcance del path:** el `env_path` del perfil **proyecto** MUST
+ser relativo al repo (p. ej. `.env.secrets`) o absoluto **dentro** del
+checkout. MUST NOT usar `~/.agents/…` ni otro path del perfil general de
+Linux: ese árbol es solo para secretos multi-harness del agente
+(`llm-providers.toml` → `~/.agents/secrets.env`). Mezclar secretos de app
+ahí contamina el perfil del usuario y cruza proyectos.
+
 Ejemplo completo (Medusa + MinIO + puertos EVP): `local-stack.example.toml`
 (en esta misma carpeta). Los paths concretos (`config/local-stack.toml`,
 `.env.secrets`) los define el repo; el schema y las reglas son los mismos que
-para `llm-providers.toml`.
-
+para `llm-providers.toml` (salvo la restricción de path anterior).
 ### 8.1 Qué va en cada archivo
 
 | Tipo | TOML committable | `env_path` (gitignored, `0600`) |
@@ -136,7 +142,9 @@ para `llm-providers.toml`.
 
 Reglas de schema (fail-closed, igual espíritu que providers):
 
-- `[secrets].env_path` obligatorio; `~` se expande; archivo debe existir,
+- `[secrets].env_path` obligatorio; paths relativos se resuelven desde la
+  raíz del repo; `~` solo si el perfil lo permite — en perfil **proyecto**
+  el loader MUST rechazar paths bajo `~/.agents/`. Archivo debe existir,
   pertenecer al usuario y tener modo `0600` exacto.
 - Campos con credencial declaran `password_env`, `jwt_secret_env`,
   `secret_access_key_env`, `api_key_env`, `database_url_env`, etc. (nombre
@@ -152,7 +160,8 @@ Reglas de schema (fail-closed, igual espíritu que providers):
 1. **Explícito** (flag CLI / argumento del loader).
 2. **Entorno** (variables del proceso; override del archivo, p. ej.
    `LOCAL_STACK_FILE` o el nombre que documente el repo).
-3. **Usuario** (opcional `~/.agents/<repo>-local.toml` si el repo lo define).
+3. **Usuario** (override no secreto que el repo documente; los secretos del
+   proyecto NUNCA bajo `~/.agents/`).
 4. **Repo** (default committable, p. ej. `config/local-stack.toml`).
 
 Explícito gana sobre entorno; entorno sobre usuario; usuario sobre default

@@ -10,9 +10,12 @@ committable non-secret TOML plus a secrets-only dotenv referenced by
 
 ### Requirement: Project local stack uses the same secrets env_path contract
 A repo-local non-secret config file SHALL include `[secrets].env_path`
-pointing at a gitignored secrets dotenv. The project loader SHALL apply the
-same fail-closed checks as `shared/scripts/llm-providers.py`: expanded path
-exists, same owner, mode `0600`.
+pointing at a gitignored secrets dotenv **inside the repository tree** (relative
+to the repo root, or absolute under the checkout). The project loader SHALL
+apply the same fail-closed checks as `shared/scripts/llm-providers.py`: path
+exists, same owner, mode `0600`. The loader SHALL reject an `env_path` under
+`~/.agents/` for the project/local-stack profile (that path is reserved for
+multi-harness agent LLM secrets only).
 
 #### Scenario: Missing project env_path fails closed
 - **WHEN** the project TOML has no `[secrets].env_path`
@@ -21,6 +24,11 @@ exists, same owner, mode `0600`.
 #### Scenario: Wrong mode on project secrets file fails closed
 - **WHEN** the secrets file has mode `0644`
 - **THEN** the loader exits non-zero and names mode `0600`
+
+#### Scenario: Project secrets under ~/.agents are rejected
+- **WHEN** `[secrets].env_path` resolves under `~/.agents/`
+- **THEN** the project loader exits non-zero and states that project secrets
+  must not use the agent profile secret store
 
 ### Requirement: Non-secret parameters live only in committable TOML
 Ports, public URLs, CORS origins, S3 endpoint/region/bucket, and non-secret
