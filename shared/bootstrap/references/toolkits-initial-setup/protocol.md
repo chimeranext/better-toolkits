@@ -12,7 +12,7 @@ and global plugin installs.
 | Marketplace registration, bootstrap plugin, stderr hooks, auto-update (per harness, default ON) | `/make-no-mistakes:*` product commands |
 | Installing N product toolkit plugins / OpenCode merges (`setup-opencode.md`) | Repo-specific `/hygiene-hooks-setup` |
 | OpenCode stderr + optional npm CLIs via `setup-opencode.md` | `/make-no-mistakes:opencode-setup` (removed — use bootstrap) |
-| OpenCode: `npx @chimeranext/better-toolkits setup` | Per-toolkit `npx @lapc506/* install` (deprecated) |
+| OpenCode: `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor` | Per-toolkit `npx @lapc506/* install` (deprecated) |
 | Auto-update: `git pull --ff-only` the clone + per-harness wiring re-sync | Third-party `opencode-plugin-auto-update` (migrates `"plugins"`→`"plugin"`, npm-registry only) |
 | Quality gate via `/assurance-local-setup` + `/assurance-repo-setup` | Per-repo policy decisions (evidence destination, enforcement level) |
 | **Repo-initial-setup (GGT):** provisions the GitFlow+trunk model (default branch `dev`, NSQ, rulesets) and runs `audit-repo-gitflow.sh` | Harness-local-only concerns (never repo-scoped) |
@@ -187,7 +187,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
     `scripts/ci/`). The slash-command protocol stays in better-toolkits and
     arrives via the skill install; the vendored engine is what the command
     executes inside the project.
-4. For OpenCode, run or guide `npx @chimeranext/better-toolkits setup` (same protocol. Use `--yes` only when user pre-approved).
+4. For OpenCode, run or guide `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor` (same protocol. Use `--yes` only when user pre-approved).
 5. Never use `2>/dev/null` or bare `2>&1` without a log file — stderr hooks doctrine applies to the agent too.
 6. **Assurance local** — invoke `/assurance-local-setup` (`scripts/assurance-local-setup/ensure-local-hooks.sh` + `prepare-typecheck-deps.sh`).
 
@@ -197,7 +197,7 @@ npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g 
 2. Bootstrap + requested product plugins appear in `plugin list`.
 3. **Stderr probe** — attempt a forbidden pattern in a dry explanation or run toolkit's stderr test if present:
    `shared/hooks/stderr/tests/test-detect.sh`
-4. `npx @chimeranext/better-toolkits doctor` when CLI is available.
+4. `node <clone>/shared/bootstrap/cli/bin/better-toolkits.js doctor` when CLI is available.
 5. **Auto-update** — `opencode plugin list` shows `local.better-toolkits-auto-update`. The sidecar
    records the chosen branch mode. `better-toolkits self-update --dry-run` reports the planned pull.
 6. **Assurance local** — `cd shared/hooks && npm run typecheck` passes. Git hooks active.

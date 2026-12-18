@@ -1,13 +1,13 @@
 # setup-opencode — OpenCode adapter for /toolkits-initial-setup
 
 **Protocol SSOT** for OpenCode stderr + optional npm plugin registration. Invoked by
-`/toolkits-initial-setup` (Claude/Cursor bootstrap) or `npx @chimeranext/better-toolkits setup`
+`/toolkits-initial-setup` (Claude/Cursor bootstrap) or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`
 (headless). Default flow: **audit → install → verify**.
 
 ## CLI entry (no product plugin required)
 
 ```bash
-npx @chimeranext/better-toolkits setup
+curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor
 ```
 
 | Flag | Behavior |
@@ -307,7 +307,7 @@ Report a table:
     `MNM_DISABLE_STDERR_HOOK=1`.
 
 ```bash
-npx @chimeranext/better-toolkits doctor
+node <clone>/shared/bootstrap/cli/bin/better-toolkits.js doctor
 ```
 
 Confirm `opencode plugin list` shows `local.mnm-no-stderr-redirect` loaded,
@@ -424,7 +424,7 @@ Rules:
 ## Deprecated command
 
 **`/make-no-mistakes:opencode-setup` was removed** — use this adapter via
-`/toolkits-initial-setup` or `npx @chimeranext/better-toolkits setup`.
+`/toolkits-initial-setup` or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`.
 
 ## Related
 
