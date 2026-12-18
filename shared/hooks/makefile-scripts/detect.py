@@ -12,6 +12,7 @@ CLI:
   python3 detect.py --root path/to/repo   # every Makefile under root
   python3 detect.py --line $'\\t./scripts/foo.sh'  # single recipe line
 """
+
 from __future__ import annotations
 
 import argparse
@@ -68,7 +69,7 @@ def is_allowed_recipe(body: str) -> bool:
     for prefix in ALLOWED_PREFIXES:
         if body.startswith(prefix):
             # must look like a script path (has a filename), not bare "scripts/"
-            rest = body[len(prefix) :]
+            rest = body.removeprefix(prefix)
             if not rest or rest.startswith(" "):
                 return False
             # first token is the script; allow args after
@@ -121,7 +122,9 @@ def main(argv: list[str] | None = None) -> int:
 
     violations: list[str] = []
     if args.line is not None:
-        body = normalize_recipe(args.line if args.line.startswith("\t") else "\t" + args.line)
+        body = normalize_recipe(
+            args.line if args.line.startswith("\t") else "\t" + args.line
+        )
         if body is not None and not is_allowed_recipe(body):
             violations.append(f"<line>: {body}")
     elif args.makefile is not None:
