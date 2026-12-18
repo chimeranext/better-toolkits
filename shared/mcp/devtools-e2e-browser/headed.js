@@ -6,12 +6,13 @@
 const HEADLESS_ENV_KEYS = [
   "HEADLESS",
   "CHROME_HEADLESS",
+  "HEADLESS_CHROME",
+  "BROWSER_HEADLESS",
   "PLAYWRIGHT_HEADLESS",
   "PUPPETEER_HEADLESS",
 ];
 
-const HEADLESS_FLAG_RE =
-  /(?:^|[\s=])(--headless(?:[=:](?:new|old|true|chrome))?)\b/i;
+const HEADLESS_FLAG_RE = /(?:^|[\s=])(--headless)(?:[=:][\w-]+)?\b/i;
 
 /**
  * True when a string looks like a headless launch request.
