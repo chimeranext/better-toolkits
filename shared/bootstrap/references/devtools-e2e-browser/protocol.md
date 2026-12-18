@@ -25,6 +25,21 @@ The gate lives in code, not only here: `headed.js` (env, argv, User-Agent),
 (`browser_status`), and `scripts/chrome-cdp-up.sh` (flags and started-browser
 verification). Tests: `test/headed.test.js`.
 
+## Network evidence: HAR is mandatory
+
+Every browser attach enables the **Network** domain over CDP on the headed
+Chrome and writes a **HAR** file. No exceptions.
+
+- The MCP does this automatically in `withCdpPage` (`cdp.js` + `har.js`).
+  A caller cannot disable it.
+- Default path: `/tmp/opencode/har/devtools-e2e-<timestamp>.har`.
+  Override the directory with `DEVTOOLS_E2E_HAR_DIR`.
+- Files are mode `0600`.
+- If a request needs browser evidence and there is no HAR, the run is
+  invalid. Repeat it.
+- The HAR is the browser-side record. Server logs and `curl` do not
+  replace it.
+
 ## Preflight
 
 1. Start or reuse the shared headed Chrome:
@@ -65,6 +80,6 @@ ends. Never leave an orphan browser.
 
 ## Evidence
 
-A headed run records: `browser_status` output, the URL under test, a
-screenshot path, and the final assertion. A screenshot is the proof that the
-session was visible and real.
+A headed run records: `browser_status` output, the URL under test, the HAR
+path, a screenshot path, and the final assertion. The HAR proves what the
+browser requested. The screenshot proves the session was visible and real.

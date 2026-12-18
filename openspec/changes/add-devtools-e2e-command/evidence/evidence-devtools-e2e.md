@@ -28,3 +28,12 @@ Worktree: `.agents/worktrees/devtools-e2e` · Branch: `feat/devtools-e2e-browser
 - No headed Chrome ran on this machine during the test. The gate is unit-tested.
 - The command is documented in the bootstrap plugin surface. It needs a
   marketplace refresh to reach installed harnesses.
+
+## Network evidence (added)
+
+- `npm test` in `shared/mcp/devtools-e2e-browser` → 7 tests, 7 pass, 0 fail
+  (headed gate plus HAR recorder).
+- HAR recorder enables `Network.enable` on the page CDP session and writes
+  `/tmp/opencode/har/devtools-e2e-<ts>.har` (mode 0600) on every attach.
+- No live headed Chrome ran here, so the end-to-end HAR capture is unit-tested
+  with a fake CDP session, not against a real browser.

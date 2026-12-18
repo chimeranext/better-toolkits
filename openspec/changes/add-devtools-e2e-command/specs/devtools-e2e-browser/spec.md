@@ -24,3 +24,20 @@ The browser SHALL be visible for every E2E run.
 
 - **WHEN** a caller sets `HEADLESS_CHROME=true`, passes `--headless=0`, or attaches to a browser whose User-Agent contains `HeadlessChrome`
 - **THEN** the call fails with a `HEADED_REQUIRED` error and no browser action runs
+
+### Requirement: Every browser attach writes a HAR
+
+The MCP SHALL enable the Network domain over CDP and SHALL write a HAR file
+for every attach to the headed browser. It SHALL NOT provide a way to
+disable this. The default directory is `/tmp/opencode/har`, overridable with
+`DEVTOOLS_E2E_HAR_DIR`, and files SHALL be mode `0600`.
+
+#### Scenario: HAR exists after a call
+
+- **WHEN** any browser tool call completes
+- **THEN** a HAR file exists for that attach and its path is logged on stderr
+
+#### Scenario: No HAR means invalid evidence
+
+- **WHEN** a run needs browser evidence and no HAR file exists
+- **THEN** the protocol declares the run invalid and requires a repeat
