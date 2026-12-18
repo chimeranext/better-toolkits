@@ -1,0 +1,22 @@
+{
+  "name": "@chimeranext/foodtech-toolkit",
+  "version": "0.1.0",
+  "description": "Food production copilot toolkit (referential only): hydroponics, phytopathology, fertilizer blends, horticultural lighting, and greenhouse laboratory checklists with professional sign-off.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "fertilizer-formulate-blends",
+        "hydroponics-manage-nutrients",
+        "lab-operate-greenhouse",
+        "lighting-design-horticulture",
+        "phytopathology-diagnose-crops"
+      ]
+    }
+  ]
+}
