@@ -2,6 +2,5 @@
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
-if ($env:HARNESS) { $env:HARNESS = $env:HARNESS }
-bash "./scripts/make-doctor.sh"
+bash "./scripts/make-doctor.sh" @args
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
