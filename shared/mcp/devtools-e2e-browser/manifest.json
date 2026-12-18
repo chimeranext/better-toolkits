@@ -1,0 +1,10 @@
+{
+  "name": "devtools-e2e-browser",
+  "workspaceScoped": false,
+  "type": "local",
+  "runtime": "vitemcp",
+  "command": ["node", "server.js"],
+  "environment": ["BROWSER_CDP_URL"],
+  "headedOnly": true,
+  "ssot": "shared/mcp/devtools-e2e-browser"
+}
