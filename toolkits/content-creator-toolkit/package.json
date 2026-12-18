@@ -13,10 +13,12 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "animation-render-reels",
+        "capcut-edit-video",
         "clipmint-generate-shorts",
         "creative-direct-ideation",
         "filmcraft-edit-video",
-        "photocraft-edit-photo"
+        "photocraft-edit-photo",
+        "premiere-edit-video"
       ]
     }
   ]
