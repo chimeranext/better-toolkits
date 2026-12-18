@@ -14,15 +14,15 @@
 ## 3. Skills y protocolos
 
 - [x] 3.1 `node-build-api`: protocolo (typescript T1–T6 + `ci-pipeline-baseline`, `container-image-baseline`, `secrets-runtime-baseline`, `observability-baseline`) y shim SSS
-- [x] 3.2 `node-deploy-serverless`: protocolo (typescript + `iac-terraform-baseline`, `environments-promotion`, `secrets-runtime-baseline`) y shim SSS; proveedor como input, sin skill `aws-*`
+- [x] 3.2 `node-deploy-serverless`: protocolo (typescript + `iac-terraform-baseline`, `environments-promotion`, `secrets-runtime-baseline`) y shim SSS. Proveedor como input, sin skill `aws-*`
 - [x] 3.3 `reactnative-build-app`: protocolo (typescript + `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline`) y shim SSS
 - [x] 3.4 `dotnet-build-api`: protocolo (csharp R1–R5 + `ci-pipeline-baseline`, `container-image-baseline`, `secrets-runtime-baseline`, `observability-baseline`) y shim SSS
-- [x] 3.5 `dotnet-build-frontend`: protocolo (csharp R1–R5 + `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline`; publicación deriva a `maui-publishing`) y shim SSS
-- [x] 3.6 `webflow-build-site`: protocolo (typescript acotado al JS embebido + `environments-promotion`, `secrets-runtime-baseline`; hueco de record HTML/CSS declarado) y shim SSS
+- [x] 3.5 `dotnet-build-frontend`: protocolo (csharp R1–R5 + `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline`. Publicación deriva a `maui-publishing`) y shim SSS
+- [x] 3.6 `webflow-build-site`: protocolo (typescript acotado al JS embebido + `environments-promotion`, `secrets-runtime-baseline`. Hueco de record HTML/CSS declarado) y shim SSS
 
 ## 4. Verificación y evidencia
 
-- [x] 4.1 Correr `validate-skills.py`, `check-sss-shims.py`, `check-skills-catalog.py` y `openspec validate`; registrar comandos y resultados en la evidencia
+- [x] 4.1 Correr `validate-skills.py`, `check-sss-shims.py`, `check-skills-catalog.py` y `openspec validate`. Registrar comandos y resultados en la evidencia
 - [x] 4.2 Verificar toolchains presentes (`node`, `tsc`, `dotnet`) y declarar por skill el smoke pendiente o ejecutado, sin afirmar despliegues
 - [x] 4.3 Escribir `evidence/evidence-software-frameworks.md` con archivos cambiados, comandos corridos con exit/resultados, verificación ejecutada e incertidumbres (incluida la dependencia `[INF]` de Wave 1-A)
 - [x] 4.4 Commits en grupos lógicos con mensajes validados por `prose_gate.py commit-msg`, staging solo por paths reclamados, sin push

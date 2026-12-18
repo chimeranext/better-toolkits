@@ -13,4 +13,4 @@ description: >
 
 # reactnative-build-app
 
-Read and follow [`references/reactnative-build-app/protocol.md`](../../references/reactnative-build-app/protocol.md) (protocol SSOT). Scope: build a TypeScript React Native app under the [COD] typescript record and the [INF] ci-pipeline/environments-promotion/secrets baselines until the JS bundle is produced from the gated commit and each declared native target is built with evidence or declared not built in this environment.
+Read and follow [`references/reactnative-build-app/protocol.md`](../../references/reactnative-build-app/protocol.md) (protocol SSOT). Scope: build a TypeScript React Native app under the [COD] typescript record. Apply the [INF] ci-pipeline, environments-promotion, and secrets baselines. Stop when the JS bundle is produced from the gated commit. Each declared native target must build with evidence or be declared not built in this environment.

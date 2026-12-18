@@ -3,10 +3,11 @@
 ## Purpose
 
 Toolkit nuevo `toolkits/software-frameworks-toolkit/` de frameworks de
-programación (Node, React Native, .NET, Webflow): 6 skills de build/deploy,
-cada una con protocolo que cita su record `[COD]` de lenguaje y su baseline
-`[INF]` de infraestructura por ruta, sin duplicar esos records ni los SSOT
-transversales de otros toolkits.
+programación (Node, React Native, .NET, Webflow). Tiene 6 skills de
+build/deploy. Cada skill tiene un protocolo que cita su record `[COD]` de
+lenguaje y su baseline `[INF]` de infraestructura por ruta. El protocolo no
+duplica esos records. Tampoco duplica los SSOT transversales de otros
+toolkits.
 
 ## ADDED Requirements
 
@@ -32,13 +33,13 @@ controlado del macro-plan (§2). Cada skill SHALL constar de un shim SSS en
 
 ### Requirement: Frontera de nombres frente a WAF y a make-no-mistakes
 
-El toolkit SHALL usar como prefijo el framework de programación, nunca un
-proveedor cloud. Ninguna skill SHALL llamarse `aws-*`, `azure-*` o
-`google-*`; esas revisiones son SSOT de
+El toolkit SHALL usar como prefijo el framework de programación. Nunca usa
+un proveedor cloud como prefijo. Ninguna skill SHALL llamarse `aws-*`,
+`azure-*` o `google-*`. Esas revisiones son SSOT de
 `well-architected-frameworks-toolkit` y se referencian por puntero. El
-README SHALL declarar la frontera: `make-no-mistakes-toolkit` = proceso de
-desarrollo, `software-frameworks-toolkit` = conocimiento de stack,
-`well-architected-frameworks-toolkit` = frameworks de arquitectura cloud.
+README SHALL declarar la frontera. `make-no-mistakes-toolkit` es proceso de
+desarrollo. `software-frameworks-toolkit` es conocimiento de stack.
+`well-architected-frameworks-toolkit` son frameworks de arquitectura cloud.
 
 #### Scenario: Despliegue serverless sin skill de proveedor
 
@@ -49,13 +50,13 @@ desarrollo, `software-frameworks-toolkit` = conocimiento de stack,
 ### Requirement: Cada protocolo cita su `[COD]` y su `[INF]`
 
 Cada protocolo SHALL citar por ruta monorepo-relativa el record `[COD]` de
-su lenguaje (`shared/references/conventions/language/typescript/README.md`
-o `.../csharp/README.md`) y al menos un baseline `[INF]` en
-`shared/references/conventions/platform/infrastructure/`, SHALL derivar sus
-gates locales de las reglas de esos records, y SHALL NOT copiar el texto de
-los records. La skill Webflow SHALL declarar que no existe record de
-lenguaje para el builder visual ni para HTML/CSS, y acotar la cita
-typescript al JS embebido.
+su lenguaje. La ruta es `shared/references/conventions/language/typescript/README.md`
+o `.../csharp/README.md`. Cada protocolo SHALL citar al menos un baseline
+`[INF]` en `shared/references/conventions/platform/infrastructure/`. Cada
+protocolo SHALL derivar sus gates locales de las reglas de esos records. No
+SHALL copiar el texto de los records. La skill Webflow SHALL declarar que no
+existe record de lenguaje para el builder visual ni para HTML/CSS. La cita
+typescript SHALL limitarse al JS embebido.
 
 #### Scenario: Cambio en el record se propaga por referencia
 
@@ -65,13 +66,13 @@ typescript al JS embebido.
 
 ### Requirement: Gates, guardrails y evidencia por protocolo
 
-Cada protocolo SHALL declarar: procedimiento paso a paso, gates locales
-ejecutables del stack, guardrails de secretos (baseline
-`secrets-runtime-baseline`: nombres de variables sí, valores nunca en repo),
-gate humano donde hay despliegue o publicación (baseline
-`environments-promotion` / `iac-terraform-baseline`: plan y HITL sobre el
-artefacto exacto), y la evidencia que una corrida debe producir (comandos,
-salidas, digest/versión del artefacto).
+Cada protocolo SHALL declarar un procedimiento paso a paso. SHALL declarar
+gates locales ejecutables del stack. SHALL declarar guardrails de secretos
+(baseline `secrets-runtime-baseline`: nombres de variables sí, valores nunca
+en repo). SHALL declarar un gate humano donde hay despliegue o publicación
+(baseline `environments-promotion` / `iac-terraform-baseline`: plan y HITL
+sobre el artefacto exacto). SHALL declarar la evidencia que una corrida debe
+producir (comandos, salidas, digest/versión del artefacto).
 
 #### Scenario: Secreto en el repo es defecto bloqueante
 
@@ -98,8 +99,9 @@ pendiente en el protocolo y en la evidencia.
 `package.json` SHALL listar en su campo `skills` exactamente las seis
 carpetas presentes en disco, con `"source": "chimeranext/better-toolkits"`.
 `.claude-plugin/plugin.json` SHALL declarar identidad y versión `0.1.0`.
-Esta change SHALL NOT tocar `package.json` de otros toolkits ni
-`.claude-plugin/marketplace.json` raíz.
+Esta change SHALL NOT tocar `package.json` de otros toolkits. El registro
+en `.claude-plugin/marketplace.json` raíz debe coincidir con la versión del
+plugin.
 
 #### Scenario: Catálogo desactualizado falla el gate
 

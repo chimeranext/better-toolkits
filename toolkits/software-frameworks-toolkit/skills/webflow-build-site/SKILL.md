@@ -15,4 +15,4 @@ description: >
 
 # webflow-build-site
 
-Read and follow [`references/webflow-build-site/protocol.md`](../../references/webflow-build-site/protocol.md) (protocol SSOT). Scope: inventory, stage, verify, and publish a Webflow site under the [INF] environments-promotion/secrets baselines, with embedded JS governed by the [COD] typescript record and the visual-builder/HTML/CSS record gap declared in the protocol; publish requires HITL on the exact staging-verified candidate and a rollback reference captured before changes.
+Read and follow [`references/webflow-build-site/protocol.md`](../../references/webflow-build-site/protocol.md) (protocol SSOT). Scope: inventory, stage, verify, and publish a Webflow site under the [INF] environments-promotion and secrets baselines. Embedded JS follows the [COD] typescript record. The protocol declares the visual-builder and HTML/CSS record gap. Publish requires HITL on the exact staging-verified candidate. Capture a rollback reference before changes.

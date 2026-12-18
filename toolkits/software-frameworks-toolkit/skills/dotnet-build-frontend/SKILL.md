@@ -13,4 +13,4 @@ description: >
 
 # dotnet-build-frontend
 
-Read and follow [`references/dotnet-build-frontend/protocol.md`](../../references/dotnet-build-frontend/protocol.md) (protocol SSOT). Scope: build a .NET MAUI frontend under the [COD] csharp record (R1-R5) and the [INF] ci-pipeline/environments-promotion/secrets baselines until every declared target framework builds with evidence or is declared not built here; publishing hands off to maui-publishing in app-gtm-release.
+Read and follow [`references/dotnet-build-frontend/protocol.md`](../../references/dotnet-build-frontend/protocol.md) (protocol SSOT). Scope: build a .NET MAUI frontend under the [COD] csharp record (R1-R5). Apply the [INF] ci-pipeline, environments-promotion, and secrets baselines. Stop when every declared target framework builds with evidence or is declared not built here. Publishing hands off to maui-publishing in app-gtm-release.

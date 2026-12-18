@@ -15,4 +15,4 @@ description: >
 
 # node-deploy-serverless
 
-Read and follow [`references/node-deploy-serverless/protocol.md`](../../references/node-deploy-serverless/protocol.md) (protocol SSOT). Scope: deploy a gated Node API in serverless shape under the [COD] typescript record and the [INF] iac-terraform/environments-promotion/secrets baselines, with plan-before-apply, human approval on the exact production plan, and rollback declared before the first apply; no deployment is claimed unless the protocol evidence was produced by a real run.
+Read and follow [`references/node-deploy-serverless/protocol.md`](../../references/node-deploy-serverless/protocol.md) (protocol SSOT). Scope: deploy a gated Node API in serverless shape under the [COD] typescript record. Apply the [INF] iac-terraform, environments-promotion, and secrets baselines. Plan before apply. Require human approval on the exact production plan. Declare rollback before the first apply. Claim no deployment unless the protocol evidence comes from a real run.

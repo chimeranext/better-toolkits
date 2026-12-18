@@ -13,4 +13,4 @@ description: >
 
 # node-build-api
 
-Read and follow [`references/node-build-api/protocol.md`](../../references/node-build-api/protocol.md) (protocol SSOT). Scope: build a TypeScript Node HTTP API under the [COD] typescript record and the [INF] ci/container/secrets/observability baselines until it typechecks, tests green, and answers a local health probe; deployment continues in `node-deploy-serverless` and no executed deployment is claimed by this skill alone.
+Read and follow [`references/node-build-api/protocol.md`](../../references/node-build-api/protocol.md) (protocol SSOT). Scope: build a TypeScript Node HTTP API under the [COD] typescript record and the [INF] ci, container, secrets, and observability baselines. Stop when it typechecks, tests green, and answers a local health probe. Deployment continues in `node-deploy-serverless`. This skill alone claims no executed deployment.

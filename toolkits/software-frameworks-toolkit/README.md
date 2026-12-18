@@ -2,7 +2,7 @@
 
 Status: **scaffold 0.1.0** — six skills with full protocols. Build/deploy
 smokes against real accounts, devices, or workspaces are declared pending
-per protocol; nothing here claims an executed deployment.
+per protocol. Nothing here claims an executed deployment.
 
 Programming-framework knowledge: how to build and deploy on Node,
 React Native, .NET, and Webflow. Each protocol composes two records by
@@ -54,8 +54,8 @@ Cross-references (SSOT elsewhere, pointer only):
 | `node-deploy-serverless` | Deploy that API as functions + static/storage + hosted auth via the repo's IaC: plan, HITL, promote, rollback | `language/typescript` | `iac-terraform-baseline`, `environments-promotion`, `secrets-runtime-baseline`, `ci-pipeline-baseline` |
 | `reactnative-build-app` | React Native (TypeScript) app: frozen install, typecheck, tests, JS bundle, per-platform build evidence | `language/typescript` | `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline` |
 | `dotnet-build-api` | .NET HTTP API: locked restore, analyzers as errors, format verify, tests, local health smoke | `language/csharp` | `ci-pipeline-baseline`, `container-image-baseline`, `secrets-runtime-baseline`, `observability-baseline` |
-| `dotnet-build-frontend` | .NET MAUI frontend: locked restore, per-target-framework build, tests; store publishing derives to app-gtm | `language/csharp` | `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline` |
-| `webflow-build-site` | Webflow site: inventory, staging-first build, embedded JS under the typescript record, HITL publish, rollback snapshot | `language/typescript` (embedded JS only; no language record exists for the visual builder or HTML/CSS) | `environments-promotion`, `secrets-runtime-baseline` |
+| `dotnet-build-frontend` | .NET MAUI frontend: locked restore, per-target-framework build, tests. Store publishing derives to app-gtm | `language/csharp` | `ci-pipeline-baseline`, `environments-promotion`, `secrets-runtime-baseline` |
+| `webflow-build-site` | Webflow site: inventory, staging-first build, embedded JS under the typescript record, HITL publish, rollback snapshot | `language/typescript` (embedded JS only. No language record exists for the visual builder or HTML/CSS) | `environments-promotion`, `secrets-runtime-baseline` |
 
 ## Layout
 
@@ -69,7 +69,7 @@ Cross-references (SSOT elsewhere, pointer only):
 
 ## How to use
 
-1. Open the skill shim; it points to its protocol.
+1. Open the skill shim. It points to its protocol.
 2. Read the protocol's `[COD]` and `[INF]` records by path before acting.
 3. Run the declared local gates in the consuming repo. Collect the
    evidence the protocol names (commands, outputs, artifact digest or

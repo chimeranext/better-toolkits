@@ -13,4 +13,4 @@ description: >
 
 # dotnet-build-api
 
-Read and follow [`references/dotnet-build-api/protocol.md`](../../references/dotnet-build-api/protocol.md) (protocol SSOT). Scope: build a .NET HTTP API under the [COD] csharp record (R1-R5) and the [INF] ci-pipeline/container-image/secrets/observability baselines until locked restore, format verify, warn-as-error build, and tests pass and a local health probe answers; deployment stays with the repo IaC and WAF review.
+Read and follow [`references/dotnet-build-api/protocol.md`](../../references/dotnet-build-api/protocol.md) (protocol SSOT). Scope: build a .NET HTTP API under the [COD] csharp record (R1-R5). Apply the [INF] ci-pipeline, container-image, secrets, and observability baselines. Stop when locked restore, format verify, warn-as-error build, and tests pass. Then verify a local health probe answer. Deployment stays with the repo IaC and WAF review.
