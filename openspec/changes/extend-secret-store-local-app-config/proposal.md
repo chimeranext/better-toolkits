@@ -11,7 +11,7 @@ dotenv (`[secrets].env_path`, mode `0600`). Application repos still mix
 ports, public endpoints, bucket names, and JWT/DB passwords in one
 `.env`, which drifts across worktrees and hardcodes ports in scripts.
 
-VainillaCode `vainilla-engine` will remediate by committing a local-stack
+Consumer repos (e.g. application stacks) will remediate by committing a local-stack
 TOML and keeping only credentials in a secrets file. Better-toolkits needs
 the same contract documented once, with an example loader shape, so consumers
 do not invent parallel stores.

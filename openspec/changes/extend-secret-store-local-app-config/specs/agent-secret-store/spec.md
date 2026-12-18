@@ -31,19 +31,21 @@ multi-harness agent LLM secrets only).
   must not use the agent profile secret store
 
 ### Requirement: Non-secret parameters live only in committable TOML
-Ports, public URLs, CORS origins, S3 endpoint/region/bucket, and non-secret
-access key identifiers SHALL appear in the committable TOML. Credential values
-SHALL NOT appear in that file.
+Ports, public URLs, CORS origins, object-store endpoint/region/bucket, and
+non-secret identifiers SHALL appear in the committable TOML. Credential values
+SHALL NOT appear in that file. The example schema SHALL be product-agnostic
+(project-level for plugin consumers), not branded to a single app stack.
 
-#### Scenario: Ports and S3 public fields are in TOML
+#### Scenario: Ports and object-store public fields are in TOML
 - **WHEN** a reader opens the documented example `local-stack.example.toml`
-- **THEN** `EVP_POSTGRES_PORT`, `S3_ENDPOINT`, and `S3_BUCKET` equivalents are
-  present as literals or derivable from `[ports]` without reading secrets
+- **THEN** `[ports].postgres`, object-store endpoint/bucket (or equivalents),
+  and URL fields are present as literals or derivable from `[ports]` without
+  reading secrets
 
-#### Scenario: S3 secret key is env-name only
-- **WHEN** the example declares S3 credentials
+#### Scenario: Object-store secret key is env-name only
+- **WHEN** the example declares object-store credentials
 - **THEN** only `secret_access_key_env` (or equivalent `*_env` name) appears
-  and no `S3_SECRET_ACCESS_KEY` value is present
+  and no secret access-key value is present
 
 ### Requirement: Credential fields use environment variable names
 Every secret field the app needs (database password, JWT secret, cookie
@@ -78,10 +80,12 @@ override the default config file path when the repo documents one (for example
 - **WHEN** the documented override env var points at an alternate TOML path
 - **THEN** the loader reads that file instead of the repo default path
 
-### Requirement: Example documents a Medusa local Compose stack
+### Requirement: Example documents a generic project local stack
 The repository SHALL ship `local-stack.example.toml` beside the protocol with
-no secret values, covering ports, backend URL, CORS URLs, Postgres port, and
-S3 public fields suitable for Medusa + MinIO local dogfood.
+no secret values, covering generic `[ports]`, `[urls]`, `[object_store]`,
+`[postgres]`, `[redis]`, and `[app]` `*_env` names for any plugin-consuming
+repo. Product-specific export names belong in the consumer loader, not the
+toolkit example keys.
 
 #### Scenario: Example parses as valid TOML
 - **WHEN** Python `tomllib` loads `local-stack.example.toml`

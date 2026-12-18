@@ -47,7 +47,7 @@ Repos MAY derive URLs from ports in TOML (e.g. `S3_ENDPOINT` from
 either the explicit URL or the port table so `show` is self-explanatory;
 loaders document the derivation rule in the repo README, not in secrets.
 
-## D5: Example layout (Medusa / local Compose)
+## D5: Example layout (generic project local stack)
 
 See `local-stack.example.toml`: `[ports]`, `[urls]`, `[s3]` (public fields +
 `secret_access_key_env`), `[postgres]` / `[medusa]` with `password_env` and

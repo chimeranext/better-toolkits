@@ -3,7 +3,7 @@
 ## Scope
 
 Documentation-only extension of `agent-secret-store` for repo-local TOML +
-secrets-only dotenv (Medusa / Compose example).
+secrets-only dotenv (generic project-level example).
 
 ## Commands
 

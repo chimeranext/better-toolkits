@@ -5,7 +5,7 @@ Change slug: `extend-secret-store-local-app-config`. No GitHub issue linked.
 ## 1. Protocol and example
 
 - [x] 1.1 Extend `agent-secret-store/protocol.md` with project/local-stack profile (precedence, fail-closed, loader shape).
-- [x] 1.2 Add `local-stack.example.toml` (Medusa/Compose; no secret literals).
+- [x] 1.2 Add `local-stack.example.toml` (generic project-level; no secret literals).
 
 ## 2. OpenSpec
 

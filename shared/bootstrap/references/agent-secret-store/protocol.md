@@ -113,12 +113,17 @@ El repo no toca archivos del host. Pasos manuales:
 Nunca imprimir secretos: ni en chat, ni en logs, ni en commits, ni en
 `show`/`env`. Solo nombres de variables y referencias `{env:VAR}`.
 
-## 8. Config local de proyecto (mismo contrato, otro alcance)
+## 8. Config local de proyecto (mismo contrato, alcance **project-level**)
 
-Además del registro LLM en `~/.agents/`, cada aplicación puede commitear
-**parámetros locales no secretos** (dogfood, Compose, puertos fijos) en un
-TOML y dejar **solo credenciales** en el archivo que nombra
-`[secrets].env_path`.
+Además del registro LLM en `~/.agents/` (perfil **agente** / multi-harness),
+cada **repo consumidor de plugins** better-toolkits puede commitear
+**parámetros locales no secretos** (dogfood, Compose, puertos) en un TOML
+**genérico de proyecto** y dejar **solo credenciales** en el archivo que
+nombra `[secrets].env_path`.
+
+El schema es **product-agnostic** (puertos, URLs, object store, postgres,
+redis, `*_env`). Los nombres de export (`POSTGRES_PORT`, `EVP_*`, etc.)
+los define el loader del repo; el toolkit no fija marca ni stack.
 
 **Jidoka — alcance del path:** el `env_path` del perfil **proyecto** MUST
 ser relativo al repo (p. ej. `.env.secrets`) o absoluto **dentro** del
@@ -127,18 +132,18 @@ Linux: ese árbol es solo para secretos multi-harness del agente
 (`llm-providers.toml` → `~/.agents/secrets.env`). Mezclar secretos de app
 ahí contamina el perfil del usuario y cruza proyectos.
 
-Ejemplo completo (Medusa + MinIO + puertos EVP): `local-stack.example.toml`
-(en esta misma carpeta). Los paths concretos (`config/local-stack.toml`,
-`.env.secrets`) los define el repo; el schema y las reglas son los mismos que
-para `llm-providers.toml` (salvo la restricción de path anterior).
+Ejemplo genérico: `local-stack.example.toml` (esta carpeta). Paths concretos
+(`config/local-stack.toml`, `.env.secrets`) los documenta el repo; el
+contrato es el mismo que `llm-providers.toml` (salvo la restricción de path).
+
 ### 8.1 Qué va en cada archivo
 
-| Tipo | TOML committable | `env_path` (gitignored, `0600`) |
+| Tipo | TOML committable | `env_path` (gitignored, `0600`, under repo) |
 | --- | --- | --- |
-| Puertos (`EVP_POSTGRES_PORT`, Redis, MinIO, backend) | literales en `[ports]` o tabla del servicio | — |
-| URLs públicas (`BACKEND_URL`, CORS origins, `S3_ENDPOINT`) | literales o derivados del puerto en el loader | — |
+| Puertos (`[ports].postgres`, redis, object_store_*, http_api, web) | literales | — |
+| URLs públicas, CORS origins, object-store endpoint | literales o derivados del puerto en el loader | — |
 | Bucket, región, host DB, nombre de base | literales | — |
-| Contraseñas, JWT, cookie secret, `S3_SECRET_ACCESS_KEY`, API keys | solo `*_env` (nombre de variable) | valores `NAME=value` |
+| Contraseñas, JWT, cookie secret, object-store keys, API keys | solo `*_env` | valores `NAME=value` |
 
 Reglas de schema (fail-closed, igual espíritu que providers):
 
@@ -184,27 +189,27 @@ Comportamiento:
 
 - `show` imprime rutas resueltas, puertos, endpoints y nombres `*_env`; no
   lee valores secretos al stdout.
-- `env` imprime `export VAR=…` solo para claves no secretas (puertos,
-  `S3_ENDPOINT`, `S3_BUCKET`, `BACKEND_URL`, etc.).
+- `env` imprime `export VAR=…` solo para claves no secretas (puertos, URLs,
+  bucket, region, etc. — con los nombres de entorno que el repo elija).
 - `run -- <cmd…>` fusiona entorno actual + `env` + parse dotenv de
   `env_path` (mismo parser que `llm-providers.py`: líneas `KEY=value` / `export
   KEY=value`, sin ejecutar shell). El hijo hereda; el loader no imprime
   valores secretos.
 
-Derivación: el loader puede construir `S3_ENDPOINT` como
-`http://127.0.0.1:{ports.evp_minio_api}` si el TOML documenta esa regla;
-el TOML committable debe seguir listando puertos o la URL explícita para que
-`show` sea legible sin adivinar.
+Derivación: el loader MAY construir endpoints desde `[ports]` (p. ej.
+object-store API) si el TOML documenta la regla; el TOML debe listar
+puertos o la URL explícita para que `show` sea legible sin adivinar.
 
-### 8.4 Migración en un repo consumidor
+### 8.4 Migración en un repo consumidor (plugins)
 
 1. Inventariar `.env` actual: separar puertos/URLs/buckets (→ TOML) de
-   secretos (→ `.env.secrets` o path gitignored que el repo ya use).
-2. Crear TOML desde `local-stack.example.toml`; ajustar nombres `EVP_*` al
-   repo.
+   secretos (→ `.env.secrets` bajo el repo).
+2. Crear TOML desde `local-stack.example.toml`; mapear claves genéricas a
+   los exports que ya usen Makefile/Compose/scripts del repo.
 3. Mover secretos al archivo de `env_path`; `chmod 600`; añadir a
    `.gitignore`.
-4. Reemplazar puertos hardcodeados en scripts/Compose por `loader env` o
-   `loader run --`.
+4. Cablear targets Make / scripts versionados con `loader run --` (o
+   `eval "$(loader env)"` + source secrets solo vía `run`) — hoy muchos
+   repos aún leen solo `.env` monolítico; eso es deuda hasta el cableado.
 5. `selftest` + `show` antes de abrir PR; nunca pegar valores secretos en el
    chat ni en commits.
