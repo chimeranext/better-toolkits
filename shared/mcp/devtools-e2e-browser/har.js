@@ -4,17 +4,29 @@
  * attach. Headless is rejected elsewhere (headed.js).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 /**
- * Default HAR path. Override the directory with DEVTOOLS_E2E_HAR_DIR.
+ * Default HAR directory. Harness-neutral: XDG state home, not any harness
+ * directory. Override with DEVTOOLS_E2E_HAR_DIR.
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+export function defaultHarDir(env = process.env) {
+  const explicit = (env.DEVTOOLS_E2E_HAR_DIR || "").trim();
+  if (explicit) return explicit;
+  const state = (env.XDG_STATE_HOME || "").trim() || join(homedir(), ".local", "state");
+  return join(state, "devtools-e2e", "har");
+}
+
+/**
+ * Default HAR path for one attach.
  * @param {NodeJS.ProcessEnv} [env]
  * @param {Date} [now]
  */
 export function defaultHarPath(env = process.env, now = new Date()) {
-  const dir = (env.DEVTOOLS_E2E_HAR_DIR || "/tmp/opencode/har").trim();
   const stamp = now.toISOString().replace(/[:.]/g, "-");
-  return join(dir, `devtools-e2e-${stamp}.har`);
+  return join(defaultHarDir(env), `devtools-e2e-${stamp}.har`);
 }
 
 /**

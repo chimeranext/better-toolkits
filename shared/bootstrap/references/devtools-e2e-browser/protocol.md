@@ -32,8 +32,10 @@ Chrome and writes a **HAR** file. No exceptions.
 
 - The MCP does this automatically in `withCdpPage` (`cdp.js` + `har.js`).
   A caller cannot disable it.
-- Default path: `/tmp/opencode/har/devtools-e2e-<timestamp>.har`.
+- Default path: `$XDG_STATE_HOME/devtools-e2e/har/devtools-e2e-<timestamp>.har`
+  (`~/.local/state/...` when `XDG_STATE_HOME` is unset).
   Override the directory with `DEVTOOLS_E2E_HAR_DIR`.
+  The default is harness-neutral: it belongs to no harness directory.
 - Files are mode `0600`.
 - If a request needs browser evidence and there is no HAR, the run is
   invalid. Repeat it.

@@ -23,14 +23,14 @@ function fakeCdp() {
 }
 
 describe("HAR recorder", () => {
-  it("defaults to the har dir and honors the override", () => {
+  it("defaults to the XDG state dir and honors the override", () => {
     const now = new Date("2026-12-17T12:00:00.000Z");
     assert.equal(
-      defaultHarPath({}, now),
-      "/tmp/opencode/har/devtools-e2e-2026-12-17T12-00-00-000Z.har",
+      defaultHarPath({ XDG_STATE_HOME: "/state" }, now),
+      "/state/devtools-e2e/har/devtools-e2e-2026-12-17T12-00-00-000Z.har",
     );
     assert.equal(
-      defaultHarPath({ DEVTOOLS_E2E_HAR_DIR: "/x" }, now),
+      defaultHarPath({ XDG_STATE_HOME: "/state", DEVTOOLS_E2E_HAR_DIR: "/x" }, now),
       "/x/devtools-e2e-2026-12-17T12-00-00-000Z.har",
     );
   });

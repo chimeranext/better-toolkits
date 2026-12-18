@@ -34,6 +34,6 @@ Worktree: `.agents/worktrees/devtools-e2e` · Branch: `feat/devtools-e2e-browser
 - `npm test` in `shared/mcp/devtools-e2e-browser` → 7 tests, 7 pass, 0 fail
   (headed gate plus HAR recorder).
 - HAR recorder enables `Network.enable` on the page CDP session and writes
-  `/tmp/opencode/har/devtools-e2e-<ts>.har` (mode 0600) on every attach.
+  `$XDG_STATE_HOME/devtools-e2e/har/devtools-e2e-<ts>.har` (mode 0600, harness-neutral) on every attach.
 - No live headed Chrome ran here, so the end-to-end HAR capture is unit-tested
   with a fake CDP session, not against a real browser.

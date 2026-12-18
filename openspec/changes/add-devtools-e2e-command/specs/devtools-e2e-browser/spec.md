@@ -29,7 +29,8 @@ The browser SHALL be visible for every E2E run.
 
 The MCP SHALL enable the Network domain over CDP and SHALL write a HAR file
 for every attach to the headed browser. It SHALL NOT provide a way to
-disable this. The default directory is `/tmp/opencode/har`, overridable with
+disable this. The default directory is `$XDG_STATE_HOME/devtools-e2e/har`
+(`~/.local/state/devtools-e2e/har` when unset), overridable with
 `DEVTOOLS_E2E_HAR_DIR`, and files SHALL be mode `0600`.
 
 #### Scenario: HAR exists after a call
