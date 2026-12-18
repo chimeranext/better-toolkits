@@ -1,0 +1,80 @@
+# agent-secret-store Specification (delta)
+
+## Purpose
+
+Extend the unified secret store pattern to **project-local** configuration:
+committable non-secret TOML plus a secrets-only dotenv referenced by
+`[secrets].env_path`.
+
+## ADDED Requirements
+
+### Requirement: Project local stack uses the same secrets env_path contract
+A repo-local non-secret config file SHALL include `[secrets].env_path`
+pointing at a gitignored secrets dotenv. The project loader SHALL apply the
+same fail-closed checks as `shared/scripts/llm-providers.py`: expanded path
+exists, same owner, mode `0600`.
+
+#### Scenario: Missing project env_path fails closed
+- **WHEN** the project TOML has no `[secrets].env_path`
+- **THEN** the loader exits non-zero with an `env_path` error
+
+#### Scenario: Wrong mode on project secrets file fails closed
+- **WHEN** the secrets file has mode `0644`
+- **THEN** the loader exits non-zero and names mode `0600`
+
+### Requirement: Non-secret parameters live only in committable TOML
+Ports, public URLs, CORS origins, S3 endpoint/region/bucket, and non-secret
+access key identifiers SHALL appear in the committable TOML. Credential values
+SHALL NOT appear in that file.
+
+#### Scenario: Ports and S3 public fields are in TOML
+- **WHEN** a reader opens the documented example `local-stack.example.toml`
+- **THEN** `EVP_POSTGRES_PORT`, `S3_ENDPOINT`, and `S3_BUCKET` equivalents are
+  present as literals or derivable from `[ports]` without reading secrets
+
+#### Scenario: S3 secret key is env-name only
+- **WHEN** the example declares S3 credentials
+- **THEN** only `secret_access_key_env` (or equivalent `*_env` name) appears
+  and no `S3_SECRET_ACCESS_KEY` value is present
+
+### Requirement: Credential fields use environment variable names
+Every secret field the app needs (database password, JWT secret, cookie
+secret, API keys) SHALL be declared in TOML as an environment variable name
+(`password_env`, `jwt_secret_env`, `api_key_env`, …). Literal keys such as
+`password`, `secret`, `token`, or `api_key` with values in TOML SHALL be
+rejected fail-closed.
+
+#### Scenario: Literal password in TOML is rejected
+- **WHEN** the project TOML contains `password = "example"`
+- **THEN** the loader exits non-zero and instructs use of `password_env`
+
+### Requirement: Project loader mirrors llm-providers subcommands
+The repo loader SHALL expose `show`, `env`, and `run -- <cmd...>` with the
+same semantics as `shared/scripts/llm-providers.py`: `show` and `env` never
+print secret values; `run --` injects non-secret exports and parsed secrets
+into the child environment only.
+
+#### Scenario: Show lists env names not values
+- **WHEN** `show` runs against a populated secrets file
+- **THEN** output contains `password_env=` / `secret_access_key_env=` names
+  and no line equals a secret value from the secrets file
+
+### Requirement: Project config precedence is documented
+`shared/bootstrap/references/agent-secret-store/protocol.md` SHALL document
+precedence for the project profile: explicit input → environment → optional
+user override TOML → repo committable default. An environment variable SHALL
+override the default config file path when the repo documents one (for example
+`LOCAL_STACK_FILE`).
+
+#### Scenario: Override selects project config file
+- **WHEN** the documented override env var points at an alternate TOML path
+- **THEN** the loader reads that file instead of the repo default path
+
+### Requirement: Example documents a Medusa local Compose stack
+The repository SHALL ship `local-stack.example.toml` beside the protocol with
+no secret values, covering ports, backend URL, CORS URLs, Postgres port, and
+S3 public fields suitable for Medusa + MinIO local dogfood.
+
+#### Scenario: Example parses as valid TOML
+- **WHEN** Python `tomllib` loads `local-stack.example.toml`
+- **THEN** parsing succeeds and `[secrets].env_path` is present

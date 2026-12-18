@@ -1,0 +1,78 @@
+# Non-secret local / dogfood stack — copy to config/local-stack.toml (or path
+# your repo documents). Secrets live only in the file named by [secrets].env_path
+# (gitignored, mode 0600). This file MUST NOT contain secret values.
+#
+# Override for CI or alternate layouts: LOCAL_STACK_FILE=/path/to/local-stack.toml
+# (name is conventional; repos MAY use STACK_CONFIG_FILE instead if documented.)
+
+[secrets]
+env_path = ".env.secrets"
+
+# --- Compose / process ports (export as EVP_* or repo-specific names in loader) ---
+
+[ports]
+evp_postgres = 5434
+evp_redis = 6380
+evp_minio_api = 9001
+evp_minio_console = 9002
+evp_medusa_backend = 9000
+evp_storefront = 8000
+evp_app_clientes_web = 8082
+evp_agenda_visual = 5173
+
+# --- URLs (literal non-secret; loader MAY also derive MinIO from ports.evp_minio_api) ---
+
+[urls]
+backend = "http://127.0.0.1:9000"
+storefront = "http://127.0.0.1:8000"
+agenda_visual = "http://127.0.0.1:5173"
+
+[urls.cors]
+# Export as comma-separated or repeated env vars per repo convention.
+store_origins = [
+  "http://127.0.0.1:8000",
+  "http://localhost:8000",
+  "http://127.0.0.1:5173",
+]
+
+# --- Object storage (public fields only) ---
+
+[s3]
+endpoint = "http://127.0.0.1:9001"
+region = "us-east-1"
+bucket = "evp-local-uploads"
+# Non-secret access key id for local MinIO is still loaded via env name so
+# production-like repos do not commit even default keys.
+access_key_id_env = "S3_ACCESS_KEY_ID"
+secret_access_key_env = "S3_SECRET_ACCESS_KEY"
+
+# --- Data stores ---
+
+[postgres]
+host = "127.0.0.1"
+# Port can mirror [ports].evp_postgres; loaders SHOULD export EVP_POSTGRES_PORT.
+port = 5434
+database = "medusa"
+user_env = "POSTGRES_USER"
+password_env = "POSTGRES_PASSWORD"
+# Full URL optional: only the name, value stays in secrets env.
+database_url_env = "DATABASE_URL"
+
+[redis]
+host = "127.0.0.1"
+port = 6380
+url_env = "REDIS_URL"
+
+# --- Medusa / auth (names only) ---
+
+[medusa]
+jwt_secret_env = "JWT_SECRET"
+cookie_secret_env = "COOKIE_SECRET"
+admin_cors_env = "ADMIN_CORS"
+store_cors_env = "STORE_CORS"
+
+# --- Optional object-store root (Compose MinIO) ---
+
+[minio]
+root_user_env = "MINIO_ROOT_USER"
+root_password_env = "MINIO_ROOT_PASSWORD"
