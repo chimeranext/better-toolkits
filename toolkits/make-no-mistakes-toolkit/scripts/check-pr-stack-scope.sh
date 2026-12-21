@@ -7,6 +7,8 @@
 # Exit 2: usage/tooling error (caller may treat as fail-open for best-effort hooks).
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 usage() {
   cat <<'USAGE'
 usage: check-pr-stack-scope.sh [--repo OWNER/REPO] [--head BRANCH] [--base BASE] [--pr NUMBER]
@@ -16,7 +18,7 @@ USAGE
 
 REPO=""
 HEAD_BRANCH=""
-BASE_BRANCH="main"
+BASE_BRANCH=""
 PR_NUMBER=""
 
 while [ $# -gt 0 ]; do
@@ -44,6 +46,9 @@ fi
 if [ -z "$REPO" ]; then
   echo "cannot resolve repo (pass --repo OWNER/REPO)"
   exit 2
+fi
+if [ -z "$BASE_BRANCH" ]; then
+  BASE_BRANCH="$(bash "$SCRIPT_DIR/detect-repo-default-branch.sh" --repo "$REPO")"
 fi
 
 CURRENT_BASE="$BASE_BRANCH"

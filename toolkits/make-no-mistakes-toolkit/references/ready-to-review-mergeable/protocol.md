@@ -28,6 +28,28 @@ you MUST consider it before proceeding.
   a different command (e.g. branch-only CI repair is not this command).
 - Do **not** infer issue IDs from branch names or PR bodies for this command.
 
+### Default branch (mandatory)
+
+Never assume `main`. Before **opening a draft PR** and again before leaving the
+PR **Ready** (`gh pr ready` / §3a), resolve the repository default branch from
+**both** sources:
+
+```bash
+bash toolkits/make-no-mistakes-toolkit/scripts/detect-repo-default-branch.sh
+# before Ready:
+bash toolkits/make-no-mistakes-toolkit/scripts/detect-repo-default-branch.sh --check-pr <N>
+```
+
+The script reads:
+
+1. `gh repo view --json defaultBranchRef`
+2. `git symbolic-ref refs/remotes/origin/HEAD`
+
+If either source is missing, or the two disagree, **STOP**. Do not open the
+draft PR and do not mark Ready. Use the printed branch as `--base` unless
+`$ARGUMENTS` declares a stack. A stacked PR still runs the detector and records
+both sources.
+
 ### Configuration (optional)
 
 Read `make-no-mistakes.config.json` at the repo root when present. See
@@ -113,6 +135,7 @@ flowchart TD
 | Step | Section | Required before next |
 | --- | --- | --- |
 | 1 | §1 Parse issue IDs | At least one `<TEAM>-<number>` |
+| 1b | Default branch gate | `detect-repo-default-branch.sh` agrees on `defaultBranchRef` and `origin/HEAD` **before** draft PR create |
 | 2 | §2 `/implement` → Phase 3 **step 12** only | PR exists, CI green, mergeable; **steps 9–10 not run here** |
 | 3 | §2b `/assurance:triage pr` | **PASS** (or explicit config waiver). Testing output names the convention record and the gates that ran. |
 | 3b | §2c `/assurance:e2e-test-builder` | Suite written from that testing output. Do **not** run `/assurance:e2e-test-runner` here. |
@@ -182,6 +205,10 @@ Implement still owns:
   explicitly overrides in `$ARGUMENTS`),
 - push and PR creation per repo rules.
 
+Before `gh pr create` (draft or ready), run the default-branch detector and
+pass `--base` as the printed branch. Re-run
+`detect-repo-default-branch.sh --check-pr <N>` before flipping the PR to Ready.
+
 See `references/implement/phase-3-pr-review.md` and
 `references/implement/hitl-boundaries.md`.
 
@@ -244,6 +271,8 @@ check catalog (`shared/references/ci/ci-checks.yml`):
 - **CI checks green.** If any required check is failing, do not tag bots: run
   `/ci-checks-verify <failing-check>` (see CI-check awareness above), fix, push,
   and re-run until green.
+- Default branch gate: run `detect-repo-default-branch.sh --check-pr <N>`.
+  The PR base MUST equal the detected default unless a stack is declared.
 - PR is **Ready for review** (not Draft). If the user chose Draft at implement
   step 8a, flip to ready-for-review or **STOP** — do not skip §3 by jumping to §5.
 - `.claude/.implement-prs` lists this PR (line 1: advisory `--confidence` if
@@ -364,6 +393,7 @@ Then:
 
 Output must list every step (§1 → §5) with PASS/FAIL/PROGRESS/BLOCKED per pillar, no omissions:
 §1 ISSUE ID → PASS/FAIL (GitHub Issues #N; never infer from branch)
+§1b DEFAULT BRANCH → PASS/FAIL (defaultBranchRef and origin/HEAD agree; checked before draft PR and before Ready; never assume main)
 §2 IMPLEMENT → PASS/FAIL (Phase 3 step 12; PR exists; CI green; mergeable; steps 9–10 deferred to §3b)
 §2b ASSURANCE → PASS/FAIL paso a paso (normative order testing → security → governance → liveness; STOP first BLOCKED; no silent skips)
 §2c E2E BUILDER → PASS/FAIL (suite from testing; /assurance:e2e-test-builder; NOT runner — QA stage)
