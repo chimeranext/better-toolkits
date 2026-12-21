@@ -160,6 +160,7 @@ prompt_gui() {
       # Get-Credential opens a native Windows credential dialog (password is masked).
       # The username is fixed to 'secret' (cosmetic only — we discard it).
       # Env var crosses bash→PS boundary as plain string; PS reads via $env:.
+      # shellcheck disable=SC2016 # PowerShell $vars must stay unexpanded in bash
       MNM_TITLE="$title" MNM_TEXT="$text" powershell.exe -NoProfile -Command '
         $ErrorActionPreference = "SilentlyContinue"
         $cred = Get-Credential -UserName "secret" -Message $env:MNM_TEXT -Title $env:MNM_TITLE
