@@ -139,8 +139,8 @@ TRACKER_KEYWORD = re.compile(
 )
 TRACKER_REF = re.compile(r"(?im)\bRef\s+[A-Za-z][\w.-]*\d+")
 
-# Long-lived integration branches (acme-startup devel/stage; generic develop/staging).
-INTEGRATION_BASE_BRANCHES = frozenset({"devel", "stage", "develop", "staging"})
+# Long-lived integration branches (canonical dev/stage; legacy synonyms accepted).
+INTEGRATION_BASE_BRANCHES = frozenset({"devel", "dev", "stage", "develop", "staging"})
 
 
 def section_body(markdown: str, heading_re: re.Pattern[str]) -> str | None:
@@ -309,7 +309,7 @@ def stack_scope_deny(command: str, cwd: str | None) -> str | None:
     """Fail-closed on accidental superset/undeclared stack; fail-open on tooling errors."""
     if os.environ.get("FCTO_DISABLE_STACK_SCOPE_HOOK", "").strip() in {"1", "true", "yes"}:
         return None
-    script = _find_repo_script("scripts/ci/check-pr-stack-scope.sh", cwd)
+    script = _find_repo_script("toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh", cwd)
     if script is None:
         return None
     base = extract_base_from_gh_command(command)

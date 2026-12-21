@@ -11,7 +11,7 @@ high-throughput repos (1000+ PRs/week): no human micro-decision per bump.
 1. **Single source of truth:** the version lives only in the plugin manifest
    (e.g. `plugin.json`). `marketplace.json` is a **generated artifact** — it is
    never edited by hand; it is regenerated from the manifests by
-   `scripts/ci/marketplace_versioning.py sync`.
+   `.github/scripts/marketplace_versioning.py sync`.
 2. **Monotonic vs the default branch:** a plugin's version must be **strictly
    greater** than the version on the default branch (`main`) at the moment the
    change lands. It is never compared against other open PRs.
@@ -24,6 +24,11 @@ high-throughput repos (1000+ PRs/week): no human micro-decision per bump.
    requires no human reconciliation.
 5. **No local cross-PR gate:** a local hook cannot reliably see other open PRs;
    the default-branch monotonic check inside the queue is the authority.
+6. **Breaking stays major:** patch is the default mechanical bump. When a change
+   breaks consumers (previously allowed commands now denied, moved paths,
+   reversed merge policy), every affected plugin takes a **major** bump
+   (`--level major`); on `0.x` plugins a breaking change takes a **minor**
+   bump instead. Record the level decision in the PR body.
 
 ## Example
 
@@ -41,7 +46,7 @@ PR-B (based on old main) → queue head equals or ≤ 0.1.21 → fails monotonic
   policy. This standard is the version policy.
 - **PCH** / pre-commit hooks run `marketplace_versioning.py sync` (generation)
   and `check` (pre-push per-branch sanity against `main`).
-- `scripts/ci/marketplace_versioning.py` implements the mechanics.
+- `.github/scripts/marketplace_versioning.py` implements the mechanics.
 
 ## Application
 
@@ -59,7 +64,7 @@ PR-B (based on old main) → queue head equals or ≤ 0.1.21 → fails monotonic
 ## Implementation note (better-toolkits, repo-internal)
 
 The generic policy above is separate from better-toolkits' own tooling. The
-monorepo implements it with `scripts/ci/marketplace_versioning.py`, wired
+monorepo implements it with `.github/scripts/marketplace_versioning.py`, wired
 **outside** `/opsx-*`:
 
 - pre-commit: `marketplace-version-sync` (generates `marketplace.json` from

@@ -132,7 +132,7 @@ herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
 
 # 2. worker TUI in that tab root pane; native flags after `--`
 herdr agent start fix-loops --kind opencode --pane <root_pane_id> -- \
-  --dangerously-skip-permissions "<subordinate>"
+  --standalone --auto --prompt "<subordinate>"
 herdr agent start audit-auth --kind codex --pane <root_pane_id> -- --yolo
 ```
 
@@ -212,13 +212,16 @@ convention puts worktrees in `.agents/worktrees/<slug>`.
 
 ### Subordinate location and naming (mandatory)
 
-Write every **subordinate** (delegation contract) and its resulting evidence
-**inside the work tree of the work**, never in the repo root or the main
-checkout:
+Write every **subordinate** (delegation contract) **inside the work tree of
+the work**, never in the repo root or the main checkout. Its resulting
+**evidence is durable**: write it at its final repo path *inside* the
+worktree, mirroring the layout it will have after integration — never at the
+worktree root (the worktree root becomes the repo root when the branch lands):
 
 ```text
-.agents/worktrees/<slug>/subordinate-<task>.md
-.agents/worktrees/<slug>/evidence-<task>.md
+.agents/worktrees/<slug>/subordinate-<task>.md                      (scratch, gitignored, never committed)
+.agents/worktrees/<slug>/openspec/changes/<change>/evidence/evidence-<task>.md   (change-bound work)
+.agents/worktrees/<slug>/toolkits/<toolkit>/evidence/evidence-<task>.md          (toolkit-bound work)
 ```
 
 Rules:
@@ -227,9 +230,12 @@ Rules:
   start argv or via prompt.
 - Naming is fixed: `subordinate-<task>.md` (kebab-case). Do not invent other
   names. An earlier ad-hoc scheme was discarded.
-- Never put subordinates or subagent artifacts in `$REPO_ROOT/` (root) or
-  outside `.agents/worktrees/`. When the work belongs to a branch or PR, its
+- Never put subordinates in `$REPO_ROOT/` (root) or outside
+  `.agents/worktrees/`. When the work belongs to a branch or PR, its
   subordinate lives in that worktree.
+- Evidence never lands at the worktree root: a root-level `evidence-*.md` in
+  the worktree becomes a root-level file in the repo after integration. The
+  git hook and code-smells detector reject that placement (see WTD).
 - The controller ledger `progress.md` stays in the canonical protocol location
   (next to this file). Do not duplicate it in worktrees.
 
@@ -396,9 +402,58 @@ a harness-agnostic matrix (subagents, cross-session messaging, worktrees
 `.agents/worktrees`, workflows, channels). The worktree convention is
 `.agents/worktrees`.
 
+## Model selection
+
+Choose a worker model from the owner ranking before dispatch.
+
+- Sources, in precedence order: `~/.agents/llm-providers.toml`
+  (`[models] ranking`, personal) then `config.toml` at the repo root
+  (`[models] ranking`, team default).
+- Each entry names the serving provider alias and that provider's native
+  model id. The first entry that resolves wins. A model served by two
+  providers is two entries.
+- Resolve credentials by the provider's `api_key_env` name. Never print
+  the value.
+- Pass the chosen model through the harness configuration or its
+  documented model flag. Do not invent a flag.
+- If no entry resolves, stop and report. Do not silently fall back to
+  another model.
+- Validate the model id against the provider catalog at use time:
+  upstream ids drift.
+
 ## References
 
 - superpowers/subagent-driven-development: https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md
 - herdr-orchestration (compozy/kb): https://github.com/compozy/kb/tree/main/.agents/skills/herdr-orchestration
 - herdr agent guide: https://herdr.dev/agent-guide.md
 - herdrm: https://github.com/missuo/herdrm
+
+## Migrated from SKILL.md (SSS remediation)
+
+Patrón agnóstico de subagent-driven development (controlador + implementer + reviewer +
+ledger) para el harness OpenCode; **herdr** es el mecanismo para correr los subagents como
+workers TUI en procesos independientes. El protocol integra las capacidades de
+`herdr-orchestration` (compozy/kb) adaptadas al CLI real `herdr`.
+
+- Preflight: `herdr status`, `herdr integration status` (runtime debe estar `current`),
+  `herdr pane current --current`, `herdr agent list`. Instala/actualiza la integración del
+  runtime seleccionado (`herdr integration install <runtime>`) si está `outdated`.
+- Workers son TUIs (no headless): `herdr agent start <name> --kind <runtime> --pane <id> -- "<subordinate>"`
+  tras `herdr tab create … --label "<model>: <slice>" --no-focus`. El subordinate
+  inicial va como argv — nunca arrancar bare y mandar la tarea después con
+  `agent prompt` (eso crea una sesión top-level, `parent_id null`). Tras el start,
+  verificar que el worker quedó subordinado antes de continuar.
+- Un implementer por tarea (sin paralelismo salvo worktrees aislados). Contratos
+  `subordinate-<task>.md` dentro de `.agents/worktrees/<slug>/`. Tracking con
+  `herdr agent wait <name> --until done|blocked --timeout <check-in>` — el timeout
+  es un intervalo de verificación (3–5 min), no un deadline.
+- Notificación/atención: opencode-notifier / herdr-terminal-notifier (eventos
+  `permission|complete|subagent_complete|question|error`, `showSessionTitle: true`,
+  `focusOnClick`, `suppressWhenFocused` opt-in; evitar duplicados con el toast de herdr).
+- Orquestación multi-sesión: cambio de sesión herdr solo desde shell cruda (nested launch
+  prohibido), naming de ventana por OSC 2, y session_name en el ledger.
+- Verificación read-only (`agent read`), diff review antes de aceptar. Al retirar:
+  registrar la disposición en el ledger canónico, `herdr tab close`, y borrar la
+  sesión de OpenCode del worker ya revisado (`opencode session delete <id>`) —
+  cerrar solo la tab deja la sesión persistida. Plan-first: opcional, ver
+  `../../references/subagents-opencode/plan-mode.md`.

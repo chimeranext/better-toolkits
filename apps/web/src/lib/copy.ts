@@ -1,5 +1,5 @@
 // Bilingual copy (EN default + ES toggle) — mirrors
-// business/04-landing-pages/b2b-better-toolkits-landing-copy.md
+// openspec/changes/2026-07-07-landing-page-web/b2b-better-toolkits-landing-copy.md
 import { REPO_URL } from "@/lib/toolkits";
 import stats from "@/data/stats.json";
 

@@ -46,3 +46,11 @@ Debugger/plugin versions must match (ScyllaHide source index); coverage varies b
 ## Cross-references
 
 [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md); [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md); [`protect-design-obfuscation-and-verify-builds`](../protect-design-obfuscation-and-verify-builds/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/dynamic-neutralize-anti-debug-and-anti-vm-checks/protocol.md`](../../references/dynamic-neutralize-anti-debug-and-anti-vm-checks/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

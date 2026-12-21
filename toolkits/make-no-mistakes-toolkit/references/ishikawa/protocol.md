@@ -113,3 +113,7 @@ Provide:
   never auto-invoked.
 - `/premortem`, `/postmortem`, and `/dogfood` route their causal-analysis steps
   through `/ishikawa`.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ishikawa/protocol.md`](../references/ishikawa/protocol.md) (protocol SSOT).

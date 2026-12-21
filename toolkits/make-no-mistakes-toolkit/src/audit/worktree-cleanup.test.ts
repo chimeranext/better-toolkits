@@ -500,6 +500,45 @@ describe('integration — against real git repositories', () => {
     expect(r.verdict).toBe(REMOVE);
   });
 
+  it('resolves dev as a base — GGT repos merge features into dev, not develop', () => {
+    // GGT Option B (this monorepo): `dev` is the integration branch and the
+    // GitHub default branch. `main` exists as the release trunk, so a base
+    // set probed only from {develop, main} measures every feature merged
+    // into `dev` as not-merged. AGENTS.md in the wild breaks this way too:
+    // origin/HEAD may still resolve to `main` in an older clone.
+    const remote = path.join(root, 'remote.git');
+    const repo = path.join(root, 'repo');
+    g(['init', '--bare', '-b', 'main', remote], root);
+    g(['init', '-b', 'dev', repo], root);
+    g(['config', 'user.email', 't@example.com'], repo);
+    g(['config', 'user.name', 'T'], repo);
+    commit(repo, 'README.md');
+    g(['remote', 'add', 'origin', remote], repo);
+    g(['push', '-u', 'origin', 'dev'], repo);
+    g(['branch', 'main'], repo);
+    g(['push', '-u', 'origin', 'main'], repo);
+    g(['checkout', '-b', 'feat/on-dev'], repo);
+    commit(repo, 'landed.txt');
+    g(['push', '-u', 'origin', 'feat/on-dev'], repo);
+    g(['checkout', 'dev'], repo);
+    g(['merge', '--no-ff', '-m', 'merge feat/on-dev', 'feat/on-dev'], repo);
+    g(['push', 'origin', 'dev'], repo);
+    g(['fetch', 'origin', '--prune'], repo);
+
+    const { bases } = resolveBases(repo, null);
+    expect(bases).toContain('dev');
+    expect(bases).toContain('main');
+    expect(bases).not.toContain('develop'); // it does not exist; it is not assumed
+
+    // The merged-into-dev worktree classifies REMOVE under the resolved set.
+    const wt = path.join(root, 'wt', 'on-dev');
+    g(['worktree', 'add', wt, 'feat/on-dev'], repo);
+    const entries = parseWorktreeList(g(['worktree', 'list', '--porcelain'], repo));
+    const e = entries.find((x: WorktreeEntry) => path.resolve(x.path) === path.resolve(wt))!;
+    const r = classify(measure(repo, e, bases, noGh));
+    expect(r.verdict).toBe(REMOVE);
+  });
+
   it('resolves NO base rather than guessing one, when the repo has none of the conventional names', () => {
     // Not hypothetical. Measured 2026-08-06 across the 23 git checkouts under
     // a multi-repo working root: one checkout carries 3155 remote-tracking
@@ -520,6 +559,9 @@ describe('integration — against real git repositories', () => {
     g(['remote', 'add', 'origin', remote], repo);
     g(['push', '-u', 'origin', 'release/v2026.5.22-fixes'], repo);
     g(['fetch', 'origin', '--prune'], repo);
+    // Modern git creates refs/remotes/origin/HEAD on fetch. Delete it so
+    // the fixture really has no conventional base, the case under test.
+    try { g(['symbolic-ref', '-d', 'refs/remotes/origin/HEAD'], repo); } catch { /* already absent */ }
 
     const { bases, how } = resolveBases(repo, null);
     expect(bases).toEqual([]);

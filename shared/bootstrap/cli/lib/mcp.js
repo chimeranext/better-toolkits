@@ -1,7 +1,7 @@
 /** MCP phase: wire the canonical 7 MCP servers into opencode.json(c) (setup-opencode.md SSOT).
  *
  * Secrets are NEVER written in clear: slack clientSecret stays an {env:} ref
- * (user provides it via /secret-input → mcp-secrets.env). Everything else is
+ * (user provides it via /secret-input → ~/.agents/secrets.env). Everything else is
  * secret-free and fully automatable (notion uses browser OAuth, no secret).
  */
 import { existsSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
@@ -40,28 +40,69 @@ export function canonicalServers(opts = {}) {
   const mcpDest =
     opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
-    // Workspace-scoped (multi-workspace, ViteMCP stateless) — SSOT shared/mcp/*
-    "linear-multi-workspace": {
+    "ads-multi-workspace": {
+
       type: "local",
+      pool: true,
+      command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
+    },
+
+    // Non-workspace (versioned here as SSOT; external runtime where noted),
+    "chrome-devtools-mcp": {
+
+      type: "local",
+      pool: true,
+      command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
+      environment: {
+        PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
+      },
+    },
+    "context7": {
+
+      type: "remote",
+      url: "https://mcp.context7.com/mcp",
+    },
+    "dart": {
+
+      type: "local",
+      pool: true,
+      command: [join(home, "flutter", "bin", "dart"), "mcp-server", "--force-roots-fallback"],
+    },
+    "deepwiki": {
+
+      type: "remote",
+      url: "https://mcp.deepwiki.com/mcp",
+    },
+    "google-multi-workspace": {
+
+      type: "local",
+      pool: true,
+      command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
+    },
+    "linear-multi-workspace": {
+
+      type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
       environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
     },
-    "slack-multi-workspace": {
-      type: "local",
-      command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
-      environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
-    },
-    "google-multi-workspace": {
-      type: "local",
-      command: ["node", join(mcpDest, "google-workspace-apps", "server.js")],
-    },
     "notion-multi-workspace": {
+
       type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
       environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
     },
-    "posthog-multi-workspace": {
+    "open-ontologies": {
+
       type: "local",
+      pool: true,
+      command: [join(home, ".local", "bin", "open-ontologies"), "serve"],
+    },
+    "posthog-multi-workspace": {
+
+      type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "posthog-chimeranext", "server.js")],
       environment: {
         POSTHOG_HOST: "{env:POSTHOG_HOST}",
@@ -69,42 +110,22 @@ export function canonicalServers(opts = {}) {
         POSTHOG_PROJECT_ID: "{env:POSTHOG_PROJECT_ID}",
       },
     },
-    "stitch-multi-workspace": {
+    "slack-multi-workspace": {
+
       type: "local",
+      pool: true,
+      command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
+      environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
+    },
+    "stitch-multi-workspace": {
+
+      type: "local",
+      pool: true,
       command: ["node", join(mcpDest, "stitch-chimeranext", "server.js")],
       environment: {
         STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
         STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
       },
-    },
-    "ads-multi-workspace": {
-      type: "local",
-      command: [nodeBin, "-y", "tsx", join(mcpDest, "social-media-ads-mcp", "src", "server.ts")],
-    },
-
-    // Non-workspace (versioned here as SSOT; external runtime where noted)
-    "chrome-devtools-mcp": {
-      type: "local",
-      command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
-      environment: {
-        PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
-      },
-    },
-    "context7": {
-      type: "remote",
-      url: "https://mcp.context7.com/mcp",
-    },
-    "deepwiki": {
-      type: "remote",
-      url: "https://mcp.deepwiki.com/mcp",
-    },
-    "open-ontologies": {
-      type: "local",
-      command: [join(home, ".local", "bin", "open-ontologies"), "serve"],
-    },
-    "dart": {
-      type: "local",
-      command: [join(home, "flutter", "bin", "dart"), "mcp-server", "--force-roots-fallback"],
     },
   };
 }
@@ -171,14 +192,15 @@ export function applyMcpStep(step) {
  * secret must be exported in every shell — otherwise `opencode mcp auth slack`
  * can never complete and the MCP panel is stuck at Sign In. These helpers keep
  * one idempotent source line per *existing* rc file pointing at the 0600 env
- * file that `setup-opencode-mcp-slack.sh` (or `/secret-input` → `/secret-use`)
- * persists. Secret values are never read or written here.
+ * file `~/.agents/secrets.env` that `setup-opencode-mcp-slack.sh` (or
+ * `/secret-input` → `/secret-use`) persists. Secret values are never read or
+ * written here.
  */
 export const SECRET_NAME = "SLACK_MCP_CLIENT_SECRET";
-export const ENV_FILE_NAME = "mcp-secrets.env";
+export const ENV_FILE_NAME = "secrets.env";
 
 export function userEnvFile(home = homedir()) {
-  return join(home, ".config", "opencode", ENV_FILE_NAME);
+  return join(home, ".agents", ENV_FILE_NAME);
 }
 
 export function shellSourceLine(envFile) {
@@ -189,6 +211,14 @@ export function rcFiles(home = homedir()) {
   return [join(home, ".bashrc"), join(home, ".zshrc")];
 }
 
+/** True when an rc file sources `envFile` itself, not a lookalike path such
+ *  as `mcp-secrets.env` (which contains the `secrets.env` basename). */
+function rcSourcesEnvFile(content, envFile, line) {
+  if (content.includes(line)) return true;
+  const escaped = envFile.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[\\s"'])${escaped}(?=[\\s"']|$)`).test(content);
+}
+
 export function shellEnvStatus(opts = {}) {
   const home = opts.home || homedir();
   const envFile = opts.envFile || userEnvFile(home);
@@ -196,7 +226,7 @@ export function shellEnvStatus(opts = {}) {
   const existing = rcFiles(home).filter((f) => existsSync(f));
   const unsourced = existing.filter((f) => {
     try {
-      return !readFileSync(f, "utf8").includes(ENV_FILE_NAME);
+      return !rcSourcesEnvFile(readFileSync(f, "utf8"), envFile, line);
     } catch {
       return true;
     }
@@ -214,11 +244,11 @@ export function shellEnvStatus(opts = {}) {
 export function planShellEnvStep(opts = {}, repoRoot = null) {
   const st = shellEnvStatus(opts);
   if (!st.unsourced.length) {
-    return { kind: "skip", detail: `shell rc files already source ${ENV_FILE_NAME}` };
+    return { kind: "skip", detail: `shell rc files already source ~/.agents/${ENV_FILE_NAME}` };
   }
   return {
     kind: "shell-env",
-    detail: `source ${ENV_FILE_NAME} in ${st.unsourced.join(", ")}`,
+    detail: `source ~/.agents/${ENV_FILE_NAME} in ${st.unsourced.join(", ")}`,
     status: st,
     script: repoRoot ? join(repoRoot, "shared", "bootstrap", "scripts", "setup-opencode-mcp-slack.sh") : null,
   };

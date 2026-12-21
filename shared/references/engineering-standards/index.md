@@ -54,6 +54,13 @@
 | **44. TCC** | Toolchain Local/CI Consistency | Effective toolchain (libc ABI: glibc vs musl, runtime version) must be identical local and CI; native bindings compile against libc ABI — divergence yields `Cannot find native binding` and incompatible caches. Never mix Alpine/musl local with ubuntu-latest/glibc CI. Define the canonical toolchain once (`Containerfile`/central var) and reference it from local Makefile and `ci.yml` (`container:`/runner). Verify ABI match (`ldd --version`/`apk`/`apt`); guard against caches with the wrong binding variant (complements DPC). | [toolchain-local-ci-consistency.md](toolchain-local-ci-consistency.md) |
 | **45. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | [docusaurus-site-standards.md](docusaurus-site-standards.md) |
 
+**[INF] Infrastructure conventions.** Operational baselines by topic (IaC,
+container image, CI pipeline, observability, runtime secrets, environment
+promotion) live in
+[`../conventions/platform/infrastructure/README.md`](../conventions/platform/infrastructure/README.md).
+CIS, TCC, DPC, and PCH above remain the SSOT. The INF records reference
+them by path and do not copy their content.
+
 The **clean code quartet** is DSMS + IFS + CPS + PRDS. BrS + WTD govern branching
 and worktree hygiene. QT4L and **OST** (when the client uses an OpenSpec store)
 complete QA traceability and spec promotion discipline.

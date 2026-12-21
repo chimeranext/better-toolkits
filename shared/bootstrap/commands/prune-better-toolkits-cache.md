@@ -4,7 +4,7 @@ priority: 6
 ---
 # /prune-better-toolkits-cache
 
-Maintainers: when `scripts/ci/marketplace_versioning.py write` bumps **any** plugin version in
+Maintainers: when `.github/scripts/marketplace_versioning.py write` bumps **any** plugin version in
 `.claude-plugin/marketplace.json`, stale copies can survive. Run the script for **each harness
 you use** — they are independent targets.
 

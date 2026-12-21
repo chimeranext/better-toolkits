@@ -1,4 +1,4 @@
-# @chimeranext/posthog-chimeranext-mcp
+# @chimeranext/posthog-multi-workspace
 
 A local, **stateless** ViteMCP server (stdio) that queries a **self-hosted**
 PostHog instance over its REST API. It replaces the previous `posthog` MCP
@@ -31,11 +31,19 @@ podman run -d --name posthog \
 
 ## Environment variables
 
+Multi-workspace: `~/.config/posthog/credentials.toml` holds one
+personal API key per workspace alias plus optional `<alias>_host` and
+`<alias>_project_id`, and a `default` alias (flat TOML, mode `0600`).
+Tools accept `workspace`. Resolution: explicit `workspace` →
+`POSTHOG_*` env → TOML `default`. Override path:
+`POSTHOG_CREDENTIALS_FILE`. SSOT de rutas: `shared/bootstrap/agents/better.md`.
+
 | Var | Required | Meaning |
 | --- | --- | --- |
 | `POSTHOG_HOST` | no (default `http://localhost:8000`) | Base URL of the self-hosted instance |
-| `POSTHOG_PERSONAL_API_KEY` | yes | Personal API key issued by the instance |
+| `POSTHOG_PERSONAL_API_KEY` | yes (or TOML workspace) | Personal API key issued by the instance |
 | `POSTHOG_PROJECT_ID` | no (default `1`) | Project id to query |
+| `POSTHOG_CREDENTIALS_FILE` | no | Path to credentials.toml (default above) |
 
 If `POSTHOG_PERSONAL_API_KEY` is missing at call time, the tool returns a clear
 `UserError` naming the variable — it never crashes and never falls back to a
@@ -69,7 +77,7 @@ All tools target `POSTHOG_HOST`; **none** route to `mcp.posthog.com`.
 {
   "mcp": {
     "servers": {
-      "posthog-chimeranext": {
+      "posthog-multi-workspace": {
         "type": "local",
         "command": ["node", "shared/mcp/posthog-chimeranext/server.js"],
         "environment": {

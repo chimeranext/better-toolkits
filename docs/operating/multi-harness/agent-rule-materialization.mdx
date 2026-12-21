@@ -17,7 +17,7 @@ so both must be materialized as files:
 
 Two sync scripts (both idempotent, drift-checkable):
 
-- **Profiles:** `scripts/ci/sync-better-profile.sh` — canonical
+- **Profiles:** `shared/bootstrap/scripts/sync-better-profile.sh` — canonical
   `shared/bootstrap/agents/better.md` → the three profile paths above (per-harness
   frontmatter via `sync-better-profile-generate.py`). Wired as the
   `better-profile-sync` step in `shared/bootstrap/cli/lib/install.js`.

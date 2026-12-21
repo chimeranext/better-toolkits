@@ -5,4 +5,4 @@ description: Structured root-cause analysis (fishbone / 6M + Five-Whys) for anom
 
 # /ishikawa
 
-Read and follow [`references/ishikawa/protocol.md`](../references/ishikawa/protocol.md) (protocol SSOT).
+Read and follow [`references/ishikawa/protocol.md`](../../references/ishikawa/protocol.md) (protocol SSOT). Scope: Structured root-cause analysis (fishbone / 6M + Five-Whys) for anomaly resolution — states the anomaly (observed vs expected, anchored to a standard),...

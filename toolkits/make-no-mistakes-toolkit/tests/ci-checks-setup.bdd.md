@@ -15,9 +15,9 @@ language, with the observable evidence each scenario requires.
 - **And** each check is marked core or opt-in
 
 *Evidence:* `phases` array length == 10 and ordered by `number`; every entry in
-`core`/`opt_in` matches `scripts/ci/check-ci-naming.py` (strict), except the
+`core`/`opt_in` matches `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py` (strict), except the
 recorded legacy `scan-security`/`scan-static`. Verified by the catalog validator;
-(see `scripts/ci/check-ci-naming.py --selftest`).
+(see `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py --selftest`).
 
 ## Scenario SC-4.2 — Phase walk with opt-in prompts
 
@@ -40,7 +40,7 @@ full; `omitted_opt_in` records refusals; no unconfirmed opt-in appears in
 - **Then** it matches the `verb-type-subject` pattern
 - **And** it is not `check` or `scan`
 
-*Evidence:* `scripts/ci/check-ci-naming.py --selftest` (strict regex; rejects
+*Evidence:* `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py --selftest` (strict regex; rejects
 bare `check`/`scan`, non-verb prefixes, uppercase, and 2-segment names except
 the recorded legacy pair).
 

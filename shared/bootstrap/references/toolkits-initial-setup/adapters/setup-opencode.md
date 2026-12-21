@@ -85,7 +85,7 @@ For any script that downloads a release asset (`shared/bootstrap/scripts/setup-*
   hardcoded hash is a fragile pin: it goes stale when a release is rebuilt, and
   it creates a second source of truth that drifts.
 
-Enforced by `scripts/lint/detect_hardcoded_checksum.py` (pre-commit hook
+Enforced by `shared/scripts/lint/detect_hardcoded_checksum.py` (pre-commit hook
 `no-hardcoded-checksum`).
 
 ## Install the stderr baseline (discovery dir, no config entry)
@@ -246,7 +246,7 @@ Report a table:
    `--config-dir` / `--dry-run` / force policy consistent with existing CLIs.
    Do not claim stderr is covered by npm install alone.
 7. Ensure shells export `{env:}` MCP secrets (#52): `setup` plans an idempotent
-   `shell-env` step that appends one `source …/mcp-secrets.env` line per
+   `shell-env` step that appends one `source ~/.agents/secrets.env` line per
    *existing* `~/.bashrc` / `~/.zshrc` (never creates rc files, never touches
    secret values). When `SLACK_MCP_CLIENT_SECRET` is still absent and stdin is
    a TTY, `setup` prompts for the value right there (GUI via zenity/kdialog,

@@ -53,7 +53,7 @@ fi
 if [ "$TARGET" = "refs/heads/main" ] || [ "$TARGET" = "refs/heads/master" ] || [ "$TARGET" = "main" ] || [ "$TARGET" = "master" ]; then
   echo "[pre-push-guard] BLOCKED: push/merge to '${TARGET}' requires HITL human approval." >&2
   echo "[pre-push-guard] Run (as the human, sudo will prompt for your password):" >&2
-  echo "[pre-push-guard]   scripts/git-hooks/hitl-approve-main-push.sh" >&2
+  echo "[pre-push-guard]   shared/hooks/git/hitl-approve-main-push.sh" >&2
   echo "[pre-push-guard] The marker must be root-owned (uid 0); env vars like" >&2
   echo "[pre-push-guard] HITL_APPROVED are NOT accepted (non-deterministic)." >&2
   exit 2

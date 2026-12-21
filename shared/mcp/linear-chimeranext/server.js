@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * linear-chimeranext — local stateless ViteMCP server (stdio) for Linear.
+ * linear-multi-workspace — local stateless ViteMCP server (stdio) for Linear.
  *
  * Why this exists: the remote `linear-project` MCP is being migrated to a
  * local, stateless ViteMCP server. This server talks directly to Linear's
@@ -163,7 +163,7 @@ export function mapIssue(node) {
   };
 }
 
-const server = new ViteMCP({ name: "linear-multi-workspace", version: "0.1.0" });
+const server = new ViteMCP({ name: "linear-multi-workspace", version: "0.1.1" });
 
 server.addTool({
   name: "team_list",

@@ -2,7 +2,7 @@
 
 Esta es la nota en español para operadores. El estándar canónico (SSOT) vive en
 inglés en `shared/references/engineering-standards/test-assertion-standards.md`.
-Enforcement determinístico: `scripts/lint/detect_code_smells.py` (hook
+Enforcement determinístico: `shared/scripts/lint/detect_code_smells.py` (hook
 `code-smells`).
 
 ## Principio

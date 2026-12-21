@@ -166,27 +166,39 @@ describe("skills wiring", () => {
 });
 
 describe("shell env sourcing (#52)", () => {
-  function fakeHome({ bashrc = true, zshrc = false, sourced = false, envFile = false, secret = false } = {}) {
+  function fakeHome({ bashrc = true, zshrc = false, sourced = false, envFile = false, secret = false, rcContent } = {}) {
     const home = mkdtempSync(join(tmpdir(), "bt-home-"));
+    const userEnv = userEnvFile(home);
     if (bashrc) {
       writeFileSync(
         join(home, ".bashrc"),
-        sourced ? `# test\n[ -f "/x/${ENV_FILE_NAME}" ] && source "/x/${ENV_FILE_NAME}"\n` : "# test\n",
+        rcContent ?? (sourced ? `# test\n${shellSourceLine(userEnv)}\n` : "# test\n"),
       );
     }
     if (zshrc) writeFileSync(join(home, ".zshrc"), "# test\n");
     const env = secret ? { [SECRET_NAME]: "s3cr3t" } : {};
     if (envFile) {
-      mkdirSync(join(home, ".config", "opencode"), { recursive: true });
-      writeFileSync(join(home, ".config", "opencode", ENV_FILE_NAME), "export S=1\n");
+      mkdirSync(join(home, ".agents"), { recursive: true });
+      writeFileSync(userEnv, "export S=1\n");
     }
     return { home, env };
   }
 
   it("source line points at the user env file", () => {
     const { home } = fakeHome();
+    assert.equal(ENV_FILE_NAME, "secrets.env");
+    assert.equal(userEnvFile(home), join(home, ".agents", "secrets.env"));
     const expected = `[ -f "${userEnvFile(home)}" ] && source "${userEnvFile(home)}"`;
     assert.equal(shellSourceLine(userEnvFile(home)), expected);
+  });
+
+  it("rc line sourcing mcp-secrets.env does NOT count as sourcing secrets.env", () => {
+    const { home, env } = fakeHome({
+      rcContent: '# test\n[ -f "/x/mcp-secrets.env" ] && source "/x/mcp-secrets.env"\n',
+    });
+    const st = shellEnvStatus({ home, env });
+    assert.deepEqual(st.unsourced, [join(home, ".bashrc")]);
+    assert.equal(planShellEnvStep({ home, env }).kind, "shell-env");
   });
 
   it("plan skips when rc files already source the env file", () => {

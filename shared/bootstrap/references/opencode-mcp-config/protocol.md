@@ -182,7 +182,7 @@ conectar la app de Slack como cliente de otros MCPs. No es esto.)
 Script (prompt GUI estilo `/secret-input`, persiste con mode 0600):
 
 ```sh
-# Per-user (default, sin sudo): ~/.config/opencode/mcp-secrets.env + source en ~/.bashrc
+# Per-user (default, sin sudo): ~/.agents/secrets.env + source en ~/.bashrc
 shared/bootstrap/scripts/setup-opencode-mcp-slack.sh
 
 # System-wide (/etc/profile.d): pide sudo vía GUI (run0 > pkexec > sudo)
@@ -208,7 +208,7 @@ reescribir el env file sin exponer el valor y reiniciar el servicio desde shell
 con env (ver §10 paso 4):
 
 ```sh
-bash "${CLAUDE_PLUGIN_ROOT}/scripts/secret-store.sh" use SLACK_MCP_CLIENT_SECRET -- bash -c 'printf "export SLACK_MCP_CLIENT_SECRET=%s\n" "$SLACK_MCP_CLIENT_SECRET" > ~/.config/opencode/mcp-secrets.env && chmod 600 ~/.config/opencode/mcp-secrets.env'
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/secret-store.sh" use SLACK_MCP_CLIENT_SECRET -- bash -c 'printf "export SLACK_MCP_CLIENT_SECRET=%s\n" "$SLACK_MCP_CLIENT_SECRET" > ~/.agents/secrets.env && chmod 600 ~/.agents/secrets.env'
 ```
 
 > **Mandatory — no exceptions.** §8 (error diagnosis), §9 (verification) and §10

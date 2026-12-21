@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# post-merge — remind the developer to delete merged feature branches.
+# Only prints a reminder; never blocks.
+
+set -u
+
+
+if [[ -t 2 ]]; then
+  MERGED=$(git branch --merged | grep -v '^\*' | grep -vE '(^| )(main|dev)( |$)' || true)
+  if [[ -n "${MERGED}" ]]; then
+    echo "post-merge: these branches are fully merged — consider deleting them:" >&2
+    echo "${MERGED}" >&2
+    echo "  git branch -d <branch>  # local; then git push origin --delete <branch> for the remote." >&2
+  fi
+fi
+
+exit 0

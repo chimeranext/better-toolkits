@@ -30,6 +30,12 @@ const CREDENTIALS_FIELD: FieldSpec = {
   desc: "Optional per-call credentials (callers managing their own secrets). Never echoed back.",
 };
 
+const WORKSPACE_FIELD: FieldSpec = {
+  type: "string",
+  required: false,
+  desc: "Optional workspace alias from ~/.config/ads/credentials.toml for this network (default: MEDIA_BUYER_* env or toml default). Per-call credentials still win field-wise.",
+};
+
 const moneyShape = (reqAmt: boolean, reqCur: boolean): Record<string, FieldSpec> => ({
   amount: { type: "string", required: reqAmt, desc: "Decimal amount in the account currency." },
   currency: { type: "string", required: reqCur, desc: "ISO-4217 currency of the account (never converted)." },
@@ -52,7 +58,7 @@ export const OPERATIONS: OperationDef[] = [
     needsNetwork: true,
     input: {
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -65,7 +71,7 @@ export const OPERATIONS: OperationDef[] = [
       account_id: { type: "string", required: true, desc: "Normalized account identifier from list_accounts." },
       limit: { type: "number", required: false, desc: "Max rows per page (default 50)." },
       page_token: { type: "string", required: false, desc: "Continuation handle returned by a previous page." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -96,7 +102,7 @@ export const OPERATIONS: OperationDef[] = [
       },
       targeting: { type: "object", required: false, desc: "Normalized targeting (adapter-owned opaque shape, declared per network)." },
       apply: { type: "boolean", required: false, desc: "Must be true to touch the network; otherwise a dry-run diff is returned." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -122,7 +128,7 @@ export const OPERATIONS: OperationDef[] = [
         itemSchema: { type: { type: "string", required: true, enum: ["daily", "total"], desc: "Budget cadence." }, ...moneyShape(true, true) },
       },
       apply: { type: "boolean", required: false, desc: "Must be true to touch the network." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -137,7 +143,7 @@ export const OPERATIONS: OperationDef[] = [
       entity_id: { type: "string", required: true, desc: "Normalized entity identifier." },
       apply: { type: "boolean", required: true, desc: "Must be true." },
       confirmed: { type: "boolean", required: true, desc: "Explicit human confirmation. The toolkit never activates without it." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -150,7 +156,7 @@ export const OPERATIONS: OperationDef[] = [
       entity_level: { type: "string", required: true, enum: ["campaign", "ad_group", "ad"], desc: "Which entity to pause." },
       entity_id: { type: "string", required: true, desc: "Normalized entity identifier." },
       apply: { type: "boolean", required: false, desc: "Must be true to touch the network." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -174,7 +180,7 @@ export const OPERATIONS: OperationDef[] = [
         },
       },
       apply: { type: "boolean", required: false, desc: "Must be true to touch the network." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -185,7 +191,7 @@ export const OPERATIONS: OperationDef[] = [
     input: {
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       campaign_id: { type: "string", required: true, desc: "Normalized campaign identifier." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -196,7 +202,7 @@ export const OPERATIONS: OperationDef[] = [
     input: {
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       ad_group_id: { type: "string", required: true, desc: "Normalized ad group identifier." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -207,7 +213,7 @@ export const OPERATIONS: OperationDef[] = [
     input: {
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       account_id: { type: "string", required: true, desc: "Normalized account identifier." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -219,7 +225,7 @@ export const OPERATIONS: OperationDef[] = [
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       account_id: { type: "string", required: true, desc: "Normalized account identifier." },
       targeting: { type: "object", required: true, desc: "Normalized targeting (adapter-owned shape)." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -235,7 +241,7 @@ export const OPERATIONS: OperationDef[] = [
       entity_id: { type: "string", required: false, desc: "Scopes rows to one entity when given." },
       date_from: { type: "string", required: true, desc: "yyyy-mm-dd (inclusive)." },
       date_to: { type: "string", required: true, desc: "yyyy-mm-dd (inclusive)." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -250,7 +256,7 @@ export const OPERATIONS: OperationDef[] = [
       entity_level: { type: "string", required: true, enum: ["account", "campaign", "ad_group", "ad"], desc: "Row level of the report." },
       date_from: { type: "string", required: true, desc: "yyyy-mm-dd (inclusive)." },
       date_to: { type: "string", required: true, desc: "yyyy-mm-dd (inclusive)." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -262,7 +268,7 @@ export const OPERATIONS: OperationDef[] = [
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       account_id: { type: "string", required: true, desc: "Normalized account identifier." },
       task_id: { type: "string", required: true, desc: "The handle returned by submit_report." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -274,7 +280,7 @@ export const OPERATIONS: OperationDef[] = [
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       account_id: { type: "string", required: true, desc: "Normalized account identifier." },
       task_id: { type: "string", required: true, desc: "The handle returned by submit_report." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -287,7 +293,7 @@ export const OPERATIONS: OperationDef[] = [
       network: { type: "string", required: true, enum: NETWORK_ENUM, desc: "Which network to address." },
       account_id: { type: "string", required: true, desc: "Normalized account identifier." },
       period_days: { type: "number", required: true, desc: "Review window length in days (1–90)." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
   {
@@ -322,7 +328,7 @@ export const OPERATIONS: OperationDef[] = [
       entity_level: { type: "string", required: true, enum: ["account", "campaign", "ad_group", "ad"], desc: "Entity whose changes are read." },
       entity_id: { type: "string", required: true, desc: "Entity identifier." },
       window_days: { type: "number", required: true, desc: "Before/after window width in days (1–90)." },
-      credentials: CREDENTIALS_FIELD,
+      credentials: CREDENTIALS_FIELD, workspace: WORKSPACE_FIELD,
     },
   },
 ];

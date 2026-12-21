@@ -135,9 +135,35 @@ Only when the user enables it ("plan first"/"plan mode"). The default is direct.
 See [`subagents-harness-capabilities.md`](../subagents-harness-capabilities.md) — a
 harness-agnostic matrix. The worktree convention is `.agents/worktrees`.
 
+## Model selection
+
+Choose a worker model from the owner ranking before dispatch.
+
+- Sources, in precedence order: `~/.agents/llm-providers.toml`
+  (`[models] ranking`, personal) then `config.toml` at the repo root
+  (`[models] ranking`, team default).
+- Each entry names the serving provider alias and that provider's native
+  model id. The first entry that resolves wins. A model served by two
+  providers is two entries.
+- Resolve credentials by the provider's `api_key_env` name. Never print
+  the value.
+- Pass the chosen model through the harness configuration or its
+  documented model flag. Do not invent a flag.
+- If no entry resolves, stop and report. Do not silently fall back to
+  another model.
+- Validate the model id against the provider catalog at use time:
+  upstream ids drift.
+
 ## References
 
 - Cursor subagents: https://cursor.com/docs/agent (`.cursor/agents`, `/create-subagent`)
 - Cursor composer / cross-session: https://cursor.com/docs/composer
 - Worktrees: https://git-scm.com/docs/git-worktree
 - superpowers/subagent-driven-development: https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/subagents-cursor/protocol.md`](../references/subagents-cursor/protocol.md) (protocol SSOT).
+
+In Cursor, the subordinate is generated with the native **`/create-subagent`
+command**; this protocol is the resulting subordinate contract.

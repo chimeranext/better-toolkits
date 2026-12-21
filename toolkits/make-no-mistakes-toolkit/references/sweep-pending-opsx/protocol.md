@@ -1,7 +1,7 @@
 # /sweep-pending-opsx — protocol SSOT
 
 Harness-agnostic body. Thin entry: `commands/sweep-pending-opsx.md`, `skills/sweep-pending-opsx/SKILL.md`.
-Engine: `scripts/ci/sweep-pending-opsx.sh` (single source; scripts must not be duplicated).
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh` (single source; scripts must not be duplicated).
 
 ---
 
@@ -46,7 +46,7 @@ the sweep is only congress-level evidence for `/opsx-apply` and `/opsx-archive`.
 ## Engine
 
 ```bash
-bash scripts/ci/sweep-pending-opsx.sh [--json]
+bash toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh [--json]
 ```
 
 Behavior:
@@ -80,3 +80,11 @@ After merging, `/sweep-pending-opsx` becomes the shared gate for:
 - `/opsx-apply` chooses the next change to work on;
 - `/opsx-sync` / `/opsx-living` chain gets a constant view of "what's pending"
   before it runs (living spec data can be computed before sync).
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/sweep-pending-opsx/protocol.md`](../references/sweep-pending-opsx/protocol.md) (protocol SSOT).
+
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh` (in this repo).
+
+$ARGUMENTS is a repo path (default: current directory).

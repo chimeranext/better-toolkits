@@ -88,10 +88,10 @@ the anomaly and investigate before proceeding — do not paper over it.
 
 - The canonical profile lives at `shared/bootstrap/agents/better.md` (repo SSOT); it is
   generated + synced to per-harness runtime copies (`~/.config/opencode/`,
-  `~/.claude/`, `~/.cursor/`) via `scripts/ci/sync-better-profile.sh`
+  `~/.claude/`, `~/.cursor/`) via `shared/bootstrap/scripts/sync-better-profile.sh`
   (schema conversion per harness — OpenCode/Claude/Cursor).
 - On Windows, sync the runtime copy with
-  `pwsh -File scripts/ci/sync-better-profile.ps1`
+  `pwsh -File shared/bootstrap/scripts/sync-better-profile.ps1`
   (`-check` / `-quiet` mirror the bash `--check` / `--quiet` flags).
 - The keybinding is a UI action (shift+tab); if it's not bound in your setup, bind
   "cycle agent" in OpenCode keybinds.

@@ -35,8 +35,8 @@ PY
 fi
 
 # 2. Hooks: install tool-use guards (stderr/bilingual fallback) via the shared script.
-if [ -f "scripts/ci/install-tooluse-guards.sh" ]; then
-	bash scripts/ci/install-tooluse-guards.sh
+if [ -f "shared/bootstrap/scripts/install-tooluse-guards.sh" ]; then
+	bash shared/bootstrap/scripts/install-tooluse-guards.sh
 	echo "[opencode] tool-use guards installed"
 else
 	echo "[opencode] WARN: install-tooluse-guards.sh not found in cwd (run from repo root)"
@@ -80,22 +80,22 @@ with open(path, encoding="utf-8") as fh:
     doc = json.load(fh)
 servers = doc.setdefault("mcp", {}).setdefault("servers", {})
 servers.setdefault("notion-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/notion-chimeranext/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
 servers.setdefault("linear-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/linear-chimeranext/server.js"],
     "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
 })
 servers.setdefault("slack-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/slack-chimeranext/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
 })
 servers.setdefault("posthog-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/posthog-chimeranext/server.js"],
     "environment": {
         "POSTHOG_HOST": "{env:POSTHOG_HOST}",
@@ -104,11 +104,11 @@ servers.setdefault("posthog-multi-workspace", {
     },
 })
 servers.setdefault("ads-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["npx", "-y", "tsx", dest + "/social-media-ads-mcp/src/server.ts"],
 })
 servers.setdefault("stitch-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/stitch-chimeranext/server.js"],
     "environment": {
         "STITCH_GCP_PROJECT": "{env:STITCH_GCP_PROJECT}",
@@ -116,7 +116,7 @@ servers.setdefault("stitch-multi-workspace", {
     },
 })
 servers.setdefault("google-multi-workspace", {
-    "type": "local",
+    "type": "local", "pool": true,
     "command": ["node", dest + "/google-workspace-apps/server.js"],
 })
 with open(path, "w", encoding="utf-8") as fh:

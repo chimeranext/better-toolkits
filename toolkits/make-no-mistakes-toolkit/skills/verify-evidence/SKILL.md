@@ -5,4 +5,4 @@ description: Verify a claim against real, observable evidence using the vendored
 
 # /verify-evidence
 
-Read and follow [`references/verify-evidence/protocol.md`](../references/verify-evidence/protocol.md) (protocol SSOT).
+Read and follow [`references/verify-evidence/protocol.md`](../../references/verify-evidence/protocol.md) (protocol SSOT). Scope: Verify a claim against real, observable evidence using the vendored tools — Graphify (code structure/relationships), Open Ontologies...
