@@ -47,13 +47,84 @@ detect_runtime_dir() {
 
 SECRET_PATH="$(detect_runtime_dir)/mnm-secret"
 
+# Capture `command -v` so the path does not mix with the secret on stdout.
+have_cmd() {
+  local found
+  found="$(command -v "$1")" || return 1
+  [ -n "$found" ]
+}
+
+# Linux display backends:
+#   - X11 / non-Wayland: zenity uses the default GTK renderer.
+#   - Wayland: try the default renderer first; if GTK4 dies on dmabuf/EGL
+#     import (Gdk Error 71), retry once with GSK_RENDERER=cairo.
+# Honor an explicit GSK_RENDERER on the first attempt. Password stays on
+# stdout; GTK diagnostics go to a temp stderr file and replay only on failure.
+linux_display_backend() {
+  if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
+    echo "wayland"
+  elif [ -n "${DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = "x11" ]; then
+    echo "x11"
+  else
+    echo "unknown"
+  fi
+}
+
+zenity_renderer_failed() {
+  local errfile="$1"
+  grep -Eq 'Error 71|failed to import supplied dmabufs|Could not bind the given EGLImage|Failed to realize renderer|Falló al crear la pantalla EGL|GskGLRenderer|GskNglRenderer' "$errfile"
+}
+
+zenity_password() {
+  local title="$1" text="$2"
+  local err secret rc renderer backend
+  err="$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/mnm-zenity-err.XXXXXX")"
+  backend="$(linux_display_backend)"
+  renderer="${GSK_RENDERER:-}"
+
+  run_zenity_password() {
+    local use_renderer="$1"
+    if [ -n "$use_renderer" ]; then
+      GSK_RENDERER="$use_renderer" zenity --password --title="$title" --text="$text" 2>"$err"
+    else
+      zenity --password --title="$title" --text="$text" 2>"$err"
+    fi
+  }
+
+  set +e
+  secret="$(run_zenity_password "$renderer")"
+  rc=$?
+  set -e
+
+  # Default/X11 path stays first. Cairo is the Wayland fallback when the
+  # GPU/dmabuf renderer cannot create the dialog.
+  if [ "$rc" -ne 0 ] && [ "$renderer" != "cairo" ] && zenity_renderer_failed "$err"; then
+    echo "zenity default renderer failed on ${backend}; retrying GSK_RENDERER=cairo" >&2
+    set +e
+    secret="$(run_zenity_password cairo)"
+    rc=$?
+    set -e
+  fi
+
+  if [ "$rc" -ne 0 ]; then
+    if [ -s "$err" ]; then
+      cat "$err" >&2
+    fi
+    rm -f "$err"
+    return "$rc"
+  fi
+
+  rm -f "$err"
+  printf '%s' "$secret"
+}
+
 prompt_gui() {
   local title="$1" text="$2"
   case "$(detect_os)" in
     linux)
-      if command -v zenity >/dev/null; then
-        zenity --password --title="$title" --text="$text" 
-      elif command -v kdialog >/dev/null; then
+      if have_cmd zenity; then
+        zenity_password "$title" "$text"
+      elif have_cmd kdialog; then
         kdialog --title "$title" --password "$text"
       elif command -v pinentry-gtk 2>&1; then
         printf 'SETTITLE %s\nSETPROMPT %s\nGETPIN\n' "$title" "$text" \
@@ -65,7 +136,7 @@ prompt_gui() {
       fi
       ;;
     macos)
-      if ! command -v osascript >/dev/null; then
+      if ! have_cmd osascript; then
         echo "ERROR: osascript not available (macOS standard tool missing)" >&2
         return 1
       fi
@@ -82,7 +153,7 @@ prompt_gui() {
         -e 'end try' 
       ;;
     windows)
-      if ! command -v powershell.exe >/dev/null; then
+      if ! have_cmd powershell.exe; then
         echo "ERROR: powershell.exe not in PATH (need Git Bash, MSYS2, or WSL with Windows interop)" >&2
         return 1
       fi
@@ -117,7 +188,7 @@ set_perms_600() {
 secure_delete() {
   local f="$1"
   [ -f "$f" ] || return 0
-  if command -v shred >/dev/null; then
+  if have_cmd shred; then
     shred -u "$f"  && return 0
   fi
   if [ "$(detect_os)" = "macos" ]; then
