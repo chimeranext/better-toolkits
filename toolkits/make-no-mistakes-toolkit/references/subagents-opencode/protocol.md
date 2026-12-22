@@ -450,12 +450,12 @@ Choose a worker model from the owner ranking before dispatch.
 
 ### opencode harness specifics
 
-- Workers start with `--standalone` (private server) plus `--auto` and
-  `--prompt`. The opencode TUI has NO `--model` flag: set the worker model
-  through the harness configuration (a project `opencode.json` in the
-  worker cwd, or the global config).
-- `--model, -m` exists only on `opencode run`, which is headless, and
-  headless workers are prohibited (see "Workers are TUIs, not headless").
+- herdr workers MUST start with `--standalone` (private server) plus
+  `--auto` and `--prompt`. The opencode TUI has NO `--model` flag: set the
+  worker model through the harness configuration (a project
+  `opencode.json` in the worker cwd, or the global config).
+- `--model, -m` exists only on `opencode run`, a headless path; a herdr
+  worker is a TUI started with `--standalone`, so it never uses it.
 
 ## References
 

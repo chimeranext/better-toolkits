@@ -40,9 +40,10 @@ value.
 
 #### Scenario: opencode harness model selection
 
-- **GIVEN** a worker runs as an opencode TUI in standalone mode
-- **WHEN** the controller needs a specific model
-- **THEN** it sets the model through the harness configuration (project
+- **GIVEN** a worker runs as an opencode TUI
+- **WHEN** the controller starts it through herdr
+- **THEN** it MUST start with `--standalone` (private server)
+- **AND** it sets the model through the harness configuration (project
   `opencode.json` in the worker cwd, or the global config)
-- **AND** it does not pass a TUI flag: `--model` exists only on
-  `opencode run`, which is headless and prohibited for workers
+- **AND** it does not pass `--model`: that flag exists only on
+  `opencode run`, a headless path that a herdr worker never uses
