@@ -213,3 +213,39 @@ puertos o la URL explícita para que `show` sea legible sin adivinar.
    repos aún leen solo `.env` monolítico; eso es deuda hasta el cableado.
 5. `selftest` + `show` antes de abrir PR; nunca pegar valores secretos en el
    chat ni en commits.
+
+## 9. Quién hace qué (capas y responsabilidades)
+
+No es evidente qué actor lee cada archivo y quién materializa la decisión de
+modelo. Este es el reparto:
+
+| Capa | Lee | Escribe | Nunca hace |
+| --- | --- | --- | --- |
+| **Dueño** | ranking propio | `llm-providers.toml` (ranking), `secrets.env` (valores) | editar la config de cada worker a mano |
+| **`llm-providers.toml`** | — | — | contener valores secretos |
+| **`secrets.env`** (`0600`) | — | — | decidir qué modelo se usa |
+| **Loader `llm-providers.py`** | TOML + `env_path` | nada | imprimir valores |
+| **Controller (agente)** | ranking vía loader | `opencode.json` del worker (modelo), ledger | inventar flags o modelos |
+| **herdr** | — | tabs, panes, procesos | elegir modelos |
+| **Worker opencode (TUI)** | su `opencode.json` + entorno | su trabajo | leer el TOML, pushear, mergear, crear subagents |
+| **OmniRoute (gateway)** | requests `/v1` | rutas, fallback, cuotas | leer el TOML o `secrets.env` |
+
+Flujo: el dueño define el ranking → el loader lo lee y resuelve nombres de
+credenciales → el controller escribe el modelo elegido en el `opencode.json`
+del cwd del worker y arranca `herdr agent start … -- --standalone` → el worker
+llama a OmniRoute (`http://127.0.0.1:20128/v1`) → el gateway habla con el
+provider real.
+
+Reglas que salen del reparto:
+
+- **opencode no lee el TOML ni parsea `secrets.env`.** Solo entiende su
+  `opencode.json` y variables de entorno. Las credenciales pueden llegar por
+  `{env:VAR}` (exportadas por `loader run --`), pero el **modelo** es un string
+  plano en la config: el schema de opencode no documenta sustitución `{env:…}`
+  para `model`.
+- **El TUI no tiene `--model`.** Los workers se arrancan con `--standalone`;
+  `--model` existe solo en `opencode run` (headless), que un worker herdr no
+  usa.
+- **El controller traduce.** Es el único que convierte “ranking + credenciales”
+  en “config del harness concreta”. Si no hay entrada que resuelva, se detiene
+  y reporta; no adivina.
