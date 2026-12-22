@@ -705,6 +705,32 @@
       ]
     },
     {
+      "name": "streamer-vtuber-toolkit",
+      "description": "Streamer / VTuber toolkit — produce live: rig a Live2D model from an illustration, manage Live2D models with a CLI harness, design OBS scenes via MCP, plan a livestream, and produce VTuber shows.",
+      "version": "0.1.0",
+      "source": "./toolkits/streamer-vtuber-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "streamer",
+        "vtuber",
+        "live2d",
+        "obs",
+        "livestream",
+        "moc3",
+        "vtube-studio",
+        "scene-design",
+        "broadcast",
+        "avatar"
+      ]
+    },
+    {
       "name": "foodtech-toolkit",
       "description": "Food production copilot toolkit (referential only, never autonomous execution): hydroponics nutrient management, phytopathology diagnosis support, fertilizer blend formulation support, horticultural lighting design, and greenhouse laboratory operation checklists. Every protocol separates bot preparation (checklists, calculations, drafts) from acts that require a named human professional in planta, and closes with professional sign-off.",
       "version": "0.1.0",
