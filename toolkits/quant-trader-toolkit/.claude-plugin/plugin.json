@@ -1,7 +1,7 @@
 {
   "name": "quant-trader-toolkit",
-  "version": "0.1.0",
-  "description": "Quant trading toolkit for a founder or freelancer growing capital quantitatively — 39 flat stub skills: risk/policy, arbitrage, DCA, daytrading, ML research (Qlib/RD-Agent), data and venues (FIX), Hyperliquid, and validation. Stub scaffold; not financial advice, paper/backtest first with human approval.",
+  "version": "0.1.1",
+  "description": "Quant trading toolkit for a founder or freelancer growing capital quantitatively \u2014 39 flat stub skills: risk/policy, arbitrage, DCA, daytrading, ML research (Qlib/RD-Agent), data and venues (FIX), Hyperliquid, and validation. Stub scaffold; not financial advice, paper/backtest first with human approval.",
   "author": {
     "name": "Luis Andres Pena Castillo",
     "url": "https://github.com/lapc506"

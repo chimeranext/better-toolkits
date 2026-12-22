@@ -56,6 +56,7 @@ expect_deny 'git -C /repo push origin --delete main'
 expect_deny 'git push origin main:dev'
 expect_deny 'echo x | xargs -n1 git push origin --delete dev'
 expect_deny 'sh -c "git push origin --delete main"'
+# shellcheck disable=SC2016  # the literal $() must reach the detector unexpanded
 expect_deny '$(git push origin :dev)'
 
 # Deny: gh api DELETE on refs/heads/main|dev

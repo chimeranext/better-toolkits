@@ -1,7 +1,7 @@
 {
   "name": "well-architected-frameworks-toolkit",
-  "version": "0.1.0",
-  "description": "Well-Architected Frameworks toolkit stub scaffold — 49 skills: cross-provider assessment orchestrator, 17 pillar reviews (Azure 5, AWS 6, Google 6), 6 cost data skills (estimate and analyze per provider), and 25 CNCF certification domain study skills (CKA, CKAD, OTCA, CGOA, KCA). Structure only; protocols pending.",
+  "version": "0.1.1",
+  "description": "Well-Architected Frameworks toolkit stub scaffold \u2014 49 skills: cross-provider assessment orchestrator, 17 pillar reviews (Azure 5, AWS 6, Google 6), 6 cost data skills (estimate and analyze per provider), and 25 CNCF certification domain study skills (CKA, CKAD, OTCA, CGOA, KCA). Structure only; protocols pending.",
   "author": {
     "name": "Luis Andres Pena Castillo",
     "url": "https://github.com/lapc506"
