@@ -346,6 +346,27 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
     await fetchDatabase(rootId, 0);
   }
 
+  // Additional use case (2026-12-22): a queued id can be a BLOCK (for example a
+  // toggle reached through another toggle), not a page nor a database. Splicing
+  // its children inline keeps the working page/database paths unchanged and
+  // avoids the Notion 400 from requesting /pages/<block-id>.
+  async function spliceBlock(blockId, depth) {
+    if (depth > maxDepth) return;
+    const sub = await listChildren(blockId, fetchFn, throttleMs, workspace);
+    const lines = [`# block ${blockId}`, ``, `> block: ${blockId}`, ``];
+    for (const sb of sub) {
+      const r = renderBlock(sb);
+      if (r.md) lines.push(r.md, "");
+      for (const dd of r.descend) queue.push({ ...dd, depth: depth + 1 });
+    }
+    pages.push({
+      id: blockId,
+      title: `block ${blockId}`,
+      url: pageUrl(blockId),
+      markdown: lines.join("\n").trimEnd(),
+    });
+  }
+
   // fetchPage/fetchDatabase push to `queue` via closure — drain it:
   while (queue.length && pages.length < maxPages) {
     const next = queue.shift();
@@ -353,11 +374,15 @@ export async function fetchTree(rootInput, { maxDepth = 4, maxPages = 300, fetch
     if (seen.has(nid)) continue;
     seen.add(nid);
     if (next.depth > maxDepth) continue;
-    if (next.kind === "database") await fetchDatabase(nid, next.depth);
-    else {
-      const k = await kindOf(nid).catch(() => ({ kind: "page" }));
-      if (k.kind === "database") await fetchDatabase(nid, next.depth);
-      else await fetchPage(nid, next.depth);
+    if (next.kind === "database") {
+      await fetchDatabase(nid, next.depth);
+    } else if (next.kind === "children") {
+      await spliceBlock(nid, next.depth);
+    } else {
+      const k = await kindOf(nid).catch(() => null);
+      if (k?.kind === "database") await fetchDatabase(nid, next.depth);
+      else if (k?.kind === "page") await fetchPage(nid, next.depth);
+      else await spliceBlock(nid, next.depth);
     }
   }
   return { root: { id: rootId, url: pageUrl(rootId) }, pages, truncated: queue.length > 0 };
