@@ -37,6 +37,8 @@ export function canonicalServers(opts = {}) {
   const home = homedir();
   const nodeBin =
     opts.nodeBin || whichBin("npx", join(home, ".local", "node-v22", "bin", "npx"), opts.pathEnv);
+  const nodeRuntime =
+    opts.nodeRuntime || whichBin("node", join(home, ".local", "node-v22", "bin", "node"), opts.pathEnv);
   const mcpDest =
     opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
   return {
@@ -48,13 +50,15 @@ export function canonicalServers(opts = {}) {
     },
 
     // Non-workspace (versioned here as SSOT; external runtime where noted),
-    "chrome-devtools-mcp": {
+    // Headed Chrome E2E over shared CDP — replaces launch-own-Chrome chrome-devtools-mcp.
+    "devtools-e2e-browser": {
 
       type: "local",
       pool: true,
-      command: [nodeBin, "-y", "chrome-devtools-mcp@latest"],
+      command: [nodeRuntime, join(mcpDest, "devtools-e2e-browser", "server.js")],
       environment: {
-        PATH: `${dirname(nodeBin)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
+        BROWSER_CDP_URL: "{env:BROWSER_CDP_URL}",
+        PATH: `${dirname(nodeRuntime)}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
       },
     },
     "context7": {
