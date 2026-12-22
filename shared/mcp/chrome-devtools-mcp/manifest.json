@@ -1,8 +1,11 @@
 {
   "name": "chrome-devtools-mcp",
+  "deprecated": true,
+  "replacedBy": "devtools-e2e-browser",
   "workspaceScoped": false,
   "type": "local",
   "runtime": "external-npx",
   "command": ["npx", "-y", "chrome-devtools-mcp@latest"],
-  "ssot": "shared/mcp/chrome-devtools-mcp"
+  "ssot": "shared/mcp/chrome-devtools-mcp",
+  "note": "Do not register alongside devtools-e2e-browser. Launches its own Chrome by default."
 }

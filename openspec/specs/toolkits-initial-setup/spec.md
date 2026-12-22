@@ -42,7 +42,7 @@ entry (replacing `npx @lapc506/make-no-mistakes install`).
 #### Scenario: OpenCode without plugin
 
 - **WHEN** a developer has no Claude/Cursor plugin installed
-- **THEN** documentation directs them to `npx @chimeranext/better-toolkits setup`
+- **THEN** documentation directs them to `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`
 - **AND** the CLI runs the same protocol phases as the slash command
 
 ### Requirement: Separation from make-no-mistakes product commands
@@ -60,6 +60,6 @@ not as `/make-no-mistakes:opencode-setup`.
 
 #### Scenario: OpenCode stderr without MNM
 
-- **WHEN** a developer runs `/toolkits-initial-setup` or `npx @chimeranext/better-toolkits setup`
+- **WHEN** a developer runs `/toolkits-initial-setup` or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`
 - **THEN** the agent follows `setup-opencode.md` for stderr `"plugins"` registration
 - **AND** `/make-no-mistakes:opencode-setup` is not offered as a separate command
