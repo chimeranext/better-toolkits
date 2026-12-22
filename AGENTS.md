@@ -57,6 +57,23 @@ This rule applies only to better-toolkits work. `/toolkits-initial-setup` still
 configures the Linear MCP server for client workflows; registering that MCP does
 not imply this monorepo is attached to a Linear workspace or project.
 
+## OpenSpec living specs (mandatory)
+
+`openspec/specs/` is the living truth. After a change ships, run the sync engine:
+
+```bash
+bash toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>
+```
+
+It applies the delta into `openspec/specs/` and moves the change to
+`openspec/changes/archive/` in the same step (`openspec archive --yes` is its
+implementation).
+
+- Never suggest "archive the change" as a separate manual step: the living spec
+  is the standard, and the archive move is a consequence of the sync.
+- Commit and push the sync mutations on the branch (see `/sweep-unstaged`);
+  leaving synced specs uncommitted is a protocol bug.
+
 ## Git worktrees (mandatory when parallel)
 
 When more than one branch/PR is active, or the primary checkout is dirty, use an
