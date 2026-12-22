@@ -250,7 +250,7 @@ opencode mcp debug slack --print-logs --log-level DEBUG
 En opencode v2 (verificado v2.0.4, app propia + `redirectUri` + secret fresco):
 
 ```sh
-opencode2 mcp list  # ✓ chrome-devtools-mcp connected / ✓ context7 connected / ✓ slack connected
+opencode2 mcp list  # ✓ devtools-e2e-browser connected / ✓ context7 connected / ✓ slack connected
 ```
 
 Token v1 de respaldo verificable sin exponerlo (solo `ok` + team):

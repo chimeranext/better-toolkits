@@ -18,7 +18,7 @@ SHARE_ROOT="${HOME}/.local/share/better-toolkits"
 CLONE_DIR="${BETTER_TOOLKITS_ROOT:-${SHARE_ROOT}/src}"
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${SHARE_ROOT}/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
 CURSOR_HOOKS_DIR="${HOME}/.cursor/hooks"
 CURSOR_HOOKS_JSON="${HOME}/.cursor/hooks.json"
 CURSOR_MCP_JSON="${HOME}/.cursor/mcp.json"
@@ -249,6 +249,11 @@ actions.append(upsert("stitch-multi-workspace", {
 actions.append(upsert("google-multi-workspace", {
     "command": "node",
     "args": [f"{dest}/google-workspace-apps/server.js"],
+}))
+actions.append(upsert("devtools-e2e-browser", {
+    "command": "node",
+    "args": [f"{dest}/devtools-e2e-browser/server.js"],
+    "env": {"BROWSER_CDP_URL": "${env:BROWSER_CDP_URL}"},
 }))
 path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
