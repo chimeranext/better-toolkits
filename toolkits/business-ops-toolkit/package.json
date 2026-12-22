@@ -11,12 +11,17 @@
     {
       "source": "chimeranext/better-toolkits",
       "skills": [
-        "excel-model-financials",
         "ap-pay-suppliers",
         "ar-collect-receivables",
-        "recruiting-screen-candidates",
+        "excel-model-financials",
+        "hr-admin-contracts",
         "hr-run-onboarding",
-        "hr-admin-contracts"
+        "recruiting-screen-candidates",
+        "tax-advise-entrepreneur-cr",
+        "tax-advise-freelancer-cr",
+        "tax-compute-cr",
+        "tax-orient-cr-regime",
+        "tax-plan-cr-calendar"
       ]
     }
   ]
