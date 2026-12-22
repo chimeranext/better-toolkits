@@ -151,7 +151,9 @@ def iter_matches(
         order = "seq" if "seq" in cols else ("ordinal" if "ordinal" in cols else "rowid")
         meta_col = "type" if "type" in cols else "rowid"
         q = (
-            f'select rowid as rid, session_id, {meta_col} as meta, data from "{table}" '
+            # B608: only schema-derived identifiers are interpolated; the user
+            # term goes through the `?` parameter below.
+            f'select rowid as rid, session_id, {meta_col} as meta, data from "{table}" '  # nosec B608
             f"where data like ?"
         )
         params: list[str] = [f"%{term}%"]
@@ -205,7 +207,8 @@ def cmd_extract(con: sqlite3.Connection, ns: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    doc_line = (__doc__ or "").strip().splitlines()
+    p = argparse.ArgumentParser(description=doc_line[0] if doc_line else None)
     p.add_argument("--db", default=os.environ.get("OPENCODE_DB", str(DEFAULT_DB)))
     p.add_argument("--no-redact", action="store_true", help="print token-like strings verbatim")
     sub = p.add_subparsers(dest="cmd", required=True)

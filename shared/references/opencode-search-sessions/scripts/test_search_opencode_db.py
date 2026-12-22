@@ -17,6 +17,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("search_opencode_db.py")
 spec = importlib.util.spec_from_file_location("search_opencode_db", SCRIPT)
+assert spec is not None and spec.loader is not None
 sq = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = sq
 spec.loader.exec_module(sq)
