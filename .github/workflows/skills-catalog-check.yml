@@ -32,6 +32,10 @@ jobs:
         run: python3 .github/scripts/check-sss-shims.py
       - name: SSS shim gate tests
         run: python3 .github/scripts/test-check-sss-shims.py
+      - name: Verification status registry
+        run: python3 shared/references/verification-status/scripts/check_verification_status.py
+      - name: Verification status registry tests
+        run: python3 shared/references/verification-status/scripts/test_check_verification_status.py
       - name: ASD-STE100 prose gate for engineering-standards (shrink-only baseline)
         run: python3 .github/scripts/check-prose-standards.py
       - name: ASD-STE100 prose gate tests
