@@ -520,7 +520,8 @@ stage_build_artifacts() {
     # Per-uid scratch: an elevated run leaves root-owned files that a later
     # unprivileged run cannot write (2026-12-21: `repos.txt: Permiso denegado`
     # aborted discovery with a bare bash error).
-    local scratch="/tmp/opencode/disk-cleanup-build-$(id -u)"
+    local scratch
+    scratch="/tmp/opencode/disk-cleanup-build-$(id -u)"
     mkdir -p "$scratch"
 
     # 1. Discover authentic git repos. Honour an explicit WORK_REPO_ROOT override
