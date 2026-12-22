@@ -421,6 +421,40 @@ Choose a worker model from the owner ranking before dispatch.
 - Validate the model id against the provider catalog at use time:
   upstream ids drift.
 
+### Lookup of the agent stores
+
+- The registry's `[secrets].env_path` names the dotenv that holds the
+  secret values (default `~/.agents/secrets.env`, mode 0600). The registry
+  itself is non-secret (0644) and never carries a value.
+- Resolve through the loader, never by hand:
+  `python3 shared/scripts/llm-providers.py show` prints the non-secret view
+  (providers, base URLs, ranking); `… run -- <cmd>` exports
+  `[secrets].env_path` values plus the `<ALIAS>_BASE_URL` variables into
+  `<cmd>`'s environment. Do NOT source, cat, or parse the env file
+  directly, and never echo a value.
+- Fail-closed: when the registry or its env file is missing, unreadable,
+  owned by another user, or not mode 0600, stop and report the exact
+  error. Do not guess a provider, model, or path.
+
+### Local OmniRoute gateway (vendorizing OmniRoute)
+
+- The gateway is OpenAI-compatible at `http://127.0.0.1:20128/v1`.
+  Declare it as provider alias `omniroute` with
+  `api_key_env = "OMNIROUTE_API_KEY"` in `~/.agents/llm-providers.toml`.
+- Its API keys are managed in the OmniRoute dashboard, not in the
+  registry: the registry only names the variable.
+- A standalone worker may target it, for example
+  `omniroute/cheaperinference/beam-contributor`. Verified in this
+  session: a worker relaunched on that model answered in 5.9s at
+  98.8 tok/s.
+
+### opencode harness specifics
+
+- The opencode TUI has no `--model` flag. Set the worker model through the
+  harness configuration: a project `opencode.json` in the worker cwd, or
+  the global config. `opencode run --model` exists only headless, and
+  headless workers are prohibited (see "Workers are TUIs, not headless").
+
 ## References
 
 - superpowers/subagent-driven-development: https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md
