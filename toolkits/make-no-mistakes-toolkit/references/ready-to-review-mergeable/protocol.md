@@ -148,6 +148,12 @@ flowchart TD
 
 **Hard rule:** when remote review **can** run, exit requires §3b + §3c **`yes`**. A red remote gate (`no, remote available`) → **BLOCKED** in §3b — **do not** treat §4a or §4b as a bypass. **§4b is allowed** while remote is available; it is advisory / adversarial, not the automated gate.
 
+**Declared stacks are transitive (§2d):** the detector accepts any open PR that is an
+ancestor or descendant in the declared `headRefName → baseRefName` chain (for example a
+three-level stack). Running from the trunk or base branch yields `not applicable
+(checked-out branch is the base branch)`. Containment outside the declared chain stays
+BLOCKED (exit 1).
+
 ### Mapping: `/implement` Phase 3 vs this command
 
 | Phase 3 step | Default `/implement` | `/ready-to-review-mergeable` |
