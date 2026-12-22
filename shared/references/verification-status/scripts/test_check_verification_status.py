@@ -8,6 +8,7 @@ import unittest
 
 SCRIPT = pathlib.Path(__file__).with_name("check_verification_status.py")
 spec = importlib.util.spec_from_file_location("check_verification_status", SCRIPT)
+assert spec is not None and spec.loader is not None
 cvs = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = cvs
 spec.loader.exec_module(cvs)

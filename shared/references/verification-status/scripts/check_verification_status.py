@@ -81,7 +81,7 @@ def is_date(value: object) -> bool:
 
 
 def validate(
-    records: list[dict], catalog: dict[str, str], baseline: int
+    records: list[dict], catalog: dict[str, list[str]], baseline: int
 ) -> tuple[list[str], list[str]]:
     """Return (errors, unrecorded skills). Pure: no I/O."""
     errors: list[str] = []
