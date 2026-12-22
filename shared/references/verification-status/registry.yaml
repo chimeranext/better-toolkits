@@ -1,0 +1,82 @@
+# Verification status registry
+#
+# One record per skill that has something to say. A skill with no record is
+# `unrecorded`; the checker compares that count with unknown-baseline.txt
+# (shrink-only).
+#
+# Field contract (protocol.md is the SSOT):
+#   state                 verified | smoke-pending | host-blocked | cred-blocked
+#                         | data-blocked | gui-blocked | unknown
+#   host                  linux-native | windows-native | macos-native
+#                         | cross-platform | remote-service | n/a
+#   reachable_from_linux  true when this machine can drive the tool (native,
+#                         remote bridge, or a web API)
+#   data-last-checked     ISO date of the last review of this record
+#   smoke-last-ran        ISO date of the last smoke run, or null
+#   smoke-result          never | pass | fail | blocked
+#   dogfood-last-ran      ISO date of the last /dogfood against the real
+#                         artifact, or null
+#   dogfood-result        never | pass | fail | blocked
+#   evidence              repo-relative path or URL, or null
+#
+# Rule: never write a date you did not observe. A pending action keeps null.
+
+- skill: supermetrics-extract-report
+  toolkit: revenue-growth-toolkit
+  state: cred-blocked
+  host: remote-service
+  reachable_from_linux: true
+  data-last-checked: 2026-12-22
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: null
+
+- skill: ga4-report-analytics
+  toolkit: revenue-growth-toolkit
+  state: cred-blocked
+  host: remote-service
+  reachable_from_linux: true
+  data-last-checked: 2026-12-22
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: null
+
+- skill: semrush-audit-seo
+  toolkit: revenue-growth-toolkit
+  state: cred-blocked
+  host: remote-service
+  reachable_from_linux: true
+  data-last-checked: 2026-12-22
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: null
+
+- skill: buffer-schedule-posts
+  toolkit: revenue-growth-toolkit
+  state: cred-blocked
+  host: remote-service
+  reachable_from_linux: true
+  data-last-checked: 2026-12-22
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: null
+
+- skill: pcbcraft-design-board
+  toolkit: schematics-pcb-design-toolkit
+  state: smoke-pending
+  host: linux-native
+  reachable_from_linux: true
+  data-last-checked: 2026-12-22
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: null
