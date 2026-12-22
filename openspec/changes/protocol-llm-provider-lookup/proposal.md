@@ -46,10 +46,12 @@ Extend the `## Model selection` section of
 
 ## Success criteria
 
-- [ ] The protocol states the lookup order and the loader-only rule.
-- [ ] The protocol names the local OmniRoute gateway and its provider entry.
-- [ ] A worker can follow the section without inventing a flag or a path.
-- [ ] No secret value, prefix, or fragment appears in the protocol.
+- [x] The protocol states the lookup order and the loader-only rule.
+- [x] The protocol names the local OmniRoute gateway and its provider entry.
+- [x] A worker can follow the section without inventing a flag or a path.
+- [x] No secret value, prefix, or fragment appears in the protocol.
+- [x] The layer ownership (who reads and who writes each file) is documented in
+  the SSOT protocol and the READMEs, because it is not obvious.
 
 ## Out of scope
 
