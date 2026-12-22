@@ -1,0 +1,28 @@
+{
+  "name": "content-creator-toolkit",
+  "version": "0.1.0",
+  "description": "Recorded/post content production: creative ideation, animation reels without footage, clipping long recordings to verticals, video editing, and photo editing as operator/protocol skills over external tools.",
+  "author": {
+    "name": "Luis Andres Pena Castillo",
+    "url": "https://github.com/lapc506"
+  },
+  "homepage": "https://github.com/chimeranext/better-toolkits",
+  "repository": "https://github.com/chimeranext/better-toolkits",
+  "license": "BSL-1.1",
+  "keywords": [
+    "content-creator",
+    "video-editing",
+    "photo-editing",
+    "animation",
+    "shorts",
+    "reels",
+    "clipping",
+    "ideation",
+    "filmcraft",
+    "photocraft",
+    "clipmint",
+    "hyperframes",
+    "claude-code",
+    "claude-code-plugin"
+  ]
+}

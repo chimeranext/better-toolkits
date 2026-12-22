@@ -1,0 +1,23 @@
+{
+  "name": "@chimeranext/content-creator-toolkit",
+  "version": "0.1.0",
+  "description": "Recorded/post content production toolkit (ideation, animation reels, clipping, video and photo editing)",
+  "private": true,
+  "type": "module",
+  "license": "BSL-1.1",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "animation-render-reels",
+        "clipmint-generate-shorts",
+        "creative-direct-ideation",
+        "filmcraft-edit-video",
+        "photocraft-edit-photo"
+      ]
+    }
+  ]
+}

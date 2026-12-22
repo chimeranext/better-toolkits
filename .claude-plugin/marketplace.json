@@ -705,6 +705,36 @@
       ]
     },
     {
+      "name": "content-creator-toolkit",
+      "description": "Recorded/post content production: creative ideation, animation reels without footage, clipping long recordings to verticals, video editing, and photo editing as operator/protocol skills over external tools.",
+      "version": "0.1.0",
+      "source": "./toolkits/content-creator-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "content-creator",
+        "video-editing",
+        "photo-editing",
+        "animation",
+        "shorts",
+        "reels",
+        "clipping",
+        "ideation",
+        "filmcraft",
+        "photocraft",
+        "clipmint",
+        "hyperframes",
+        "claude-code",
+        "claude-code-plugin"
+      ]
+    },
+    {
       "name": "streamer-vtuber-toolkit",
       "description": "Streamer / VTuber toolkit — produce live: rig a Live2D model from an illustration, manage Live2D models with a CLI harness, design OBS scenes via MCP, plan a livestream, and produce VTuber shows.",
       "version": "0.1.0",
