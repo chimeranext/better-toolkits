@@ -40,9 +40,9 @@ REQUIRED = (
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def catalog_skills(root: pathlib.Path = ROOT) -> dict[str, str]:
-    """Map skill name -> toolkit unit, from every package.json catalog."""
-    out: dict[str, str] = {}
+def catalog_skills(root: pathlib.Path = ROOT) -> dict[str, list[str]]:
+    """Map skill name -> every toolkit unit that catalogs it."""
+    out: dict[str, list[str]] = {}
     packages = sorted(root.glob("toolkits/*/package.json"))
     shared = root / "shared/package.json"
     if shared.is_file():
@@ -54,8 +54,13 @@ def catalog_skills(root: pathlib.Path = ROOT) -> dict[str, str]:
             continue
         for entry in data.get("skills") or []:
             for name in entry.get("skills") or []:
-                out[name] = pkg.parent.name
+                out.setdefault(name, []).append(pkg.parent.name)
     return out
+
+
+def duplicate_names(catalog: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Names cataloged by more than one unit (one record per name collapses them)."""
+    return {n: u for n, u in catalog.items() if len(u) > 1}
 
 
 def is_date(value: object) -> bool:
@@ -148,6 +153,10 @@ def main() -> int:
         f"catalog={len(catalog)} recorded={len(records)} "
         f"unrecorded={len(unrecorded)} baseline={baseline}"
     )
+    dups = duplicate_names(catalog)
+    print(f"duplicate-names: {len(dups)}")
+    for name, units in sorted(dups.items()):
+        print(f"  - {name}: {', '.join(units)}")
     lists = query_lists(records)
     for kind, rows in lists.items():
         print(f"{kind}: {len(rows)}")

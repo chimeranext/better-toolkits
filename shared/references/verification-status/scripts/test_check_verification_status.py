@@ -80,6 +80,10 @@ class VerificationStatusTest(unittest.TestCase):
         self.assertEqual([r["skill"] for r in lists["host-blocked"]], ["a-skill"])
         self.assertIn("windows-native", lists["host-blocked"][0]["host"])
 
+    def test_duplicate_names_are_reported(self):
+        catalog = {"a-skill": ["t1", "t2"], "b-skill": ["t1"]}
+        self.assertEqual(cvs.duplicate_names(catalog), {"a-skill": ["t1", "t2"]})
+
     def test_pending_lists(self):
         lists = cvs.query_lists([
             rec(skill="a-skill", **{"smoke-result": "fail", "dogfood-result": "never"}),

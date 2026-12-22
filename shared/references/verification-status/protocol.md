@@ -52,6 +52,11 @@ registry is the SSOT.
 3. `state: verified` needs a passing dogfood date. The checker enforces it.
 4. Never lower the baseline. Record the skill instead.
 5. A skill with no record is `unrecorded`. The count must not grow.
+6. A name cataloged by more than one unit gets one record that covers every
+   copy. The checker prints `duplicate-names` with the units, so the collapse
+   is visible. When the copies differ (measured 2026-12-22:
+   `landing-page-design` has two different shims), record the most
+   constrained state and name the units in the record.
 
 ## Tag vocabulary (protocol header, applied incrementally)
 
