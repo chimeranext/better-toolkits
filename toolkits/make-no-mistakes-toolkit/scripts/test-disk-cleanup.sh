@@ -128,5 +128,34 @@ assert_rc       'rejects an unknown subcommand' 1
 run_target node-modules --repo-path /nonexistent-path-for-this-test
 assert_rc       'rejects a --repo-path that does not exist' 1
 
+# ── Stage 5 discovery: the root resolves and an empty result FAILS LOUD ──────
+# 2026-12-21: under elevation the pre-elevation defaults passed `/` through,
+# discovery found 0 repos, and the stage still exited 0 (a false success).
+run_target_env() {
+    local envs=()
+    while [ "$1" != "--" ]; do envs+=("$1"); shift; done
+    shift
+    OUT="$(env "${envs[@]}" "$TARGET" "$@" 2>&1)"
+    RC=$?
+    return 0
+}
+
+S5_HOME="$(mktemp -d)"
+S5_EMPTY="$(mktemp -d)"
+mkdir -p "$S5_HOME/work/org/repo/.git" "$S5_HOME/work/org/repo/node_modules/dep"
+trap 'rm -rf "$DELEGATE_ABSENT" "$DELEGATE_PRESENT" "$S5_HOME" "$S5_EMPTY"' EXIT
+
+run_target_env HOME="$S5_HOME" WORK_REPO_ROOT="$S5_HOME/work" BUILD_SCAN_ROOT="$S5_HOME/work" -- \
+    build-artifacts --list-only --repo-path "$SCRIPT_DIR"
+assert_rc       'stage 5 discovers repos under an explicit root' 0
+assert_contains 'stage 5 reports the discovered count' 'Repos descubiertos: 1'
+assert_contains 'stage 5 lists the fixture artifact' "$S5_HOME/work/org/repo/node_modules"
+
+run_target_env HOME="$S5_EMPTY" WORK_REPO_ROOT="$S5_EMPTY" BUILD_SCAN_ROOT="$S5_EMPTY" -- \
+    build-artifacts --list-only --repo-path "$SCRIPT_DIR"
+assert_rc           'stage 5 with 0 repos exits non-zero' 1
+assert_contains     'stage 5 with 0 repos says ERROR' 'ERROR: stage 5 discovered 0 repositories'
+assert_not_contains 'stage 5 with 0 repos does NOT claim a clean scan' 'no build/target artifacts found'
+
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

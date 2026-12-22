@@ -43,6 +43,12 @@ from "blind scan".
    on every run. Applies to list-only and apply modes alike: a blind
    listing is also a false signal.
 
+4. **Per-uid scratch (discovered during apply).** The scratch dir was
+   fixed at `/tmp/opencode/disk-cleanup-build`. An elevated run leaves
+   root-owned files there, so a later unprivileged run dies at
+   `repos.txt: Permiso denegado` with a bare bash error. Suffix the
+   scratch with `$(id -u)` so root and user runs never share state.
+
 ## Alternatives rejected
 
 - Raise depths only: the stage stays blind whenever roots default to
