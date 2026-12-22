@@ -92,6 +92,9 @@ Rules:
 - A trend needs at least two data points.
 - A driver explains at least one signal or trend.
 - An uncertainty is a driver that can go two ways.
+- Start from trends when trend reports are available, then look for signals:
+  a signal is an N of 1 on the periphery, and if it is not on the periphery it
+  is a trend (IDEO webinar, Jennifer Low).
 
 ### Step 2: Cone of plausibility
 
@@ -184,6 +187,8 @@ convergence in separate sections.
      (IDEO: artifacts from the future.)
    - What user need appears, grows, or disappears?
    - What would have to be true for our current plan to win here?
+   - What artifact from this future can we build and show today?
+     (IDEO: deploy tangibility.)
 2. Write each idea as a short card: title, scenario, one sentence.
 3. Do not score during divergence.
 
