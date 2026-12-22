@@ -72,3 +72,9 @@ repos:
         entry: python3 shared/references/asd-ste100/scripts/prose_gate.py commit-msg
         language: system
         stages: [commit-msg]
+      - id: makefile-scripts-only
+        name: Makefile recipes call versioned scripts only (MfS)
+        entry: bash shared/hooks/makefile-scripts/adapters/pre-commit.sh
+        language: system
+        pass_filenames: false
+        always_run: true
