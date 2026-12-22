@@ -44,6 +44,26 @@ if [ "$DEFAULT" = "dev" ]; then
 else
 	check "default branch dev" FAIL "default=$DEFAULT"
 fi
+# Local clone: origin/HEAD is fixed at clone time and does not follow later
+# default-branch changes. Tools that resolve the PR base from the remote head
+# (Cursor, some gh defaults) then target the old branch.
+INSIDE=$(git rev-parse --is-inside-work-tree || true)
+if [ "$INSIDE" = "true" ]; then
+	LOCAL_URL=$(git remote get-url origin || true)
+	case "$LOCAL_URL" in
+	*"$REPO"*)
+		LOCAL_HEAD=$(git symbolic-ref --short refs/remotes/origin/HEAD || true)
+		if [ "$LOCAL_HEAD" = "origin/$DEFAULT" ]; then
+			check "local origin/HEAD -> origin/$DEFAULT" PASS
+		else
+			check "local origin/HEAD -> origin/$DEFAULT" FAIL "got '${LOCAL_HEAD:-none}' in $PWD; run: git remote set-head origin -a"
+		fi
+		;;
+	*)
+		echo "INFO  local origin/HEAD not checked: this clone's origin is '${LOCAL_URL:-none}', not $REPO"
+		;;
+	esac
+fi
 if gh api "repos/$REPO/branches/main" --jq '.' >/tmp/opencode/ggt-main.json 2>&1; then
 	check "main exists (trunk)" PASS
 else

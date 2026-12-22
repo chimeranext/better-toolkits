@@ -32,6 +32,22 @@ Check that the product the developer is currently working on loads and connects 
 
 ---
 
+## Browser evidence (UI dogfood)
+
+Use one browser automation stack per run: the `devtools-e2e-browser` MCP
+through `/devtools-e2e-browser`. Do not open a second Chromium for the same
+base URL. Do not run a Playwright MCP or a Chrome DevTools MCP at the same time
+for the same scenario.
+
+The stack is headed-only. Headless Chrome is terminally prohibited, with no
+environment, flag, or User-Agent bypass. The browser must always be visible.
+
+Every browser step SHALL enable the Network domain over CDP and write a HAR.
+The MCP does this automatically. A caller cannot disable it. The default path
+is `$XDG_STATE_HOME/devtools-e2e/har/`. Override it with
+`DEVTOOLS_E2E_HAR_DIR`. Server-side logs and `curl` do not replace the HAR.
+Without a HAR, the browser evidence is invalid and the run repeats.
+
 ## Check connection (conditional — generic)
 
 Check that the product connects with real configuration values. Show active functionality, not an empty success (`exit 0` with no output). The check method depends on the product type.
@@ -53,6 +69,7 @@ Linux (`zenity` / `kdialog` native), macOS (`brew install zenity` / `osascript` 
 - An assertion is written without observable evidence → not a BDD pass.
 - An anomaly is detected and the verification continued anyway → Jidoka failure.
 - An assertion passes only by silencing a signal (stderr, cast, swallowed error,
+- A browser step runs without a HAR, or attaches to a headless browser → invalid evidence. The run repeats (no exceptions).
   arbitrary delay, monkey-patch) → No-Workarounds failure.
 
 The real test: with real configuration values and right opt-in selection, the product responds — it does not exit silently.

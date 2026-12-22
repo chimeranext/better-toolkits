@@ -11,7 +11,11 @@
     {
       "source": "chimeranext/better-toolkits",
       "skills": [
+        "altium-design-board",
+        "cadence-design-board",
         "deep-research",
+        "pcbcraft-design-board",
+        "pcbcraft-export-manufacturing",
         "schematics-pcb-design"
       ]
     }

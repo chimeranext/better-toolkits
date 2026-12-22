@@ -41,6 +41,20 @@ operator must remember to pass `--base dev`. TLA+ model:
 `shared/references/tla/branch-default/BranchDefault.tla` (TLC: default=`dev` PASS.
 Default=`main` yields a Safety counterexample).
 
+## Local clones: refresh `origin/HEAD`
+
+`origin/HEAD` is a local symbolic ref, set at clone time. It does **not**
+follow a later default-branch change, so a clone made while `main` was the
+default keeps resolving to `main` forever. Tools that read the remote head
+instead of the GitHub setting (Cursor PR creation, some `gh` defaults) then
+open PRs against the wrong branch.
+
+- After any default-branch change, and in every existing clone, run:
+  `git remote set-head origin -a`
+- `provision-dev-branch.sh` refreshes it after setting the default.
+- `audit-repo-gitflow.sh` fails a clone whose `origin/HEAD` does not match the
+  repo default.
+
 ## Audit
 
 `shared/bootstrap/scripts/audit-repo-gitflow.sh --repo <owner/repo> [--require-dev]`
