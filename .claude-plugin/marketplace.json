@@ -11,7 +11,7 @@
     {
       "name": "better-toolkits-bootstrap",
       "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor.",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "source": "./shared/bootstrap",
       "category": "workflow",
       "keywords": [

@@ -1,11 +1,15 @@
 # Agent secret store — protocol SSOT
 
-Una sola tienda de secretos multi-harness y una config no-secreta de providers.
+Una sola tienda de secretos multi-harness, config no-secreta de providers, y
+el mismo reparto **TOML committable + dotenv solo secretos** para stacks
+locales de cada repo.
 
 | Archivo | Contenido | Permisos |
 | --- | --- | --- |
 | `~/.agents/secrets.env` | valores secretos (`export NAME=value`) | `0600`, mismo dueño |
 | `~/.agents/llm-providers.toml` | providers, ranking, `env_path` | no secreto |
+| `config/local-stack.toml` (ejemplo de repo) | puertos, URLs, buckets, `*_env` | no secreto, en git |
+| `.env.secrets` (ejemplo de repo) | JWT, DB, claves S3, API keys | `0600`, gitignored |
 
 Ningún harness (Claude Code, Cursor, OpenCode) lee secretos desde otro archivo.
 
@@ -108,3 +112,104 @@ El repo no toca archivos del host. Pasos manuales:
 
 Nunca imprimir secretos: ni en chat, ni en logs, ni en commits, ni en
 `show`/`env`. Solo nombres de variables y referencias `{env:VAR}`.
+
+## 8. Config local de proyecto (mismo contrato, alcance **project-level**)
+
+Además del registro LLM en `~/.agents/` (perfil **agente** / multi-harness),
+cada **repo consumidor de plugins** better-toolkits puede commitear
+**parámetros locales no secretos** (dogfood, Compose, puertos) en un TOML
+**genérico de proyecto** y dejar **solo credenciales** en el archivo que
+nombra `[secrets].env_path`.
+
+El schema es **product-agnostic** (puertos, URLs, object store, postgres,
+redis, `*_env`). Los nombres de export (`POSTGRES_PORT`, `EVP_*`, etc.)
+los define el loader del repo; el toolkit no fija marca ni stack.
+
+**Jidoka — alcance del path:** el `env_path` del perfil **proyecto** MUST
+ser relativo al repo (p. ej. `.env.secrets`) o absoluto **dentro** del
+checkout. MUST NOT usar `~/.agents/…` ni otro path del perfil general de
+Linux: ese árbol es solo para secretos multi-harness del agente
+(`llm-providers.toml` → `~/.agents/secrets.env`). Mezclar secretos de app
+ahí contamina el perfil del usuario y cruza proyectos.
+
+Ejemplo genérico: `local-stack.example.toml` (esta carpeta). Paths concretos
+(`config/local-stack.toml`, `.env.secrets`) los documenta el repo; el
+contrato es el mismo que `llm-providers.toml` (salvo la restricción de path).
+
+### 8.1 Qué va en cada archivo
+
+| Tipo | TOML committable | `env_path` (gitignored, `0600`, under repo) |
+| --- | --- | --- |
+| Puertos (`[ports].postgres`, redis, object_store_*, http_api, web) | literales | — |
+| URLs públicas, CORS origins, object-store endpoint | literales o derivados del puerto en el loader | — |
+| Bucket, región, host DB, nombre de base | literales | — |
+| Contraseñas, JWT, cookie secret, object-store keys, API keys | solo `*_env` | valores `NAME=value` |
+
+Reglas de schema (fail-closed, igual espíritu que providers):
+
+- `[secrets].env_path` obligatorio; paths relativos se resuelven desde la
+  raíz del repo; `~` solo si el perfil lo permite — en perfil **proyecto**
+  el loader MUST rechazar paths bajo `~/.agents/`. Archivo debe existir,
+  pertenecer al usuario y tener modo `0600` exacto.
+- Campos con credencial declaran `password_env`, `jwt_secret_env`,
+  `secret_access_key_env`, `api_key_env`, `database_url_env`, etc. (nombre
+  de entorno, nunca valor).
+- Claves literales prohibidas en el TOML: `api_key`, `password`, `secret`,
+  `token`, `private_key` con valor. Un valor con forma de token o prefijos
+  tipo `sk-` se rechaza.
+- Opcional: `access_key_id_env` aunque el id sea “público” en MinIO local,
+  para no commitear ni siquiera defaults en repos que luego van a producción.
+
+### 8.2 Precedencia (perfil proyecto)
+
+1. **Explícito** (flag CLI / argumento del loader).
+2. **Entorno** (variables del proceso; override del archivo, p. ej.
+   `LOCAL_STACK_FILE` o el nombre que documente el repo).
+3. **Usuario** (override no secreto que el repo documente; los secretos del
+   proyecto NUNCA bajo `~/.agents/`).
+4. **Repo** (default committable, p. ej. `config/local-stack.toml`).
+
+Explícito gana sobre entorno; entorno sobre usuario; usuario sobre default
+del repo.
+
+### 8.3 Loader del repo (espejo de `llm-providers.py`)
+
+Implementación de referencia en este monorepo:
+`shared/scripts/llm-providers.py` (alcance agente LLM). Los repos de
+aplicación deberían exponer el mismo contrato de CLI:
+
+```sh
+python3 scripts/local-stack.py show       # vista no secreta (puertos, URLs, *_env)
+python3 scripts/local-stack.py env        # export solo no secretos
+python3 scripts/local-stack.py run -- …   # secretos + no secretos en el hijo
+python3 scripts/local-stack.py selftest   # fixtures temporales (recomendado)
+```
+
+Comportamiento:
+
+- `show` imprime rutas resueltas, puertos, endpoints y nombres `*_env`; no
+  lee valores secretos al stdout.
+- `env` imprime `export VAR=…` solo para claves no secretas (puertos, URLs,
+  bucket, region, etc. — con los nombres de entorno que el repo elija).
+- `run -- <cmd…>` fusiona entorno actual + `env` + parse dotenv de
+  `env_path` (mismo parser que `llm-providers.py`: líneas `KEY=value` / `export
+  KEY=value`, sin ejecutar shell). El hijo hereda; el loader no imprime
+  valores secretos.
+
+Derivación: el loader MAY construir endpoints desde `[ports]` (p. ej.
+object-store API) si el TOML documenta la regla; el TOML debe listar
+puertos o la URL explícita para que `show` sea legible sin adivinar.
+
+### 8.4 Migración en un repo consumidor (plugins)
+
+1. Inventariar `.env` actual: separar puertos/URLs/buckets (→ TOML) de
+   secretos (→ `.env.secrets` bajo el repo).
+2. Crear TOML desde `local-stack.example.toml`; mapear claves genéricas a
+   los exports que ya usen Makefile/Compose/scripts del repo.
+3. Mover secretos al archivo de `env_path`; `chmod 600`; añadir a
+   `.gitignore`.
+4. Cablear targets Make / scripts versionados con `loader run --` (o
+   `eval "$(loader env)"` + source secrets solo vía `run`) — hoy muchos
+   repos aún leen solo `.env` monolítico; eso es deuda hasta el cableado.
+5. `selftest` + `show` antes de abrir PR; nunca pegar valores secretos en el
+   chat ni en commits.
