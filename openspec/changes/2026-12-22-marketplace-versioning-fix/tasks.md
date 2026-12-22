@@ -8,4 +8,4 @@
 - [x] Add `test_marketplace_versioning.py` (verify drift, fix, alias, union)
 - [x] Update `test-marketplace-versioning.sh` to run `verify` and the unit tests
 - [x] Run unit tests, shell smoke test, sync/verify on the real tree, and `check`
-- [ ] Push to the draft PR and wait for green checks
+- [x] Push to the draft PR and wait for green checks
