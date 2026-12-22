@@ -12,8 +12,19 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "deep-research",
+        "fleet-monitor-kpis",
+        "freight-calculate-costs",
+        "inventory-analyze-turnover",
+        "inventory-classify-abc",
+        "inventory-count-cycle",
+        "logistics-audit-reverse",
+        "logistics-map-value-stream",
         "logistics-supply-chain",
-        "notion-content-ingestion"
+        "notion-content-ingestion",
+        "transport-measure-kpis",
+        "transport-plan-routes",
+        "warehouse-operate-storage",
+        "warehouse-reconcile-receipts"
       ]
     }
   ]
