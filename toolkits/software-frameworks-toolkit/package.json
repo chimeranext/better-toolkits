@@ -1,0 +1,23 @@
+{
+  "name": "software-frameworks-toolkit",
+  "version": "0.1.0",
+  "description": "Programming-framework toolkit (Node, React Native, .NET, Webflow build/deploy) built on the [COD] language records and [INF] infrastructure baselines",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "dotnet-build-api",
+        "dotnet-build-frontend",
+        "node-build-api",
+        "node-deploy-serverless",
+        "reactnative-build-app",
+        "webflow-build-site"
+      ]
+    }
+  ]
+}

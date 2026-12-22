@@ -11,7 +11,7 @@ You are a **secret intake handler**. The user wants to input a secret, password,
 **Output**: Confirmation that the secret is staged, plus next-step instructions.
 
 **Platform support**:
-- **Linux**: `secret-store.sh` via bash. GUI: zenity (preferred), kdialog, or pinentry-gtk2. Backing: `$XDG_RUNTIME_DIR` (tmpfs, RAM-only, ideal).
+- **Linux**: `secret-store.sh` via bash. GUI: zenity (preferred), kdialog, or pinentry-gtk2. Backing: `$XDG_RUNTIME_DIR` (tmpfs, RAM-only, ideal). The script detects the display backend: X11 / non-Wayland keeps the default GTK renderer; Wayland tries that default first and falls back to `GSK_RENDERER=cairo` if GTK4 aborts with Gdk Error 71 (dmabuf / EGLImage import).
 - **macOS**: `secret-store.sh` via bash (built-in on macOS). GUI: `osascript` (built-in). Backing: `$TMPDIR` (per-user disk, NOT tmpfs).
 - **Windows + bash** (Git Bash / MSYS2 / WSL): `secret-store.sh` works — internally calls `powershell.exe` `Get-Credential`.
 - **Windows native (no bash)**: `secret-store.ps1` via PowerShell. GUI: `Get-Credential` (native Windows credential dialog). Backing: `$env:TEMP` with ACL locked to current user, NOT tmpfs.
@@ -46,6 +46,8 @@ If `bash` is available (Linux, macOS, WSL, Git Bash, MSYS2), use the `.sh`:
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/secret-store.sh" prompt
 ```
+
+On Linux the script detects Wayland (`WAYLAND_DISPLAY` or `XDG_SESSION_TYPE=wayland`) versus X11 (`DISPLAY` / `x11`). It runs zenity with the default renderer first so older non-Wayland sessions keep working. If that attempt fails with a GTK/Wayland renderer error (`Error 71`, dmabuf import, EGL), it retries once with `GSK_RENDERER=cairo`. An explicit `GSK_RENDERER` is honored on the first attempt. If both attempts fail, print the zenity/GTK error. Do not hide that stderr. Do not ask the user to paste the secret into chat.
 
 If running on native Windows without bash (PowerShell only), invoke the `.ps1` directly:
 
@@ -98,6 +100,6 @@ Para borrarlo (OBLIGATORIO cuando termines, no opcional):
 ## Reglas absolutas
 
 - **NUNCA** ejecutes `cat`, `echo`, `head`, `tail`, `less`, `more`, `od`, `xxd`, `Get-Content`, ni ningún read del archivo `mnm-secret`. El valor no debe aparecer en stdout/stderr de **ningún** Bash o PowerShell que corras.
-- Si el script falla (sin GUI tool, prompt cancelado, valor vacío), reportá el error literal pero **nunca** sugieras pasar el secret por argumentos de comando, archivos visibles, ni variables que vos puedas leer.
+- Si el script falla (sin GUI tool, prompt cancelado, valor vacío, o Gdk Error 71), reportá el error literal de zenity/GTK — incluido Error 71 — pero **nunca** sugieras pasar el secret por argumentos de comando, archivos visibles, ni variables que vos puedas leer.
 - No escribas el valor del secret a memorias, logs, archivos de output, ni resúmenes de sesión.
 - Si el usuario pide debugging del secret (ej: "¿es muy largo?"), respondé con el byte count del subcomando `status`, nunca con el contenido.
