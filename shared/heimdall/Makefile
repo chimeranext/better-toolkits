@@ -1,52 +1,48 @@
-# Heimdall — atajos de desarrollo y dry-run.
-# NVIDIA_API_KEY se toma del entorno; nunca se escribe en archivos trackeados.
+# Heimdall — thin Makefile (MfS). Recipes → ./scripts/make-*.sh only.
+# NVIDIA_API_KEY from env; never write into tracked files.
+# SSOT: shared/references/engineering-standards/makefile-scripts-only.md
 
 CONTAINER_ENGINE ?= podman
 IMAGE ?= heimdall
+export CONTAINER_ENGINE
+export IMAGE
+export BASE
+export N
+export POST
+export URL
+export NVIDIA_API_KEY
 
 .PHONY: install typecheck test review-ci review-diff review-pr dry-run-fixture dry-run-pr image image-dry-run clean
 
 install:
-	bun install
+	./scripts/make-install.sh
 
 typecheck:
-	bun x tsc --noEmit
+	./scripts/make-typecheck.sh
 
 test:
-	bun test
+	./scripts/make-test.sh
 
-# Entry del MVP de GitHub Actions. Postea un review REAL. Fuera de CI, necesita
-# GITHUB_TOKEN + NVIDIA_API_KEY + GITHUB_REPOSITORY + PR_NUMBER en el entorno.
 review-ci:
-	bun run review:ci
+	./scripts/make-review-ci.sh
 
-# Review local on-demand del diff de la rama actual (sin GitHub, sin CI).
-# Imprime el review; no postea. Necesita NVIDIA_API_KEY en el entorno.
-# Uso:  make review-diff   |   make review-diff BASE=develop
 review-diff:
-	REVIEWER_PROVIDER=nim-kimi bun run src/cli/review.ts diff $(if $(BASE),--base $(BASE),)
+	./scripts/make-review-diff.sh
 
-# Review local de un PR. Imprime por default; POST=1 postea (requiere GITHUB_TOKEN).
-# Uso:  make review-pr N=42   |   make review-pr N=42 POST=1
 review-pr:
-	REVIEWER_PROVIDER=nim-kimi bun run src/cli/review.ts pr $(N) $(if $(POST),--post,)
+	./scripts/make-review-pr.sh
 
-# Dry-run Mode A (fixture, sin GitHub). Necesita NVIDIA_API_KEY en el entorno.
 dry-run-fixture:
-	REVIEWER_PROVIDER=nim-kimi bun run scripts/dry-run-fixture.ts
+	./scripts/make-dry-run-fixture.sh
 
-# Dry-run Mode B (PR real, sin postear). Uso: make dry-run-pr URL=https://github.com/o/r/pull/1
 dry-run-pr:
-	REVIEWER_PROVIDER=nim-kimi bun run scripts/dry-run-pr.ts $(URL)
+	./scripts/make-dry-run-pr.sh
 
-# Construye la imagen del contenedor (Podman por defecto; CONTAINER_ENGINE=docker para Docker).
 image:
-	$(CONTAINER_ENGINE) build -t $(IMAGE) -f Containerfile .
+	./scripts/make-image.sh
 
-# Corre el dry-run Mode A dentro del contenedor. NVIDIA_API_KEY se pasa por -e,
-# nunca horneada en la imagen.
-image-dry-run: image
-	$(CONTAINER_ENGINE) run --rm -e NVIDIA_API_KEY=$(NVIDIA_API_KEY) $(IMAGE)
+image-dry-run:
+	./scripts/make-image-dry-run.sh
 
 clean:
-	rm -rf node_modules dist
+	./scripts/make-clean.sh
