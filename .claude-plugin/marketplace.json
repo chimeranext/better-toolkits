@@ -705,6 +705,34 @@
       ]
     },
     {
+      "name": "foodtech-toolkit",
+      "description": "Food production copilot toolkit (referential only, never autonomous execution): hydroponics nutrient management, phytopathology diagnosis support, fertilizer blend formulation support, horticultural lighting design, and greenhouse laboratory operation checklists. Every protocol separates bot preparation (checklists, calculations, drafts) from acts that require a named human professional in planta, and closes with professional sign-off.",
+      "version": "0.1.0",
+      "source": "./toolkits/foodtech-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "foodtech",
+        "hydroponics",
+        "greenhouse",
+        "controlled-environment-agriculture",
+        "cea",
+        "phytopathology",
+        "crop-diagnosis",
+        "fertilizer",
+        "nutrient-solution",
+        "substrates",
+        "horticultural-lighting",
+        "copilot"
+      ]
+    },
+    {
       "name": "iot-toolkit",
       "description": "IoT and mechatronics toolkit for sandbox-first fleet, imaging, protocol, and flow work: plan balenaCloud fleet provisioning and balenaOS device rollout (fleet SaaS), plan balenaEtcher desktop image flashing to USB/SD (workstation app, like Rufus), design MQTT topics for constrained devices (ESP32, Arduino, Raspberry Pi classes), and review or build Node-RED flows (JavaScript and Bash nodes). Three distinct things stay separate: balenaCloud is a fleet SaaS, balenaOS is an embedded OS, and balenaEtcher is a desktop flashing app. No skill claims provisioning or flashing that was not executed and read back.",
       "version": "0.1.0",
