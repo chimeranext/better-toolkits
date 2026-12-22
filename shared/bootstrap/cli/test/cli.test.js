@@ -107,7 +107,7 @@ describe("install plan", () => {
 describe("mcp phase", () => {
   it("defines exactly the canonical 12 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "google-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "ads-multi-workspace", "stitch-multi-workspace"].sort());
+    assert.deepEqual(names.sort(), ["context7", "dart", "deepwiki", "devtools-e2e-browser", "google-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "ads-multi-workspace", "stitch-multi-workspace"].sort());
   });
 
   it("never embeds secrets in clear", () => {
@@ -267,6 +267,7 @@ describe("node path autodetect (#54)", () => {
   function fakeBinDir() {
     const dir = mkdtempSync(join(tmpdir(), "bt-bindir-"));
     writeFileSync(join(dir, "npx"), "#!/bin/sh\n");
+    writeFileSync(join(dir, "node"), "#!/bin/sh\n");
     return dir;
   }
 
@@ -285,10 +286,15 @@ describe("node path autodetect (#54)", () => {
   it("canonicalServers prefers PATH binaries, keeps explicit overrides", () => {
     const dir = fakeBinDir();
     const wanted = canonicalServers({ pathEnv: dir });
-    assert.equal(wanted["chrome-devtools-mcp"].command[0], join(dir, "npx"));
-    assert.ok(wanted["chrome-devtools-mcp"].environment.PATH.startsWith(`${dir}:`));
-    const custom = canonicalServers({ nodeBin: "/custom/npx" });
-    assert.equal(custom["chrome-devtools-mcp"].command[0], "/custom/npx");
+    assert.equal(wanted["ads-multi-workspace"].command[0], join(dir, "npx"));
+    assert.equal(wanted["devtools-e2e-browser"].command[0], join(dir, "node"));
+    assert.ok(wanted["devtools-e2e-browser"].environment.PATH.startsWith(`${dir}:`));
+    const custom = canonicalServers({
+      nodeBin: "/custom/npx",
+      nodeRuntime: "/custom/node",
+    });
+    assert.equal(custom["ads-multi-workspace"].command[0], "/custom/npx");
+    assert.equal(custom["devtools-e2e-browser"].command[0], "/custom/node");
   });
 });
 

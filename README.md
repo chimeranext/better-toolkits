@@ -81,19 +81,26 @@ Adopted in order:
 - [History](#history)
 - [Legal Disclaimer & Terms of Use](#legal-disclaimer--terms-of-use)
 
-## Quick start (install bootstrap first)
+## Quick start (install per harness)
+
+One-liner per harness — the only canonical install paths (bash; PowerShell uses the `.ps1` asset with `iex`):
+
+```bash
+curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash
+curl -fsSL https://toolkits.chimeranext.dev/install-claude.sh   | bash
+curl -fsSL https://toolkits.chimeranext.dev/install-cursor.sh   | bash
+curl -fsSL https://toolkits.chimeranext.dev/install-pi.sh       | bash
+```
+
+PowerShell equivalents: `irm https://toolkits.chimeranext.dev/install-<harness>.ps1 | iex`.
+
+Claude Code compatibility (secondary, not canonical): the marketplace plus the bootstrap plugin still work.
 
 ```bash
 claude plugin marketplace add chimeranext/better-toolkits
 claude plugin install better-toolkits-bootstrap@better-toolkits
 # Then in Claude Code or Cursor:
 # /toolkits-initial-setup
-```
-
-OpenCode / headless (replaces deprecated `npx @lapc506/make-no-mistakes install`):
-
-```bash
-npx @chimeranext/better-toolkits setup
 ```
 
 Protocol SSOT: [`shared/bootstrap/references/toolkits-initial-setup/protocol.md`](shared/bootstrap/references/toolkits-initial-setup/protocol.md) — detect → audit → propose → **HITL ask** → install → verify.
@@ -184,7 +191,7 @@ Put that in `.cursor/hooks.json` (project) or your user hooks config. Adjust the
 
 #### OpenCode2 (file plugin)
 
-Prefer **`/toolkits-initial-setup`** or **`npx @chimeranext/better-toolkits setup`** —
+Prefer **`/toolkits-initial-setup`** or **`curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`** —
 audits and merges **one** stderr adapter into OpenCode’s `"plugins"` array (optional
 `--also-npm` for the four CLI packages). Protocol:
 [`shared/bootstrap/references/toolkits-initial-setup/adapters/setup-opencode.md`](shared/bootstrap/references/toolkits-initial-setup/adapters/setup-opencode.md).

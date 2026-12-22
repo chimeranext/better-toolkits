@@ -12,7 +12,7 @@ when adding/editing materially — never authorize mass refactors outside scope)
 
 | Practice | SSOT |
 | --- | --- |
-| Index (adoption order, scope, all 45 practices — includes Stellar **STC** / Soroban **SOR**) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
+| Index (adoption order, scope, all 46 practices — includes Stellar **STC** / Soroban **SOR**, **MfS**) | [engineering-standards/index.md](../../../../shared/references/engineering-standards/index.md) |
 | DSMS / IFS / CPS | [engineering-standards/dsms-ifs-cps.md](../../../../shared/references/engineering-standards/dsms-ifs-cps.md) |
 | DDD | [engineering-standards/domain-driven-design.md](../../../../shared/references/engineering-standards/domain-driven-design.md) |
 | PRDS | [engineering-standards/prds.md](../../../../shared/references/engineering-standards/prds.md) |
@@ -126,7 +126,7 @@ Record findings with:
 
 ### Step 3 — Report
 
-```
+```text
 # Audit <repo> — <date>
 ## Status by practice (✔ ready / ⚠ partial / ✖ absent)
 ## Findings by severity

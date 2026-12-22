@@ -1,0 +1,26 @@
+{
+  "name": "saas-ops-toolkit",
+  "version": "0.1.0",
+  "description": "SaaS tool operation toolkit: ClickUp tasks, Airtable bases, Calendly meetings, Typeform forms, ActiveCampaign campaigns, NoCRM pipeline records. Tool operation only; strategy stays in revenue-growth-toolkit.",
+  "author": {
+    "name": "Luis Andres Pena Castillo",
+    "url": "https://github.com/lapc506"
+  },
+  "homepage": "https://github.com/chimeranext/better-toolkits",
+  "repository": "https://github.com/chimeranext/better-toolkits",
+  "license": "BSL-1.1",
+  "keywords": [
+    "saas-ops",
+    "clickup",
+    "airtable",
+    "calendly",
+    "typeform",
+    "activecampaign",
+    "nocrm",
+    "crm",
+    "tasks",
+    "forms",
+    "campaigns",
+    "scheduling"
+  ]
+}
