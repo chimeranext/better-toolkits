@@ -16,7 +16,10 @@ arguments** (see `/prune-better-toolkits-cache`). That script `rm -rf`s only
 Subcommands:
   check  — fail if release-relevant files changed in --range but version did not increase
   write  — bump patch version for plugins with release-relevant changes in --range
-  sync   — ensure marketplace.json versions match each plugin.json (always)
+  verify — fail if marketplace.json versions drift from plugin.json (prints the fix command)
+  fix    — rewrite marketplace versions from plugin.json; --merge resolves a conflicted
+           marketplace.json by a three-way union of git stages 1/2/3
+  sync   — deprecated alias of verify (kept for old invocations)
 
 Range examples: `origin/main..HEAD`, `@{upstream}..HEAD`
 """
@@ -203,7 +206,7 @@ def plugins_needing_bump(range_spec: str) -> list[Plugin]:
             continue
         if not pl.root.exists():
             # Toolkit files removed in this range (entry pending removal from
-            # marketplace.json — `sync` warns about that separately).
+            # marketplace.json — `verify` warns about that separately).
             # Nothing to version-bump for a plugin being deleted.
             continue
         cur = pl.version
@@ -235,14 +238,36 @@ def write_plugin_json(plugin: Plugin, new_version: str) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def cmd_sync(_: argparse.Namespace) -> int:
+def _plugin_versions(plugins: list[Plugin]) -> dict[str, str]:
+    """Map plugin name to its plugin.json version. Missing/unparseable files warn and skip."""
+    out: dict[str, str] = {}
+    for pl in plugins:
+        if not pl.plugin_json.is_file():
+            print(f"WARN: missing {pl.plugin_json}", file=sys.stderr)
+            continue
+        try:
+            pj = json.loads(pl.plugin_json.read_text(encoding="utf-8"))
+        except ValueError:
+            print(f"WARN: unparseable {pl.plugin_json}", file=sys.stderr)
+            continue
+        if pj.get("version") is not None:
+            out[pl.name] = str(pj["version"])
+    return out
+
+
+def cmd_verify(_: argparse.Namespace) -> int:
     plugins = load_plugins()
     bad = 0
     for pl in plugins:
         if not pl.plugin_json.is_file():
             print(f"WARN: missing {pl.plugin_json}", file=sys.stderr)
             continue
-        pj = json.loads(pl.plugin_json.read_text(encoding="utf-8"))
+        try:
+            pj = json.loads(pl.plugin_json.read_text(encoding="utf-8"))
+        except ValueError:
+            print(f"DRIFT: {pl.name} plugin.json is unparseable", file=sys.stderr)
+            bad += 1
+            continue
         if str(pj.get("version")) != pl.version:
             print(
                 f"DRIFT: {pl.name} marketplace={pl.version} "
@@ -250,7 +275,129 @@ def cmd_sync(_: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             bad += 1
-    return 1 if bad else 0
+    if bad:
+        print(
+            "FIX: python3 .github/scripts/marketplace_versioning.py fix"
+            "  (or fix --merge if marketplace.json is conflicted)",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+# Deprecated alias: `sync` historically only verified. Keep the old name
+# working with the identical verdict; new callers must use `verify`.
+cmd_sync = cmd_verify
+
+
+def cmd_fix(ns: argparse.Namespace) -> int:
+    if getattr(ns, "merge", False):
+        return cmd_fix_merge()
+    plugins = load_plugins()
+    versions = _plugin_versions(plugins)
+    data = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
+    changed = 0
+    for entry in data.get("plugins", []):
+        want = versions.get(entry.get("name", ""))
+        if want is not None and entry.get("version") != want:
+            print(f"Fixed {entry['name']}: {entry.get('version')} -> {want}")
+            entry["version"] = want
+            changed += 1
+    if changed:
+        MARKETPLACE.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    else:
+        print("No marketplace version drift.")
+    return 0
+
+
+def _entries_by_name(doc: dict) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for entry in doc.get("plugins", []) or []:
+        if isinstance(entry, dict) and entry.get("name"):
+            out[entry["name"]] = entry
+    return out
+
+
+def union_marketplace(
+    base: dict,
+    ours: dict,
+    theirs: dict,
+    version_by_name: dict[str, str] | None = None,
+) -> dict:
+    """Three-way union of marketplace docs. No entry from either side is lost.
+
+    Field rule: a field changed on one side wins. A field changed on both
+    sides to different values logs a warning and the later side (theirs)
+    wins. `version` is overridden from `version_by_name` when supplied.
+    """
+    bmap = _entries_by_name(base)
+    omap = _entries_by_name(ours)
+    tmap = _entries_by_name(theirs)
+    order = list(bmap)
+    for side in (omap, tmap):
+        for name in side:
+            if name not in order:
+                order.append(name)
+    merged: list[dict] = []
+    for name in order:
+        bent = bmap.get(name, {})
+        entry = dict(bent)
+        for side_name, side in (("ours", omap.get(name)), ("theirs", tmap.get(name))):
+            if not side:
+                continue
+            for key, value in side.items():
+                if bent.get(key) == value:
+                    continue
+                if (
+                    key in entry
+                    and entry.get(key) != bent.get(key)
+                    and entry.get(key) != value
+                ):
+                    print(
+                        f"marketplace merge conflict {name}.{key}: keeping {side_name} value",
+                        file=sys.stderr,
+                    )
+                entry[key] = value
+        if version_by_name and name in version_by_name:
+            entry["version"] = version_by_name[name]
+        merged.append(entry)
+    doc = dict(theirs)
+    doc["plugins"] = merged
+    return doc
+
+
+def cmd_fix_merge() -> int:
+    rel_path = ".claude-plugin/marketplace.json"
+    stages: dict[int, dict] = {}
+    for stage in (1, 2, 3):
+        try:
+            stages[stage] = json.loads(_run_git(["show", f":{stage}:{rel_path}"]))
+        except (RuntimeError, ValueError) as exc:
+            print(
+                f"fix --merge requires an unmerged {rel_path} "
+                f"(git stage {stage} unavailable: {exc}). Nothing changed.",
+                file=sys.stderr,
+            )
+            return 2
+    preliminary = union_marketplace(stages[1], stages[2], stages[3])
+    versions: dict[str, str] = {}
+    for entry in preliminary.get("plugins", []):
+        source = str(entry.get("source", "")).removeprefix("./").rstrip("/")
+        if not source:
+            continue
+        pj_path = ROOT / source / ".claude-plugin" / "plugin.json"
+        if not pj_path.is_file():
+            continue
+        try:
+            pj = json.loads(pj_path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if pj.get("version") is not None:
+            versions[str(entry["name"])] = str(pj["version"])
+    doc = union_marketplace(stages[1], stages[2], stages[3], versions)
+    MARKETPLACE.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    print(f"Resolved marketplace union: {len(doc.get('plugins', []))} entries")
+    return 0 if cmd_verify(argparse.Namespace()) == 0 else 1
 
 
 def cmd_check(ns: argparse.Namespace) -> int:
@@ -317,7 +464,20 @@ def main() -> int:
         help="bump level for touched plugins (default: patch)",
     )
     p_write.set_defaults(func=cmd_write)
-    p_sync = sub.add_parser("sync", help="marketplace.json vs plugin.json")
+    p_verify = sub.add_parser(
+        "verify", help="exit 1 if marketplace.json versions drift from plugin.json"
+    )
+    p_verify.set_defaults(func=cmd_verify)
+    p_fix = sub.add_parser(
+        "fix", help="rewrite marketplace versions from plugin.json (--merge unions stages)"
+    )
+    p_fix.add_argument(
+        "--merge",
+        action="store_true",
+        help="resolve a conflicted marketplace.json by three-way union of git stages 1/2/3",
+    )
+    p_fix.set_defaults(func=cmd_fix)
+    p_sync = sub.add_parser("sync", help="deprecated alias of verify")
     p_sync.set_defaults(func=cmd_sync)
     ns = parser.parse_args()
     return ns.func(ns)

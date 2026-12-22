@@ -6,7 +6,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "${ROOT}"
 
-python3 .github/scripts/marketplace_versioning.py sync
+python3 .github/scripts/marketplace_versioning.py verify
+python3 .github/scripts/test_marketplace_versioning.py
 
 # Main should fail check if we hypothetically had toolkit changes without bump since merge-base.
 # After a release bump PR, origin/main..HEAD on a docs-only branch should pass.
