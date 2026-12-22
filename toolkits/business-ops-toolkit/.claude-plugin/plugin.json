@@ -1,0 +1,22 @@
+{
+  "name": "business-ops-toolkit",
+  "version": "0.1.0",
+  "description": "Bounded FIN and HR operations: spreadsheet financial models, accounts payable/receivable preparation, candidate screening support, onboarding checklists, and contract registries. No real payments, payroll, or hires; every legal or financial effect requires declared human sign-off.",
+  "author": {
+    "name": "Luis Andres Pena Castillo",
+    "url": "https://github.com/lapc506"
+  },
+  "homepage": "https://github.com/chimeranext/better-toolkits",
+  "repository": "https://github.com/chimeranext/better-toolkits",
+  "license": "BSL-1.1",
+  "keywords": [
+    "finance",
+    "hr",
+    "operations",
+    "spreadsheet",
+    "accounts-payable",
+    "accounts-receivable",
+    "onboarding",
+    "contracts"
+  ]
+}

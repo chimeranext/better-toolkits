@@ -1,12 +1,14 @@
-# chrome-devtools-mcp
+# chrome-devtools-mcp (deprecated as canonical)
 
-Canonical SSOT entry for the `chrome-devtools-mcp` MCP server (non-workspace).
+**Canonical browser MCP is now `devtools-e2e-browser`.**
 
-- **Type:** local (external runtime, launched via `npx`)
-- **Command:** `npx -y chrome-devtools-mcp@latest` (use absolute `npx` path in replicas)
-- **Environment:** `PATH` must include the Node bin directory
-- **Auth:** none
-- **SSOT:** this folder is the versioned manifest location; runtime code is provided by the upstream `chrome-devtools-mcp` package (no ViteMCP server code vendored here).
+This folder remains only as a pointer for older docs. Do not register
+`npx chrome-devtools-mcp@latest` as a second browser MCP in the same agent
+session. It launches its own Chrome by default. That fights the headed CDP
+singleton.
 
-Canonical config is defined in `shared/bootstrap/cli/lib/mcp.js` (`canonicalServers()`).
-`~/.config/opencode/opencode.json` is a replica, not the source of truth.
+Use instead:
+
+- Server: `devtools-e2e-browser` (`shared/mcp/devtools-e2e-browser/`)
+- Lifecycle: `shared/mcp/devtools-e2e-browser/scripts/chrome-cdp-up.sh`
+- Rule: headed only (never headless)
