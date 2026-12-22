@@ -12,6 +12,7 @@
         "additive-manufacturing",
         "autonomous-robots-reference",
         "cad-cam-handoff",
+        "cad-draft-workshop-plans",
         "costing-allocate-abc",
         "costing-analyze-break-even",
         "costing-process-orders",
@@ -30,10 +31,13 @@
         "rerun-query-recordings",
         "robotics-boards-reference",
         "six-sigma",
+        "solidcraft-export-urdf",
+        "solidcraft-model-parts",
         "tolerances-fits",
         "tpm-smed",
         "tps",
-        "waste"
+        "waste",
+        "welding-read-blueprints"
       ]
     }
   ]
