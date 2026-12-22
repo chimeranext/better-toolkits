@@ -1,10 +1,10 @@
-# /deep-research — protocol SSOT
+# /academic-scholar-research — protocol SSOT
 
-Harness-agnostic body. Thin entry: `commands/deep-research.md`.
+Harness-agnostic body. Thin entry: `commands/academic-scholar-research.md`.
 
 ---
 
-# Deep research: $ARGUMENTS
+# Academic scholar research: $ARGUMENTS
 
 Fetch a Notion page/database **tree** to markdown files with **verbatim URLs**
 (bookmarks, videos, embeds, files). Uses the custom `notion-chimeranext` MCP
@@ -84,12 +84,38 @@ capítulos de curso estructurados para el repo `../academia`. Combina:
 **Importante:** estos son tools del agente (shell/CLI), no herramientas de
 herramientas. Se invocan desde el shell del agente. Nunca uses `2>/dev/null`.
 
+## Academic sources (captured 2026-12-22)
+
+Scholarly search complements the Notion crawl and the web scrapers. Prefer the
+source that answers the question, and cite every paper (DOI or URL).
+
+| Source | Access | Use for |
+|--------|--------|---------|
+| **Semantic Scholar** | REST Academic Graph API, `api.semanticscholar.org`. Free with a shared rate limit; an API key raises it. | Paper search, citations, references, recommended papers, datasets |
+| **Consensus** | MCP connector, or REST `GET https://api.consensus.app/v1/search` with an API key (paid plans). | Evidence questions with peer-reviewed citations; Threads for follow-ups; library read/write |
+| **Elicit** | API v2 at `https://elicit.com/api/v2` (key) or MCP at `https://elicit.com/api/mcp` (OAuth 2.0, HTTP transport). Pro/Scale/Enterprise. | `/search/papers`, `/search/trials`, research-agent sessions, systematic reviews, full-text upload |
+
+Rules:
+
+1. Never print or store an API key. Read it from the environment.
+2. One citation per claim. A paper you did not query does not exist for the
+   chapter.
+3. Respect rate limits: pace requests and back off on 429.
+4. Elicit mutations act for the user: get an explicit yes before you create,
+   modify, or share a session or a review on their behalf.
+5. Record in the manifest which source produced each reference
+   (`semantic-scholar`, `consensus`, `elicit`, `notion`, `web`).
+
+Sources read: `semanticscholar.org/product/api`, `consensus.app/home/mcp/`,
+`consensus.app/home/api/`, `docs.elicit.com/` (+ `llms.txt`, `openapi.json`),
+`support.elicit.com/en/articles/14757404-use-elicit-via-mcp-server`.
+
 ## Pipeline
 
 ### Step 1 — Notion crawl (si hay DB de Notion)
 
 ```bash
-/deep-research <notion-db-url> --out docs/<tema>/
+/academic-scholar-research <notion-db-url> --out docs/<tema>/
 ```
 
 - `query_database` primero (inventario: título + URL por fila).
@@ -173,5 +199,5 @@ es la instancia de referencia.
 ## Related
 
 - `shared/mcp/notion-chimeranext/` — custom MCP (REST API) que bypassa el blind spot del nativo.
-- `references/deep-research/protocol.md` — command SSOT.
-- `commands/deep-research.md` — thin entry.
+- `references/academic-scholar-research/protocol.md` — command SSOT.
+- `commands/academic-scholar-research.md` — thin entry.

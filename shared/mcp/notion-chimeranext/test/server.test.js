@@ -186,6 +186,70 @@ describe("fetchTree (mocked API)", () => {
   });
 });
 
+describe("fetchTree — block children (additional use case, 2026-12-22)", () => {
+  const HUB = "a".repeat(32);
+  const TOGGLE = "b".repeat(32);
+  const NESTED = "c".repeat(32);
+  const TEXT = "hola desde el bloque anidado";
+
+  function jsonResponse(obj) {
+    return { ok: true, status: 200, json: async () => obj };
+  }
+
+  function blockBody(id) {
+    return { ok: false, status: 400, json: async () => ({ object: "error", code: "validation_error", message: `Provided ID ${id} is a block, not a page` }) };
+  }
+
+  it("splices a nested toggle instead of requesting /pages/<block-id>", async () => {
+    process.env.NOTION_API_KEY = "test-dummy";
+    const requested = [];
+    const mockFetch = async (url) => {
+      requested.push(url);
+      if (url.includes(`/pages/${HUB}`)) {
+        return jsonResponse({ object: "page", id: HUB, properties: { title: { type: "title", title: [{ plain_text: "Hub" }] } } });
+      }
+      if (url.includes(`/blocks/${HUB}/children`)) {
+        return jsonResponse({ results: [{ id: TOGGLE, type: "toggle", has_children: true, toggle: {} }], has_more: false });
+      }
+      if (url.includes(`/blocks/${TOGGLE}/children`)) {
+        return jsonResponse({ results: [{ id: NESTED, type: "toggle", has_children: true, toggle: {} }], has_more: false });
+      }
+      if (url.includes(`/pages/${NESTED}`) || url.includes(`/databases/${NESTED}`)) return blockBody(NESTED);
+      if (url.includes(`/blocks/${NESTED}/children`)) {
+        return jsonResponse({ results: [{ id: "d".repeat(32), type: "paragraph", has_children: false, paragraph: { rich_text: [{ plain_text: TEXT }] } }], has_more: false });
+      }
+      throw new Error(`unexpected request: ${url}`);
+    };
+    const tree = await fetchTree(HUB, { maxDepth: 4, maxPages: 10, fetchFn: mockFetch, throttleMs: 0 });
+    const all = tree.pages.map((p) => p.markdown).join("\n");
+    assert.ok(all.includes(TEXT), all);
+    assert.ok(tree.pages.some((p) => p.id === NESTED));
+    delete process.env.NOTION_API_KEY;
+  });
+
+  it("splices a queued id that resolves to a block, not a page", async () => {
+    process.env.NOTION_API_KEY = "test-dummy";
+    const BLOCK = "e".repeat(32);
+    const mockFetch = async (url) => {
+      if (url.includes(`/pages/${HUB}`)) {
+        return jsonResponse({ object: "page", id: HUB, properties: { title: { type: "title", title: [{ plain_text: "Hub" }] } } });
+      }
+      if (url.includes(`/blocks/${HUB}/children`)) {
+        return jsonResponse({ results: [{ id: BLOCK, type: "child_page", has_children: true, child_page: { title: "blocky" } }], has_more: false });
+      }
+      if (url.includes(`/pages/${BLOCK}`) || url.includes(`/databases/${BLOCK}`)) return blockBody(BLOCK);
+      if (url.includes(`/blocks/${BLOCK}/children`)) {
+        return jsonResponse({ results: [{ id: "f".repeat(32), type: "paragraph", has_children: false, paragraph: { rich_text: [{ plain_text: TEXT }] } }], has_more: false });
+      }
+      throw new Error(`unexpected request: ${url}`);
+    };
+    const tree = await fetchTree(HUB, { maxDepth: 4, maxPages: 10, fetchFn: mockFetch, throttleMs: 0 });
+    const all = tree.pages.map((p) => p.markdown).join("\n");
+    assert.ok(all.includes(TEXT), all);
+    delete process.env.NOTION_API_KEY;
+  });
+});
+
 describe("queryDb — data source resolution (API 2025-09-03)", () => {
   const DB = "e".repeat(32);
   const DS1 = "f".repeat(32);

@@ -115,6 +115,7 @@ One protocol markdown contract (`references/` + thin entries). One stderr detect
 - OpenSpec / OPSX: [`openspec/`](openspec/) — `/opsx-propose`, `/opsx-apply`, … ([OPSX docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md))
 - Example change: [`openspec/changes/2026-08-20-multi-harness-ssot/`](openspec/changes/2026-08-20-multi-harness-ssot/)
 - Bootstrap OpenSpec: [`openspec/changes/2026-09-16-shared-bootstrap-toolkits-initial-setup/`](openspec/changes/2026-09-16-shared-bootstrap-toolkits-initial-setup/)
+- Agent stores: `~/.agents/llm-providers.toml` (ranking + providers, no secrets) and `~/.agents/secrets.env` (`0600`, values only), resolved by `shared/scripts/llm-providers.py`. Harness configs (e.g. `opencode.json`) are materialized from that ranking by the controller; opencode itself never reads the TOML. Contract: [`shared/bootstrap/references/agent-secret-store/protocol.md`](shared/bootstrap/references/agent-secret-store/protocol.md)
 - Public doctrine: [toolkits.chimeranext.dev/doctrine](https://toolkits.chimeranext.dev/doctrine/)
 
 ## HITL (repo doctrine)
