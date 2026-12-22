@@ -47,7 +47,7 @@ openspec/changes/YYYY-MM-DD-<slug>/
 └── specs/<capability>/spec.md   # unless skip_specs: true
 ```
 
-Living specs (post-archive): `openspec/specs/<capability>/spec.md`
+Living specs (after sync): `openspec/specs/<capability>/spec.md`
 
 **Do not** create `openspec/changes/` inside individual toolkits — use this monorepo store only.
 
@@ -56,7 +56,11 @@ Living specs (post-archive): `openspec/specs/<capability>/spec.md`
 1. **Propose** — `/opsx-propose` or `openspec new change <slug>`
 2. **Review** — human HITL on proposal/design/specs/tasks
 3. **Apply** — `/opsx-apply` on a feature branch + draft PR
-4. **Archive** — `/opsx-archive` after ship (human OK only)
+4. **Sync living specs** after ship (human OK only) — run the sync engine
+   (`toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>`).
+   It applies the delta into `openspec/specs/` and moves the change to the
+   archive in the same step. The archive move is a consequence of the sync, not
+   a separate suggestion.
 
 Legacy changes predating OPSX (no `.openspec.yaml`) remain under `openspec/changes/` until normalized or archived.
 
