@@ -44,6 +44,14 @@ fi
 gh api -X PATCH "repos/$REPO" -f default_branch=dev -F delete_branch_on_merge=true -f allow_squash_merge=false -F allow_merge_commit=true -F allow_rebase_merge=true --jq .default_branch > "$TMPD/default.log" 2>&1
 echo "provision: default branch = $(cat "$TMPD/default.log")"
 
+# 2b. Local clone: origin/HEAD follows the default branch, not the clone date.
+# A stale ref makes tools that read the remote head (Cursor PR base, gh defaults)
+# target the old branch.
+if [ -n "$(git -C "$DIR" remote get-url origin || true)" ]; then
+  git -C "$DIR" remote set-head origin -a || echo "provision: WARN could not refresh origin/HEAD"
+  echo "provision: local origin/HEAD -> $(git -C "$DIR" symbolic-ref --short refs/remotes/origin/HEAD || echo unknown)"
+fi
+
 # 3. dev ruleset (idempotent by name)
 RS_NAMES="$(gh api "repos/$REPO/rulesets" --jq '.[].name' | tr '\n' ' ')"
 case " $RS_NAMES " in
