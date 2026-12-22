@@ -23,7 +23,7 @@ npx skills add chimeranext/better-toolkits --all -g
 npx skills add chimeranext/better-toolkits --skill merge-advisor --agent '*' -g -y
 ```
 
-`npx @chimeranext/better-toolkits skills-install` runs those same commands (`--toolkit` reads the package.json filter).
+`node <clone>/shared/bootstrap/cli/bin/better-toolkits.js skills-install` runs those same commands (`--toolkit` reads the package.json filter).
 3. Slash command files stay hand-written. They carry `argument-hint` and dispatch text the skill entry does not. A skill and a command may share a name; both still point at `references/`.
 
 ## Protocol rules

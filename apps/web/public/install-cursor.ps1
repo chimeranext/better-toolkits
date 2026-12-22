@@ -36,6 +36,7 @@ $McpServers = @(
   "google-workspace-apps"
   "social-media-ads-mcp"
   "stitch-chimeranext"
+  "devtools-e2e-browser"
 )
 $CursorHooksDir = Join-Path $HOME ".cursor/hooks"
 $CursorHooksJson = Join-Path $HOME ".cursor/hooks.json"
@@ -305,6 +306,11 @@ actions.append(upsert("stitch-chimeranext", {
         "STITCH_PROJECT_ID": "${env:STITCH_PROJECT_ID}",
     },
 }))
+actions.append(upsert("devtools-e2e-browser", {
+    "command": "node",
+    "args": [f"{dest}/devtools-e2e-browser/server.js"],
+    "env": {"BROWSER_CDP_URL": "${env:BROWSER_CDP_URL}"},
+}))
 path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
 '@
@@ -356,6 +362,11 @@ print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
         STITCH_GCP_PROJECT = '${env:STITCH_GCP_PROJECT}'
         STITCH_PROJECT_ID  = '${env:STITCH_PROJECT_ID}'
       }
+    }
+    "devtools-e2e-browser" = @{
+      command = "node"
+      args    = @("$destUnix/devtools-e2e-browser/server.js")
+      env     = @{ BROWSER_CDP_URL = '${env:BROWSER_CDP_URL}' }
     }
   }
   $serversHash = @{}

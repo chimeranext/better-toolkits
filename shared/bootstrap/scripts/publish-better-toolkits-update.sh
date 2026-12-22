@@ -40,6 +40,7 @@ MCP_SERVERS=(
   "social-media-ads-mcp|shared/mcp/social-media-ads-mcp"
   "stitch-chimeranext|shared/mcp/stitch-chimeranext"
   "google-workspace-apps|shared/mcp/google-workspace-apps"
+  "devtools-e2e-browser|shared/mcp/devtools-e2e-browser"
 )
 
 publish_mcp() {
