@@ -1,0 +1,22 @@
+{
+  "name": "@chimeranext/devtools-e2e-browser",
+  "version": "0.1.0",
+  "description": "Local, stateless ViteMCP server (stdio) for headed Chrome E2E over a shared CDP endpoint. Never launches headless Chrome. Replaces launch-own-Chrome chrome-devtools-mcp defaults.",
+  "type": "module",
+  "bin": {
+    "devtools-e2e-browser": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@vitemcp/server": "^1.9.7",
+    "playwright-core": "^1.51.0",
+    "zod": "^3.23.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "BSL-1.1"
+}

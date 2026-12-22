@@ -91,7 +91,7 @@ Conversion rules from the OpenCode canonical shape (verified in `mcp.md`):
 Rules:
 
 - Server names allow only letters, digits, `_`, and `-`. Keep the canonical names, including
-  `chrome-devtools-mcp`.
+  `devtools-e2e-browser`.
 - Keep secrets as environment variable names only. Never write secret values to
   `mcp.json`, chat, or logs. Use the existing 0600 environment files.
 - Keep the same `PATH` pin rule for `npx`-based servers as
