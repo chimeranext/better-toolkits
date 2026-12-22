@@ -35,8 +35,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: marketplace.json ↔ plugin.json sync
-        run: python3 .github/scripts/marketplace_versioning.py sync
+      - name: marketplace.json ↔ plugin.json verify
+        run: python3 .github/scripts/marketplace_versioning.py verify
       - name: version bump discipline vs base branch
         run: |
           BASE="${{ github.event.pull_request.base.sha || 'HEAD~1' }}"

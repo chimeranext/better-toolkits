@@ -4,7 +4,7 @@ repos:
     hooks:
       - id: marketplace-version-sync
         name: marketplace.json matches plugin.json versions
-        entry: python3 .github/scripts/marketplace_versioning.py sync
+        entry: python3 .github/scripts/marketplace_versioning.py verify
         language: system
         pass_filenames: false
         always_run: true
