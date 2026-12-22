@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-notion-enrich.py — Enricher for the deep-research pipeline.
+notion-enrich.py — Enricher for the academic-scholar-research pipeline.
 
-Reads a sitemap.yaml (produced by /deep-research) and, for every
+Reads a sitemap.yaml (produced by /academic-scholar-research) and, for every
 external resource, fetches its content using the right tool by `kind`:
 
   youtube  -> yt-dlp --write-subs --skip-download  (transcript)
@@ -84,7 +84,10 @@ def enrich_resource(res, guide_local_path, dry_run=False):
 
     if kind == "youtube":
         # yt-dlp: write subtitles, skip download
-        cmd = ["yt-dlp", "--write-subs", "--skip-download", "--sub-langs", "es,en", "-o", str(out_dir / "yt_%(id)s"), url]
+        cmd = [
+            "yt-dlp", "--write-subs", "--skip-download", "--sub-langs", "es,en",
+            "-o", str(out_dir / "yt_%(id)s"), url,
+        ]
         rc, stdout, stderr = run_tool(cmd, timeout=180)
         if rc != 0:
             return "failed", f"yt-dlp rc={rc}: {stderr.strip()[:200]}"
@@ -147,13 +150,21 @@ def process_guide(guide, out_root, dry_run=False):
         if child.get("kind") == "notion_page" and child.get("local_path"):
             child_lp = Path(child["local_path"])
             child_status = "exists" if child_lp.exists() else "missing"
-            child_results.append({"title": child.get("title"), "local_path": child["local_path"], "status": child_status})
+            child_results.append(
+                {"title": child.get("title"), "local_path": child["local_path"], "status": child_status}
+            )
             # Recurse (children of children)
             if child.get("children"):
                 for gc in child["children"]:
                     if isinstance(gc, dict) and gc.get("local_path"):
                         gc_lp = Path(gc["local_path"])
-                        child_results.append({"title": gc.get("title", gc.get("kind")), "local_path": gc["local_path"], "status": "exists" if gc_lp.exists() else "missing"})
+                        child_results.append(
+                            {
+                                "title": gc.get("title", gc.get("kind")),
+                                "local_path": gc["local_path"],
+                                "status": "exists" if gc_lp.exists() else "missing",
+                            }
+                        )
 
     return {
         "id": guide["id"],

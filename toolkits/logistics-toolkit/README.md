@@ -15,5 +15,4 @@ any "Biblioteca de Guías" database and get a local, versioned, agent-searchable
 - `references/trade-agreements/` — Costa Rica TLCs + certificado de origen
 - `references/inventory/` — WMS vs ERP, forecasting, certifications (SCOR/APICS)
 - `scripts/notion-enrich.py` — enricher (sitemap → manifest.json + .md files)
-- `skills/deep-research/` — shared from `instructional-design-toolkit` (no local crawler)
 - `commands/logistics-import.md` — thin entry
