@@ -18,6 +18,7 @@
         "gwscli",
         "gwscli-shared",
         "local-pr-review",
+        "opencode-search-sessions",
         "requirements-authoring-ieee29148"
       ]
     }
