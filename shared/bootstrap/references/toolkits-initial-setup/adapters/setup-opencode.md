@@ -1,13 +1,13 @@
 # setup-opencode — OpenCode adapter for /toolkits-initial-setup
 
 **Protocol SSOT** for OpenCode stderr + optional npm plugin registration. Invoked by
-`/toolkits-initial-setup` (Claude/Cursor bootstrap) or `npx @chimeranext/better-toolkits setup`
+`/toolkits-initial-setup` (Claude/Cursor bootstrap) or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`
 (headless). Default flow: **audit → install → verify**.
 
 ## CLI entry (no product plugin required)
 
 ```bash
-npx @chimeranext/better-toolkits setup
+curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor
 ```
 
 | Flag | Behavior |
@@ -263,7 +263,7 @@ Report a table:
    secrets only as `{env:}` refs. CLI: `setup install [--slack-client-id <id>]`.
    The 7 workspace-scoped servers use the `-multi-workspace` suffix and local
    ViteMCP runtimes from `shared/mcp/*`; the 5 non-workspace servers keep their
-   plain names (`chrome-devtools-mcp`, `context7`, `deepwiki`, `open-ontologies`, `dart`).
+   plain names (`devtools-e2e-browser`, `context7`, `deepwiki`, `open-ontologies`, `dart`).
    Browser-OAuth servers (when a remote/OAuth variant is configured) still need
    the user's `/mcps` sign-in afterwards; that step is never automatable.
    For Slack specifically, after wiring the server run §8–§10 of
@@ -307,7 +307,7 @@ Report a table:
     `MNM_DISABLE_STDERR_HOOK=1`.
 
 ```bash
-npx @chimeranext/better-toolkits doctor
+node <clone>/shared/bootstrap/cli/bin/better-toolkits.js doctor
 ```
 
 Confirm `opencode plugin list` shows `local.mnm-no-stderr-redirect` loaded,
@@ -369,29 +369,20 @@ audit if `claude` is also detected.
 
 ## Local MCP servers: Node must be on the server's PATH
 
-`npx`-based local servers (e.g. `chrome-devtools-mcp`) fail with a bare
-`Connection closed` when the OpenCode **server process** cannot resolve `node`
-(their binaries use a `#!/usr/bin/env node` shebang; your interactive shell
-PATH from `~/.bashrc` does not apply to the server). Reproduced 2026-09-21:
-manual stdio handshake worked, server log only said `Connection closed`.
-Fix — pin `environment.PATH` on the server entry (no shell expansion in JSON,
-so spell the full value):
+`npx`/`node`-based local servers fail with a bare `Connection closed` when the
+OpenCode **server process** cannot resolve `node` (binaries use a
+`#!/usr/bin/env node` shebang; your interactive shell PATH from `~/.bashrc`
+does not apply to the server). Reproduced 2026-09-21: manual stdio handshake
+worked, server log only said `Connection closed`. Fix — pin
+`environment.PATH` on the server entry (no shell expansion in JSON, so spell
+the full value). `canonicalServers()` already does this for
+`devtools-e2e-browser` and ads.
 
-```json
-{
-  "chrome-devtools": {
-    "type": "local",
-    "command": ["<abs-path>/npx", "-y", "chrome-devtools-mcp@latest"],
-    "environment": {
-      "PATH": "<node-bin-dir>:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    }
-  }
-}
-```
-
-Reference: [chrome-devtools-mcp README](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/README.md)
-(OpenCode snippet), [troubleshooting](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md)
-(WSL section: needs a Linux-side Chrome only when a tool actually launches a browser).
+**E2E browser:** use `devtools-e2e-browser` (ViteMCP). Attach to a **headed**
+Chrome via `BROWSER_CDP_URL` (default `http://127.0.0.1:9222`). Start Chrome
+with `shared/mcp/devtools-e2e-browser/scripts/chrome-cdp-up.sh` before dogfood.
+Headless is forbidden. Do not register a second browser MCP that launches its
+own Chrome in the same session.
 
 ## Canonical MCP set (SSOT — do not invent other lists)
 
@@ -409,7 +400,7 @@ replica (generated/merged by `setup install`), not the source of truth.
 | `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
 | `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
 | `ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
-| `chrome-devtools-mcp` | local (external runtime) | `npx -y chrome-devtools-mcp@latest` (abs npx path) + `environment.PATH` with node bin dir | none |
+| `devtools-e2e-browser` | local (ViteMCP) | `node shared/mcp/devtools-e2e-browser/server.js` + `BROWSER_CDP_URL` via `{env:}` | none (headed Chrome CDP singleton) |
 | `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |
 | `deepwiki` | remote (external) | `https://mcp.deepwiki.com/mcp` | none for public repos (private repos use Devin endpoint + env key) |
 | `open-ontologies` | local (external runtime) | `~/.local/bin/open-ontologies serve` | none |
@@ -417,14 +408,15 @@ replica (generated/merged by `setup install`), not the source of truth.
 
 Rules:
 - Multi-workspace servers keep the `-multi-workspace` suffix; the 5 non-workspace servers keep their plain names.
-- Server key must be exactly `chrome-devtools-mcp` (never shortened).
+- Server key must be exactly `devtools-e2e-browser` (never shortened; not `multi-workspace`).
+- `devtools-e2e-browser` is headed-only. Never headless. One browser MCP per E2E session.
 - Secrets only via `{env:VAR}` + 0600 env files (`/secret-input` → `/secret-use` → `/secret-clear`); never in clear JSON, chat, or logs.
 - Remote-without-key is acceptable where the vendor allows anonymous limits (context7); do not invent API keys.
 
 ## Deprecated command
 
 **`/make-no-mistakes:opencode-setup` was removed** — use this adapter via
-`/toolkits-initial-setup` or `npx @chimeranext/better-toolkits setup`.
+`/toolkits-initial-setup` or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`.
 
 ## Related
 

@@ -1,0 +1,21 @@
+{
+  "name": "iot-toolkit",
+  "version": "0.1.0",
+  "description": "IoT and mechatronics toolkit (sandbox-first): balenaCloud fleet provisioning plans, balenaEtcher desktop flashing plans, MQTT design for constrained devices, and Node-RED flow review. balenaCloud (fleet SaaS), balenaOS (embedded OS), and balenaEtcher (desktop app) are three distinct tools and are never conflated. No provisioning or flashing is claimed unless executed and read back.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "embedded-protocol-mqtt",
+        "etcher-flash-image",
+        "iot-flow-nodered",
+        "iot-provision-balena"
+      ]
+    }
+  ]
+}

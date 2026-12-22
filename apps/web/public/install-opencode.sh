@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
 
 mkdir -p "${MCP_DEST}"
 
@@ -118,6 +118,11 @@ servers.setdefault("stitch-multi-workspace", {
 servers.setdefault("google-multi-workspace", {
     "type": "local", "pool": true,
     "command": ["node", dest + "/google-workspace-apps/server.js"],
+})
+servers.setdefault("devtools-e2e-browser", {
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/devtools-e2e-browser/server.js"],
+    "environment": {"BROWSER_CDP_URL": "{env:BROWSER_CDP_URL}"},
 })
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)

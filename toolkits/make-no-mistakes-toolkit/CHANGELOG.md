@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Practice note: https://kiro.dev/docs/specs/best-practices/
 
 ### Changed
+- **`/ready-to-review-mergeable` default branch gate:** before opening a draft PR and before leaving the PR Ready, the command reads both `defaultBranchRef` and `origin/HEAD`. It never assumes `main`. A missing source or a mismatch stops the command.
+- **`/secret-input` Linux display backends:** `secret-store.sh` detects Wayland vs X11. Zenity tries the default GTK renderer first (X11 and healthy Wayland). If GTK4 fails with Gdk Error 71 / dmabuf / EGL, it retries `GSK_RENDERER=cairo`. The command reports the real zenity error instead of treating the crash as a cancel.
 - **CvC + PRDS:** English commit/PR prose passes ASD-STE100 via
   `shared/references/asd-ste100/scripts/prose_gate.py` (pre-commit
   `asd-ste100-commit-prose`; PRDS `detect.py` after section checks).
