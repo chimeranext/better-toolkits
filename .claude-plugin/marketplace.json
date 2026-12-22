@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "better-toolkits-bootstrap",
-      "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: npx @chimeranext/better-toolkits setup.",
-      "version": "0.3.8",
+      "description": "Install first \u2014 bootstrap marketplace and harness wiring via /toolkits-initial-setup (HITL). OpenCode: curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor.",
+      "version": "0.3.10",
       "source": "./shared/bootstrap",
       "category": "workflow",
       "keywords": [
@@ -28,7 +28,7 @@
     {
       "name": "make-no-mistakes",
       "description": "The disciplined dev lifecycle \u2014 implement issues, review PRs, sync releases, test E2E, manage sessions, stash secrets, and enforce manifest-driven tool-call hooks. Includes /evaluate-agent-skills (NVIDIA SkillSpector/SkillEvaluator wrappers). OpenCode stderr: better-toolkits-bootstrap /toolkits-initial-setup.",
-      "version": "2.0.3",
+      "version": "2.0.7",
       "source": "./toolkits/make-no-mistakes-toolkit",
       "category": "workflow",
       "keywords": [
@@ -201,7 +201,7 @@
     {
       "name": "fractional-cto-toolkit",
       "description": "Operational toolkit for freelance and fractional CTOs \u2014 contracts, project-takeover SOPs, process-engineering + requirements-first pipelines, ops playbook/runbook authoring, clean-code standards (DSMS/IFS/CPS/PRDS/BrS/QT4L), and multi-harness PRDS pre-push hooks.",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "source": "./toolkits/fractional-cto-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -433,7 +433,7 @@
     {
       "name": "logistics-toolkit",
       "description": "Supply chain / import toolkit for LATAM \u2014 procurement (P2P, SRM, Kraljic), customs regimes, import documents, INCOTERMS 2020, free trade agreements, and inventory management. Notion-agnostic ingestion.",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "source": "./toolkits/logistics-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -458,7 +458,7 @@
     {
       "name": "schematics-pcb-design-toolkit",
       "description": "Schematic capture and PCB layout toolkit for hardware/IoT startups \u2014 KiCad project structure, design rules, layout guidelines, ERC/DRC, manufacturing outputs, and netlist diff.",
-      "version": "0.2.2",
+      "version": "0.2.4",
       "source": "./toolkits/schematics-pcb-design-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -483,7 +483,7 @@
     {
       "name": "revenue-growth-toolkit",
       "description": "Revenue growth toolkit \u2014 AAARRR funnel/flywheel strategy over multi-network paid-media execution (shared MCP; Meta via Ads CLI), PostHog analytics, Python metrics.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": "./toolkits/revenue-growth-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",
@@ -702,6 +702,204 @@
         "reliability",
         "security",
         "sustainability"
+      ]
+    },
+    {
+      "name": "content-creator-toolkit",
+      "description": "Recorded/post content production: creative ideation, animation reels without footage, clipping long recordings to verticals, video editing, and photo editing as operator/protocol skills over external tools.",
+      "version": "0.1.2",
+      "source": "./toolkits/content-creator-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "content-creator",
+        "video-editing",
+        "photo-editing",
+        "animation",
+        "shorts",
+        "reels",
+        "clipping",
+        "ideation",
+        "filmcraft",
+        "photocraft",
+        "clipmint",
+        "hyperframes",
+        "claude-code",
+        "claude-code-plugin"
+      ]
+    },
+    {
+      "name": "streamer-vtuber-toolkit",
+      "description": "Streamer / VTuber toolkit \u2014 produce live: rig a Live2D model from an illustration, manage Live2D models with a CLI harness, design OBS scenes via MCP, plan a livestream, and produce VTuber shows.",
+      "version": "0.1.0",
+      "source": "./toolkits/streamer-vtuber-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "streamer",
+        "vtuber",
+        "live2d",
+        "obs",
+        "livestream",
+        "moc3",
+        "vtube-studio",
+        "scene-design",
+        "broadcast",
+        "avatar"
+      ]
+    },
+    {
+      "name": "foodtech-toolkit",
+      "description": "Food production copilot toolkit (referential only, never autonomous execution): hydroponics nutrient management, phytopathology diagnosis support, fertilizer blend formulation support, horticultural lighting design, and greenhouse laboratory operation checklists. Every protocol separates bot preparation (checklists, calculations, drafts) from acts that require a named human professional in planta, and closes with professional sign-off.",
+      "version": "0.1.0",
+      "source": "./toolkits/foodtech-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "foodtech",
+        "hydroponics",
+        "greenhouse",
+        "controlled-environment-agriculture",
+        "cea",
+        "phytopathology",
+        "crop-diagnosis",
+        "fertilizer",
+        "nutrient-solution",
+        "substrates",
+        "horticultural-lighting",
+        "copilot"
+      ]
+    },
+    {
+      "name": "iot-toolkit",
+      "description": "IoT and mechatronics toolkit for sandbox-first fleet, imaging, protocol, and flow work: plan balenaCloud fleet provisioning and balenaOS device rollout (fleet SaaS), plan balenaEtcher desktop image flashing to USB/SD (workstation app, like Rufus), design MQTT topics for constrained devices (ESP32, Arduino, Raspberry Pi classes), and review or build Node-RED flows (JavaScript and Bash nodes). Three distinct things stay separate: balenaCloud is a fleet SaaS, balenaOS is an embedded OS, and balenaEtcher is a desktop flashing app. No skill claims provisioning or flashing that was not executed and read back.",
+      "version": "0.1.0",
+      "source": "./toolkits/iot-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "iot",
+        "mechatronics",
+        "balena",
+        "balenacloud",
+        "balenaos",
+        "balenaetcher",
+        "etcher",
+        "fleet",
+        "provisioning",
+        "mqtt",
+        "node-red",
+        "nodered",
+        "embedded",
+        "esp32",
+        "arduino",
+        "raspberry-pi",
+        "circuitpython",
+        "claude-code",
+        "claude-code-plugin"
+      ]
+    },
+    {
+      "name": "saas-ops-toolkit",
+      "description": "SaaS tool operation toolkit: ClickUp tasks, Airtable bases, Calendly meetings, Typeform forms, ActiveCampaign campaigns, NoCRM pipeline records. Tool operation only; strategy stays in revenue-growth-toolkit.",
+      "version": "0.1.0",
+      "source": "./toolkits/saas-ops-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "saas-ops",
+        "clickup",
+        "airtable",
+        "calendly",
+        "typeform",
+        "activecampaign",
+        "nocrm",
+        "crm",
+        "tasks",
+        "forms",
+        "campaigns",
+        "scheduling"
+      ]
+    },
+    {
+      "name": "software-frameworks-toolkit",
+      "description": "Programming-framework toolkit: how to build and deploy on Node (API and serverless), React Native, .NET (API and MAUI frontend), and Webflow, against the language convention records ([COD] typescript/csharp) and the infrastructure baselines ([INF]). Frameworks here are programming stacks, never cloud providers: aws-*/azure-*/google-* skills belong exclusively to well-architected-frameworks-toolkit.",
+      "version": "0.1.0",
+      "source": "./toolkits/software-frameworks-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "node",
+        "typescript",
+        "serverless",
+        "react-native",
+        "dotnet",
+        "csharp",
+        "maui",
+        "webflow",
+        "api",
+        "build",
+        "deploy"
+      ]
+    },
+    {
+      "name": "business-ops-toolkit",
+      "description": "Bounded FIN and HR operations: spreadsheet financial models, accounts payable/receivable preparation, candidate screening support, onboarding checklists, and contract registries. No real payments, payroll, or hires; every legal or financial effect requires declared human sign-off.",
+      "version": "0.1.0",
+      "source": "./toolkits/business-ops-toolkit",
+      "author": {
+        "name": "Luis Andres Pena Castillo",
+        "url": "https://github.com/lapc506"
+      },
+      "homepage": "https://toolkits.chimeranext.dev",
+      "repository": "https://github.com/chimeranext/better-toolkits",
+      "license": "BSL-1.1",
+      "category": "productivity",
+      "keywords": [
+        "finance",
+        "hr",
+        "operations",
+        "spreadsheet",
+        "accounts-payable",
+        "accounts-receivable",
+        "onboarding",
+        "contracts"
       ]
     }
   ]

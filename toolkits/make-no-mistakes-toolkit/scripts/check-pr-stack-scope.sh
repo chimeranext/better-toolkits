@@ -7,6 +7,8 @@
 # Exit 2: usage/tooling error (caller may treat as fail-open for best-effort hooks).
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 usage() {
   cat <<'USAGE'
 usage: check-pr-stack-scope.sh [--repo OWNER/REPO] [--head BRANCH] [--base BASE] [--pr NUMBER]
@@ -16,7 +18,7 @@ USAGE
 
 REPO=""
 HEAD_BRANCH=""
-BASE_BRANCH="main"
+BASE_BRANCH=""
 PR_NUMBER=""
 
 while [ $# -gt 0 ]; do
@@ -45,6 +47,18 @@ if [ -z "$REPO" ]; then
   echo "cannot resolve repo (pass --repo OWNER/REPO)"
   exit 2
 fi
+if [ -z "$BASE_BRANCH" ]; then
+  BASE_BRANCH="$(bash "$SCRIPT_DIR/detect-repo-default-branch.sh" --repo "$REPO")"
+fi
+
+TRUNK_BRANCH="$(gh repo view "$REPO" --json defaultBranchRef -q .defaultBranchRef.name || true)"
+if [ -z "$TRUNK_BRANCH" ]; then
+  TRUNK_BRANCH="main"
+fi
+if [ "$HEAD_BRANCH" = "$BASE_BRANCH" ] || [ "$HEAD_BRANCH" = "$TRUNK_BRANCH" ]; then
+  echo "not applicable (checked-out branch is the base branch)"
+  exit 0
+fi
 
 CURRENT_BASE="$BASE_BRANCH"
 if [ -z "$PR_NUMBER" ]; then
@@ -61,6 +75,25 @@ HEAD_SHA="$(git rev-parse --verify "${HEAD_BRANCH}^{commit}" || git rev-parse --
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 gh pr list --repo "$REPO" --state open --limit 200 --json number,headRefName,baseRefName,url 1>"$TMP"
+
+base_of() {
+  jq -r --arg h "$1" 'map(select(.headRefName == $h)) | .[0].baseRefName // empty' "$TMP"
+}
+
+# Walk the declared stack map (headRefName -> baseRefName) from a start branch.
+# True when target appears in the chain (inclusive of start), stopping at trunk.
+chain_contains() {
+  local target="$2" cur="$1" seen="" depth=0
+  while [ -n "$cur" ] && [ "$depth" -lt 100 ]; do
+    if [ "$cur" = "$target" ]; then return 0; fi
+    if [ "$cur" = "$TRUNK_BRANCH" ] || [ "$cur" = "$BASE_BRANCH" ]; then break; fi
+    case ":${seen}:" in *":${cur}:"*) break ;; esac
+    seen="${seen:+${seen}:}${cur}"
+    cur="$(base_of "$cur")"
+    depth=$((depth+1))
+  done
+  return 1
+}
 
 violations=0
 while IFS= read -r row; do
@@ -79,6 +112,14 @@ while IFS= read -r row; do
   fi
   if [ "$other_base" = "$HEAD_BRANCH" ]; then
     echo "OK: declared stack (PR #${n} stacks on this branch: ${url})"
+    continue
+  fi
+  if chain_contains "$CURRENT_BASE" "$other_head"; then
+    echo "OK: declared stack (PR #${n} ${other_head} is a declared ancestor in the stack chain: ${url})"
+    continue
+  fi
+  if chain_contains "$other_base" "$HEAD_BRANCH"; then
+    echo "OK: declared stack (PR #${n} ${other_head} is a declared descendant in the stack chain: ${url})"
     continue
   fi
 
