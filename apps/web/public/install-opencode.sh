@@ -187,6 +187,47 @@ for server in ${MCP_SERVERS}; do
 	fi
 done
 
+# 6b. LLM provider registry (non-secret). Secrets live in ~/.agents/secrets.env.
+mkdir -p "${HOME}/.agents"
+chmod 700 "${HOME}/.agents"
+LLM_PROVIDERS_TOML="${HOME}/.agents/llm-providers.toml"
+if [ ! -f "${LLM_PROVIDERS_TOML}" ]; then
+	cat > "${LLM_PROVIDERS_TOML}" <<'TOML'
+# Non-secret LLM provider registry.
+# Secrets live only in the file named by [secrets].env_path (mode 0600).
+# This file MUST NOT contain secret values.
+
+[secrets]
+env_path = "~/.agents/secrets.env"
+
+[models]
+
+[[models.ranking]]
+provider = "cheaperinference"
+model = "deepseek-v4.1-flash-1214"
+
+[[models.ranking]]
+provider = "nim"
+model = "nvidia/nemotron-3-super-49b-v1"
+
+[models.providers.cheaperinference]
+base_url = "https://api.cheaperinference.com/v1"
+api_key_env = "CHEAPERINFERENCE_API_KEY"
+
+[models.providers.nim]
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+
+[models.providers.omniroute]
+base_url = "http://127.0.0.1:20128/v1"
+api_key_env = "OMNIROUTE_API_KEY"
+TOML
+	chmod 644 "${LLM_PROVIDERS_TOML}"
+	echo "[opencode] llm-providers.toml created at ${LLM_PROVIDERS_TOML}"
+else
+	echo "[opencode] llm-providers.toml already exists"
+fi
+
 # 7. Register the MCP servers in the global opencode.json (idempotent).
 if [ -f "${CONFIG}" ]; then
 	python3 - "${CONFIG}" "${MCP_DEST}" <<'PY'
@@ -243,6 +284,33 @@ if os.path.isfile(dest + "/devtools-e2e-browser/server.js"):
         "command": ["node", dest + "/devtools-e2e-browser/server.js"],
         "environment": {"BROWSER_CDP_URL": "{env:BROWSER_CDP_URL}"},
     })
+# LLM provider integration (OpenAI-compatible). Secrets stay in ~/.agents/secrets.env.
+providers = doc.setdefault("providers", {})
+providers.setdefault("cheaperinference", {
+    "name": "Cheaper Inference",
+    "env": ["CHEAPERINFERENCE_API_KEY"],
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {"baseURL": "https://api.cheaperinference.com/v1"},
+    "models": {
+        "beam-contributor": {"name": "Beam Contributor (free)"},
+        "flint-v1.1": {"name": "Flint v1.1 (free)"},
+        "glyph-cluster": {"name": "Glyph Cluster (free)"},
+        "nemotron-3.5-lightning-free": {"name": "Nemotron 3.5 Lightning (free)"},
+        "raven-1": {"name": "Raven 1 (free)"},
+        "s3-pro-free": {"name": "S3 Pro (free)"},
+        "deepseek-v4.1-flash-1214": {"name": "DeepSeek V4.1 Flash"}
+    }
+})
+providers.setdefault("omniroute", {
+    "name": "OmniRoute (local gateway)",
+    "env": ["OMNIROUTE_API_KEY"],
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {"baseURL": "http://127.0.0.1:20128/v1"},
+    "models": {
+        "cheaperinference/beam-contributor": {"name": "CI Beam via OmniRoute (free)"},
+        "cheaperinference/nemotron-3.5-lightning-free": {"name": "CI Nemotron Lightning via OmniRoute (free)"}
+    }
+})
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
