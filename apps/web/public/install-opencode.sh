@@ -3,7 +3,8 @@
 # One-liner: curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash
 # What it does: adds the HTTP skills catalog to ~/.config/opencode/opencode.json,
 # installs the hooks (stderr / bilingual / code-smells) and the Better agent
-# profile (agents/better.md), then installs and registers the MCP servers.
+# profile (agents/better.md), installs the Wrangler CLI, then installs and
+# registers the MCP servers (including devtools-e2e-browser).
 set -euo pipefail
 
 CONFIG_DIR="${OPENCODE_CONFIG_DIR:-${HOME}/.config/opencode}"
@@ -61,9 +62,32 @@ else
 	echo "[opencode] WARN: failed to install better agent profile"
 fi
 
-# 4. Install the better-toolkits MCP servers globally (repo-independent).
+# 4. Wrangler CLI: install for the current user when missing. The install is
+# user-local (no sudo, no root-owned global prefix): npm stores the package
+# under the better-toolkits data dir and ~/.local/bin/wrangler links to it.
+WRANGLER_PREFIX="${HOME}/.local/share/better-toolkits/wrangler-app"
+if [ -n "$(command -v wrangler)" ]; then
+	echo "[opencode] wrangler already installed: $(wrangler --version)"
+elif [ -n "$(command -v npm)" ]; then
+	mkdir -p "${HOME}/.local/bin" "${WRANGLER_PREFIX}"
+	if npm install -g --prefix "${WRANGLER_PREFIX}" wrangler@latest --no-audit --no-fund --silent && [ -x "${WRANGLER_PREFIX}/bin/wrangler" ]; then
+		ln -sf "${WRANGLER_PREFIX}/bin/wrangler" "${HOME}/.local/bin/wrangler"
+		echo "[opencode] wrangler installed at ${HOME}/.local/bin/wrangler"
+	elif npm install --prefix "${WRANGLER_PREFIX}" wrangler@latest --no-audit --no-fund --silent && [ -x "${WRANGLER_PREFIX}/node_modules/.bin/wrangler" ]; then
+		ln -sf "${WRANGLER_PREFIX}/node_modules/.bin/wrangler" "${HOME}/.local/bin/wrangler"
+		echo "[opencode] wrangler installed at ${HOME}/.local/bin/wrangler"
+	else
+		echo "[opencode] WARN: failed to install wrangler CLI"
+	fi
+else
+	echo "[opencode] WARN: npm not found; wrangler CLI not installed"
+fi
+
+# 5. Install the better-toolkits MCP servers globally (repo-independent).
 # Each server ships as an asset on the site; we copy it to a fixed global path
-# and run `npm ci` so it works without a clone.
+# and run `npm ci` so it works without a clone. Exception: devtools-e2e-browser
+# has no published site tarball yet, so the loop installs it from the shared
+# source tree (local clone or sparse fetch) instead of the site asset.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
 MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
@@ -75,6 +99,39 @@ for server in ${MCP_SERVERS}; do
 	if [ -d "${dest}/node_modules" ] && [ -f "${dest}/package.json" ]; then
 		echo "[opencode] MCP ${server} already installed at ${dest}"
 		continue
+	fi
+	# devtools-e2e-browser: the site tarball asset is not published yet, so
+	# install from the shared source instead. Inside a clone, copy the local
+	# source tree. Outside a clone, sparse-fetch only that directory.
+	if [ "${server}" = "devtools-e2e-browser" ]; then
+		src_dir=""
+		devtools_tmp=""
+		if [ -f "shared/mcp/devtools-e2e-browser/server.js" ]; then
+			src_dir="shared/mcp/devtools-e2e-browser"
+		elif [ -n "$(command -v git)" ]; then
+			devtools_tmp="$(mktemp -d)"
+			if git clone --depth 1 --filter=blob:none --sparse --branch dev https://github.com/chimeranext/better-toolkits.git "${devtools_tmp}/repo" && git -C "${devtools_tmp}/repo" sparse-checkout set shared/mcp/devtools-e2e-browser && [ -f "${devtools_tmp}/repo/shared/mcp/devtools-e2e-browser/server.js" ]; then
+				src_dir="${devtools_tmp}/repo/shared/mcp/devtools-e2e-browser"
+			else
+				echo "[opencode] WARN: could not fetch devtools-e2e-browser source from GitHub"
+			fi
+		fi
+		if [ -n "${src_dir}" ]; then
+			echo "[opencode] installing MCP server: ${server} (from shared source)"
+			mkdir -p "${dest}"
+			cp -r "${src_dir}/." "${dest}/"
+			if [ -f "${dest}/package.json" ]; then
+				( cd "${dest}" && npm ci --no-audit --no-fund --silent )
+			fi
+			echo "[opencode] MCP ${server} installed at ${dest}"
+			if [ -n "${devtools_tmp}" ]; then
+				rm -rf "${devtools_tmp}"
+			fi
+			continue
+		fi
+		if [ -n "${devtools_tmp}" ]; then
+			rm -rf "${devtools_tmp}"
+		fi
 	fi
 	echo "[opencode] installing MCP server: ${server}"
 	mkdir -p "${dest}"
@@ -90,7 +147,7 @@ for server in ${MCP_SERVERS}; do
 	fi
 done
 
-# 5. Register the MCP servers in the global opencode.json (idempotent).
+# 6. Register the MCP servers in the global opencode.json (idempotent).
 if [ -f "${CONFIG}" ]; then
 	python3 - "${CONFIG}" "${MCP_DEST}" <<'PY'
 import json, os, sys
