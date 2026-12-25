@@ -173,10 +173,10 @@ OpenSpec pipeline — never implemented directly on a working branch:
 3. **Apply through `/opsx:apply`** → implement with discipline → `/dogfood` as the
    proof gate → `/ready-to-review-mergeable`.
 4. Land only through an approved PR (HITL). No direct merges, no bypasses.
-5. **Sync living specs after ship** — run
-   `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>`.
-   It applies the delta into `openspec/specs/` and moves the change to the
-   archive in the same step. Never suggest archiving as a separate manual step.
+5. **Update living specs directly** — edit `openspec/specs/` files in the
+   change PR. No delta specs, no archive step. Legacy deltas are applied by
+   `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>`,
+   which never archives and never moves the change folder.
 
 ### Draft PR discipline (mandatory)
 

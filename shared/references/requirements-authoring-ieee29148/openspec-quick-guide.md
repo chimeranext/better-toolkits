@@ -19,7 +19,6 @@ Issue Linear  (brief formato Bilingual Layer + taxonomía Type/Size/Strategy)
    ▼
 /opsx-explore  →  /opsx-propose  →  revisión humana (HITL)
    →  /opsx-apply  →  PR vinculado al issue  →  /opsx-sync (opcional)
-   →  /opsx-archive  (SOLO con OK humano)
 ```
 
 ## Derivación especificación → OpenSpec
@@ -56,7 +55,7 @@ Después de crear el **issue nuevo en Linear** (con el formato Bilingual Layer, 
 | 4 | `/opsx-apply` | Implementa el cambio aprobado (código en satélites/worktrees) | — |
 | 5 | `gh pr create` | Nuevo PR vinculado al issue de Linear (`Fixes HAB-N`/`CLN-N`...) | — |
 | 6 | `/opsx-sync` | Opcional — reconcilia specs/pendientes con lo entregado | — |
-| 7 | `/opsx-archive` | Archiva el cambio (merge specs → `specs/`, mover a `changes/archive/`) | **SOLO con OK humano** |
+| 7 | — | Editar living specs directamente en `openspec/specs/` dentro del mismo PR; sin deltas ni archivo | — |
 
 HITL doctrine del monorepo: tras producir un plan cuya acción natural muta estado
 compartido (merge, create-PR-mediado, archive, status → Done), **preguntar y esperar**.
@@ -85,6 +84,6 @@ Setup con asistente: pegar el prompt de instalación de
 1. **Invertir la cadena** — escribir OpenSpec y "sacarle" una especificación a posteriori. La especificación es
    primero; OpenSpec se deriva.
 2. **/opsx-propose → /opsx-apply sin HITL** — el humano aprueba el plan antes de código.
-3. **/opsx-archive sin OK** — archivar es mutación de estado compartido; requiere OK humano.
+3. **Archivar sin OK** — no existe paso de archivo; las living specs se editan en el mismo PR y todo merge requiere OK humano.
 4. **Issues con brief débil** — sin Bilingual Layer y/o sin Type/Size/Strategy.
 5. **Derivación selectiva** — requisitos de la especificación que no aparecen en specs derivadas.

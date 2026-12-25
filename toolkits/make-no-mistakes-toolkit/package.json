@@ -76,10 +76,8 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "apply",
-        "archive",
         "audit-engine",
         "brainstorming-visual-companion",
-        "bulk-archive",
         "ci-checks-audit",
         "ci-checks-setup",
         "ci-checks-verify",

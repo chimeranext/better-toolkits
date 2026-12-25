@@ -8,21 +8,21 @@ Adheres to the official OpenSpec OPSX workflow (`docs/opsx.md` in `Fission-AI/Op
 
 # /opsx:sync $ARGUMENTS
 
-**Merge delta specs into main specs (optional).** Merges the current change's delta specs into `openspec/specs/` **without archiving** — the change stays active. Applies the whole delta: a `## REMOVED` requirement is deleted from the main spec, a renamed one is retitled in place, and content the delta doesn't mention is left untouched.
+**Apply legacy delta specs into living specs (optional).** New work edits `openspec/specs/` directly and creates no deltas. For a legacy change that still carries deltas, this command applies them into `openspec/specs/` **without archiving** — the change stays in place. Applies the whole delta: a `## REMOVED` requirement is deleted from the main spec, a renamed one is retitled in place, and content the delta doesn't mention is left untouched.
 
-**Exit means:** main specs reflect the change's delta. The change remains active (not archived).
+**Exit means:** living specs reflect the change. There is no archive step; the change folder is never moved.
 
 ---
 
 ## §1 When to sync
 
-- Reach for sync when you want main specs updated before archiving, when a parallel change needs to build on specs this one just added, or when you want to review the merged main spec before archiving.
-- Syncing is optional — `/opsx:archive` prompts you to sync first if you haven't.
+- Reach for sync when a legacy change still carries delta specs, or when a parallel change needs to build on living specs this one just updated.
+- Syncing living specs is part of the change PR itself; there is no archive command.
 
 ## §2 Apply the delta
 
 - Merge the delta into `openspec/specs/` per the rules above (add/remove/retitle, leave unrelated content untouched).
-- Do not archive; the change stays active.
+- Do not archive; there is no archive step in this workflow. Never move the change folder.
 
 ---
 
