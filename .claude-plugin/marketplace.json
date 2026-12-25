@@ -158,7 +158,7 @@
     {
       "name": "app-gtm-release",
       "description": "Multi-platform app go-to-market and release toolkit \u2014 ship Flutter, Kotlin Multiplatform, .NET MAUI, Swift, and PWAs to Google Play, App Store, Microsoft Store, Snap Store, Flathub, and alternative channels. Three-tier command architecture: ship-advisor (strategy), per-framework ship-X commands (execution, including /ship-flatpak), ship-everywhere (mass publish). v2.4 adds /ship-flatpak + flatpak-build; v2.3 added gtm-fit (SLIP, MVS, organic presence).",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "source": "./toolkits/app-gtm-release-toolkit",
       "category": "productivity",
       "keywords": [
@@ -260,7 +260,7 @@
     {
       "name": "startup-lifecycle-toolkit",
       "description": "Complete guide to the founder journey from zero money to raising venture capital. Covers savings, offshore entity formation (Delaware PBC, Wyoming LLC), fundraising (SAFE notes, cap table, investor matching, demo prep, financial modeling), vesting (4-year + 1-year cliff, acceleration), co-founder matching, advisor matching, B Corp certification, Cayman Sandwich structure, and converting LATAM entities to wholly owned subsidiaries. For founders with no experience in the US ecosystem. FREE.",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "source": "./toolkits/startup-lifecycle-toolkit",
       "author": {
         "name": "Luis Andres Pena Castillo",

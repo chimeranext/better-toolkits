@@ -224,3 +224,39 @@
   dogfood-last-ran: null
   dogfood-result: never
   evidence: null
+
+- skill: gtm-find-design-partners
+  toolkit: app-gtm-release-toolkit
+  state: unknown
+  host: n/a
+  reachable_from_linux: true
+  data-last-checked: 2026-12-24
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: toolkits/app-gtm-release-toolkit/skills/gtm-find-design-partners/SKILL.md
+
+- skill: fund-design-round
+  toolkit: startup-lifecycle-toolkit
+  state: unknown
+  host: n/a
+  reachable_from_linux: true
+  data-last-checked: 2026-12-24
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: toolkits/startup-lifecycle-toolkit/skills/fund-design-round/SKILL.md
+
+- skill: fund-package-data-room
+  toolkit: startup-lifecycle-toolkit
+  state: unknown
+  host: n/a
+  reachable_from_linux: true
+  data-last-checked: 2026-12-24
+  smoke-last-ran: null
+  smoke-result: never
+  dogfood-last-ran: null
+  dogfood-result: never
+  evidence: toolkits/startup-lifecycle-toolkit/skills/fund-package-data-room/SKILL.md
