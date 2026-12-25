@@ -3,8 +3,9 @@
 # One-liner: curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash
 # What it does: adds the HTTP skills catalog to ~/.config/opencode/opencode.json,
 # installs the hooks (stderr / bilingual / code-smells) and the Better agent
-# profile (agents/better.md), installs the Wrangler CLI, then installs and
-# registers the MCP servers (including devtools-e2e-browser).
+# profile (agents/better.md), creates empty credential file skeletons (no
+# secret values), installs the Wrangler CLI, then installs and registers
+# the MCP servers (including devtools-e2e-browser).
 set -euo pipefail
 
 CONFIG_DIR="${OPENCODE_CONFIG_DIR:-${HOME}/.config/opencode}"
@@ -62,7 +63,46 @@ else
 	echo "[opencode] WARN: failed to install better agent profile"
 fi
 
-# 4. Wrangler CLI: install for the current user when missing. The install is
+# 4. Credential skeletons: create empty credential files (comments only, no
+# values) when absent, mode 0600. Existing files are never overwritten and
+# this step never writes a secret value; fill your own tokens in your own
+# terminal (see the per-service paths in the Better agent profile). Also
+# source secrets.env from existing shell rc files, mirroring the CLI setup
+# shell-env step; rc files are never created here.
+SECRETS_ENV="${HOME}/.agents/secrets.env"
+create_credential_skeleton() {
+	skeleton_path="$1"
+	skeleton_note="$2"
+	if [ -e "${skeleton_path}" ]; then
+		echo "[opencode] credential file already exists (left untouched): ${skeleton_path}"
+	else
+		mkdir -p "$(dirname "${skeleton_path}")"
+		printf '# %s\n# Fill in your own values in your terminal. This installer never writes secrets.\n' "${skeleton_note}" >"${skeleton_path}"
+		chmod 600 "${skeleton_path}"
+		echo "[opencode] credential skeleton created: ${skeleton_path}"
+	fi
+}
+create_credential_skeleton "${SECRETS_ENV}" "Shell env for OpenCode MCP {env:} secrets. One KEY=value per line."
+create_credential_skeleton "${HOME}/.config/linear/credentials.toml" "Linear multi-workspace. One alias per workspace, plus default."
+create_credential_skeleton "${HOME}/.config/slack/tokens.toml" "Slack multi-workspace. One alias per workspace, plus default."
+create_credential_skeleton "${HOME}/.config/notion/credentials.toml" "Notion multi-workspace. One alias per workspace, plus default."
+create_credential_skeleton "${HOME}/.config/posthog/credentials.toml" "PostHog multi-workspace. Alias, alias_host and alias_project_id per workspace."
+create_credential_skeleton "${HOME}/.config/stitch/credentials.toml" "Stitch multi-workspace. Alias GCP project and project id per workspace. Tokens are minted per call."
+create_credential_skeleton "${HOME}/.config/ads/credentials.toml" "Ads multi-network. One startup bundle per alias. Per-call credentials win over this file."
+create_credential_skeleton "${HOME}/.config/google-workspace/remotes.toml" "Google Drive alias map only. Secrets stay in the rclone config, never here."
+SECRETS_LINE="[ -f \"${SECRETS_ENV}\" ] && source \"${SECRETS_ENV}\""
+for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+	if [ -f "${rc}" ]; then
+		if grep -qxF "${SECRETS_LINE}" "${rc}"; then
+			echo "[opencode] secrets.env already sourced in ${rc}"
+		else
+			printf '\n# OpenCode MCP secrets (ver better-toolkits: opencode-mcp-config)\n%s\n' "${SECRETS_LINE}" >>"${rc}"
+			echo "[opencode] secrets.env sourced from ${rc}"
+		fi
+	fi
+done
+
+# 5. Wrangler CLI: install for the current user when missing. The install is
 # user-local (no sudo, no root-owned global prefix): npm stores the package
 # under the better-toolkits data dir and ~/.local/bin/wrangler links to it.
 WRANGLER_PREFIX="${HOME}/.local/share/better-toolkits/wrangler-app"
@@ -83,7 +123,7 @@ else
 	echo "[opencode] WARN: npm not found; wrangler CLI not installed"
 fi
 
-# 5. Install the better-toolkits MCP servers globally (repo-independent).
+# 6. Install the better-toolkits MCP servers globally (repo-independent).
 # Each server ships as an asset on the site; we copy it to a fixed global path
 # and run `npm ci` so it works without a clone. Exception: devtools-e2e-browser
 # has no published site tarball yet, so the loop installs it from the shared
@@ -147,7 +187,7 @@ for server in ${MCP_SERVERS}; do
 	fi
 done
 
-# 6. Register the MCP servers in the global opencode.json (idempotent).
+# 7. Register the MCP servers in the global opencode.json (idempotent).
 if [ -f "${CONFIG}" ]; then
 	python3 - "${CONFIG}" "${MCP_DEST}" <<'PY'
 import json, os, sys
