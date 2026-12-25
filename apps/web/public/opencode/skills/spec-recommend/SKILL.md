@@ -124,7 +124,7 @@ For each SRD task (or group of related tasks):
    Verify `openspec init` ran in the target repo (`openspec/config.yaml` exists with
    an explicit `schema:`); if missing, STOP and run `openspec init` first. Check
    profiles with `openspec schemas --json`. Default `core` profile: `/opsx:propose`
-   (plan) → `/opsx:apply` (implement) → `/opsx:sync` (optional) → `/opsx:archive`.
+   (plan) → `/opsx:apply` (implement) → `/opsx:sync` (optional; living specs updated directly).
    Expanded profile adds `/opsx:new`, `/opsx:continue`, `/opsx:ff`, `/opsx:verify`.
    NEVER use legacy `/openspec:proposal`, `openspec new change`, or any linear
    propose→apply→archive phasing. Confirm state any time with
@@ -490,9 +490,8 @@ When done, send a summary to the user via Slack MCP with:
 - `/opsx:apply` works through `tasks.md`; revise artifacts mid-flight with `/opsx:update`
 - Follow the /make-no-mistakes execution protocol
 
-**3. Archive** --- After merge:
-- `/opsx:sync` merges deltas into `openspec/specs/` (or sync during the archive prompt)
-- `/opsx:archive` closes the change
+**3. Living specs** --- Editing `openspec/specs/` directly is part of the change PR; there are no delta specs and no archive step.
+- `/opsx:sync` applies legacy deltas into `openspec/specs/` without archiving
 
 {If no `openspec/` directory exists, proceed directly to the step-by-step actions.}
 

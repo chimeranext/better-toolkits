@@ -24,7 +24,7 @@ flowchart TD
   MA["/merge-advisor"]
   HITL1{HITL human?}
   MERGE["human merge"]
-  AR["/opsx-archive (pending tasks x)"]
+  AR["living specs updated directly (no archive)"]
   PL["/pending-left"]
   DF["§5b /dogfood — RTRM gate"]
   EX(["/exit — session close"])

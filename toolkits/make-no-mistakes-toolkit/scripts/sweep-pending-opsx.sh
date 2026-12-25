@@ -92,12 +92,12 @@ for d in "$CHANGES_ROOT"/*/; do
         "$change" "$open" "$total" "$drift"
     fi
   elif [ "$archive_ready" = "true" ]; then
-    # all checked, not yet archived — still pending an /opsx-archive run
+    # all checked — living-spec updates belong in the same PR; never archived
     pending=$(( pending + 1 ))
     if [ "$JSON" -eq 1 ]; then
       json_row "$change" "$open" "$total" "$drift" "$archive_ready"
     else
-      printf 'change: %-55s archive_ready (all [x]; run /opsx-archive)\n' "$change"
+      printf 'change: %-55s completed (all [x]; living specs edited directly)\n' "$change"
     fi
   fi
 done

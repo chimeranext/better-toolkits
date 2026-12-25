@@ -6,9 +6,13 @@
 # active change under openspec/changes/ into openspec/specs/ WITHOUT archiving.
 #
 # Rules (per OpenSpec OPSX delta-spec merge):
-#   - main spec missing        -> copy delta -> main (ADD)
-#   - main spec exists, drift  -> replace main content with delta (UPDATE)
-#   - `## REMOVED` section     -> strip that block from the main spec
+#   - main spec missing        -> copy normalized delta -> main (ADD)
+#   - main spec exists, drift  -> replace main content with normalized delta (UPDATE)
+#   - `## REMOVED` section     -> strip that block and everything after it
+# Normalization: a leading `# Spec Delta` title becomes
+# `# <domain> Specification`; `## ADDED Requirements` and
+# `## MODIFIED Requirements` become `## Requirements`. A main spec
+# that already carries a raw `# Spec Delta` header fails the guard.
 #
 # Usage: pwsh -File toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.ps1 [--change <slug>] [--root <path>]
 # Exit: 0 ok; 1 failure or ambiguous.
@@ -72,6 +76,23 @@ function Invoke-Delta {
     $idx = $raw.IndexOf('## REMOVED')
     if ($idx -ge 0) { $raw = $raw.Substring(0, $idx) }
 
+    # Normalize title and operation section headers (parity with .sh).
+    $domainLeaf = Split-Path -Leaf (Split-Path -Parent $mainSpec)
+    $raw = $raw -replace '(?m)^# Spec Delta\s*$', "# $domainLeaf Specification"
+    $raw = $raw -replace '(?m)^## ADDED Requirements\s*$', '## Requirements'
+    $raw = $raw -replace '(?m)^## MODIFIED Requirements\s*$', '## Requirements'
+
+    # Anti-delta guard: a main spec must never itself be a raw delta.
+    if (Test-Path -LiteralPath $mainSpec -PathType Leaf) {
+        $head = Get-Content -LiteralPath $mainSpec -TotalCount 40
+        if ($head -match '^# Spec Delta\s*$') {
+            Write-Error "opsx-sync-apply: anti-delta guard: '$mainSpec' is a raw '# Spec Delta' spec"
+            $script:FAIL = 1
+            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+            return
+        }
+    }
+
     if (-not (Test-Path -LiteralPath $mainSpec -PathType Leaf)) {
         # ADD
         $dir = Split-Path -Parent $mainSpec
@@ -79,20 +100,13 @@ function Invoke-Delta {
         Set-Content -LiteralPath $mainSpec -Value $raw -Encoding UTF8
         $script:APPLIED += 1
         Write-Output "ADD    $domainRel"
-    } elseif (-not (Compare-Spec $Delta $mainSpec)) {
+    } elseif ((Get-Content -LiteralPath $mainSpec -Raw).TrimEnd() -ne $raw.TrimEnd()) {
         # UPDATE
         Set-Content -LiteralPath $mainSpec -Value $raw -Encoding UTF8
         $script:APPLIED += 1
         Write-Output "UPDATE $domainRel"
     }
     Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-}
-
-function Compare-Spec {
-    param([string]$A, [string]$B)
-    $ca = (Get-FileHash -LiteralPath $A -Algorithm SHA256).Hash
-    $cb = (Get-FileHash -LiteralPath $B -Algorithm SHA256).Hash
-    return ($ca -eq $cb)
 }
 
 foreach ($cdir in $ChangeDirs) {

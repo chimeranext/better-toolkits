@@ -17,11 +17,11 @@ context: |
   and wait. See `docs/hitl.md` and `.cursor/rules/hitl-doctrine.mdc`.
 
   Change folders: `openspec/changes/YYYY-MM-DD-<slug>/` with `.openspec.yaml`,
-  `proposal.md`, `design.md`, `tasks.md`, and delta `specs/<capability>/spec.md`
-  unless `skip_specs: true`.
+  `proposal.md`, `design.md`, `tasks.md`. No delta specs: living specs under
+  `openspec/specs/` are edited directly.
 
-  Workflow (OPSX): `/opsx-propose` → human review → `/opsx-apply` → PR →
-  `/opsx-sync` (optional) → `/opsx-archive` (human OK only). CLI ≥ 1.10.
+  Workflow (OPSX): `/opsx-propose` → human review → `/opsx-apply` → PR.
+  Living specs are edited directly; there is no archive step. CLI ≥ 1.10.
 
 rules:
   proposal:
@@ -30,7 +30,7 @@ rules:
     - Always include Non-goals and verifiable success criteria
   specs:
     - Use #### Scenario: with WHEN/THEN bullets
-    - Delta sections: ## ADDED Requirements, ## MODIFIED Requirements, or ## REMOVED Requirements
+    - Living spec format: ## Requirements (no delta sections, no archive)
     - Requirement statements MUST include SHALL or SHALL NOT
   design:
     - Record which toolkit paths and shared hooks are touched
