@@ -6,8 +6,4 @@ description: >
 
 # domain-extract-game-assets-and-resources
 
-Read and follow the protocol SSOT:
-
-[`references/domain-extract-game-assets-and-resources/protocol.md`](../../references/domain-extract-game-assets-and-resources/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/domain-extract-game-assets-and-resources/protocol.md`](../../references/domain-extract-game-assets-and-resources/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

@@ -1,6 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { host, requireKey, posthogApi, runQuery } from "../server.js";
+import { writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { host, requireKey, posthogApi, runQuery, resolvePosthogConfig, loadPosthogCredentials } from "../server.js";
+
+const credFile = join(tmpdir(), "posthog-creds-test.toml");
+function setupCreds() {
+  delete process.env.POSTHOG_PERSONAL_API_KEY;
+  delete process.env.POSTHOG_HOST;
+  delete process.env.POSTHOG_PROJECT_ID;
+  process.env.POSTHOG_CREDENTIALS_FILE = credFile;
+  writeFileSync(credFile, 'default = "beta"\n\nalpha = "phc_alpha"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\nbeta = "phc_beta"\n');
+}
+function teardownCreds() {
+  delete process.env.POSTHOG_CREDENTIALS_FILE;
+  delete process.env.POSTHOG_PERSONAL_API_KEY;
+  delete process.env.POSTHOG_HOST;
+  delete process.env.POSTHOG_PROJECT_ID;
+  rmSync(credFile, { force: true });
+}
 
 test("host() defaults to localhost:8000 when POSTHOG_HOST is unset", () => {
   delete process.env.POSTHOG_HOST;
@@ -68,4 +87,56 @@ test("runQuery() posts the query inside the { query } envelope", async () => {
   const out = await runQuery({ kind: "TrendsQuery", series: [] }, { fetchFn: fakeFetch });
   assert.equal(out.result, 42);
   assert.deepEqual(seenBody, { query: { kind: "TrendsQuery", series: [] } });
+});
+
+test("resolvePosthogConfig: explicit workspace wins over env and default", () => {
+  setupCreds();
+  try {
+    process.env.POSTHOG_PERSONAL_API_KEY = "phc_env";
+    process.env.POSTHOG_HOST = "http://env.example:8000";
+    process.env.POSTHOG_PROJECT_ID = "7";
+    assert.deepEqual(resolvePosthogConfig("alpha"), {
+      key: "phc_alpha",
+      host: "http://alpha.example:9000",
+      projectId: "99",
+    });
+    assert.equal(loadPosthogCredentials().default, "beta");
+  } finally { teardownCreds(); }
+});
+
+test("resolvePosthogConfig: env wins over toml default; toml default when env absent", () => {
+  setupCreds();
+  try {
+    process.env.POSTHOG_PERSONAL_API_KEY = "phc_env";
+    assert.equal(resolvePosthogConfig().key, "phc_env");
+    delete process.env.POSTHOG_PERSONAL_API_KEY;
+    assert.equal(resolvePosthogConfig().key, "phc_beta");
+  } finally { teardownCreds(); }
+});
+
+test("resolvePosthogConfig: unknown workspace lists names without values", () => {
+  setupCreds();
+  try {
+    assert.throws(() => resolvePosthogConfig("gamma"), (e) => {
+      assert.match(e.message, /Unknown PostHog workspace "gamma" \(available: alpha, beta\)/);
+      assert.ok(!e.message.includes("phc_alpha"));
+      return true;
+    });
+  } finally { teardownCreds(); }
+});
+
+test("posthogApi with workspace targets alias host/project with alias key", async () => {
+  setupCreds();
+  try {
+    let calledUrl;
+    let seenAuth;
+    const fakeFetch = async (url, opts) => {
+      calledUrl = url;
+      seenAuth = opts.headers.Authorization;
+      return { ok: true, json: async () => ({ result: "ok" }) };
+    };
+    await posthogApi("/query/", { method: "POST", body: {}, fetchFn: fakeFetch, workspace: "alpha" });
+    assert.match(calledUrl, /^http:\/\/alpha\.example:9000\/api\/projects\/99\//);
+    assert.equal(seenAuth, "Bearer phc_alpha");
+  } finally { teardownCreds(); }
 });

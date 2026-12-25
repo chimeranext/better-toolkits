@@ -38,9 +38,15 @@ expect_deny 'git merge --strategy squash feature-branch'
 expect_deny 'git merge --strategy=squash feature-branch'
 expect_deny 'gh pr merge 7 --squash --admin'
 
-# Allow: non-squash merges and unrelated commands
+# Deny: rebase PR merges and bare merges without explicit --merge
+expect_deny 'gh pr merge 155 --rebase'
+expect_deny 'gh pr merge 155'
+expect_deny 'gh pr merge --auto'
+expect_deny 'gh pr merge 9 --delete-branch'
+
+# Allow: explicit merge commits, local updates, and unrelated commands
 expect_allow 'gh pr merge 155 --merge --delete-branch'
-expect_allow 'gh pr merge 155 --rebase'
+expect_allow 'gh pr merge --auto --merge 12'
 expect_allow 'git merge feature-branch'
 expect_allow 'git merge --no-ff feature-branch'
 expect_allow 'git pull --rebase'

@@ -107,7 +107,7 @@ describe("install plan", () => {
 describe("mcp phase", () => {
   it("defines exactly the canonical 12 servers", () => {
     const names = Object.keys(canonicalServers({}));
-    assert.deepEqual(names.sort(), ["chrome-devtools-mcp", "context7", "dart", "deepwiki", "google-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "ads-multi-workspace", "stitch-multi-workspace"].sort());
+    assert.deepEqual(names.sort(), ["context7", "dart", "deepwiki", "devtools-e2e-browser", "google-multi-workspace", "linear-multi-workspace", "notion-multi-workspace", "open-ontologies", "posthog-multi-workspace", "slack-multi-workspace", "ads-multi-workspace", "stitch-multi-workspace"].sort());
   });
 
   it("never embeds secrets in clear", () => {
@@ -166,27 +166,39 @@ describe("skills wiring", () => {
 });
 
 describe("shell env sourcing (#52)", () => {
-  function fakeHome({ bashrc = true, zshrc = false, sourced = false, envFile = false, secret = false } = {}) {
+  function fakeHome({ bashrc = true, zshrc = false, sourced = false, envFile = false, secret = false, rcContent } = {}) {
     const home = mkdtempSync(join(tmpdir(), "bt-home-"));
+    const userEnv = userEnvFile(home);
     if (bashrc) {
       writeFileSync(
         join(home, ".bashrc"),
-        sourced ? `# test\n[ -f "/x/${ENV_FILE_NAME}" ] && source "/x/${ENV_FILE_NAME}"\n` : "# test\n",
+        rcContent ?? (sourced ? `# test\n${shellSourceLine(userEnv)}\n` : "# test\n"),
       );
     }
     if (zshrc) writeFileSync(join(home, ".zshrc"), "# test\n");
     const env = secret ? { [SECRET_NAME]: "s3cr3t" } : {};
     if (envFile) {
-      mkdirSync(join(home, ".config", "opencode"), { recursive: true });
-      writeFileSync(join(home, ".config", "opencode", ENV_FILE_NAME), "export S=1\n");
+      mkdirSync(join(home, ".agents"), { recursive: true });
+      writeFileSync(userEnv, "export S=1\n");
     }
     return { home, env };
   }
 
   it("source line points at the user env file", () => {
     const { home } = fakeHome();
+    assert.equal(ENV_FILE_NAME, "secrets.env");
+    assert.equal(userEnvFile(home), join(home, ".agents", "secrets.env"));
     const expected = `[ -f "${userEnvFile(home)}" ] && source "${userEnvFile(home)}"`;
     assert.equal(shellSourceLine(userEnvFile(home)), expected);
+  });
+
+  it("rc line sourcing mcp-secrets.env does NOT count as sourcing secrets.env", () => {
+    const { home, env } = fakeHome({
+      rcContent: '# test\n[ -f "/x/mcp-secrets.env" ] && source "/x/mcp-secrets.env"\n',
+    });
+    const st = shellEnvStatus({ home, env });
+    assert.deepEqual(st.unsourced, [join(home, ".bashrc")]);
+    assert.equal(planShellEnvStep({ home, env }).kind, "shell-env");
   });
 
   it("plan skips when rc files already source the env file", () => {
@@ -255,6 +267,7 @@ describe("node path autodetect (#54)", () => {
   function fakeBinDir() {
     const dir = mkdtempSync(join(tmpdir(), "bt-bindir-"));
     writeFileSync(join(dir, "npx"), "#!/bin/sh\n");
+    writeFileSync(join(dir, "node"), "#!/bin/sh\n");
     return dir;
   }
 
@@ -273,10 +286,15 @@ describe("node path autodetect (#54)", () => {
   it("canonicalServers prefers PATH binaries, keeps explicit overrides", () => {
     const dir = fakeBinDir();
     const wanted = canonicalServers({ pathEnv: dir });
-    assert.equal(wanted["chrome-devtools-mcp"].command[0], join(dir, "npx"));
-    assert.ok(wanted["chrome-devtools-mcp"].environment.PATH.startsWith(`${dir}:`));
-    const custom = canonicalServers({ nodeBin: "/custom/npx" });
-    assert.equal(custom["chrome-devtools-mcp"].command[0], "/custom/npx");
+    assert.equal(wanted["ads-multi-workspace"].command[0], join(dir, "npx"));
+    assert.equal(wanted["devtools-e2e-browser"].command[0], join(dir, "node"));
+    assert.ok(wanted["devtools-e2e-browser"].environment.PATH.startsWith(`${dir}:`));
+    const custom = canonicalServers({
+      nodeBin: "/custom/npx",
+      nodeRuntime: "/custom/node",
+    });
+    assert.equal(custom["ads-multi-workspace"].command[0], "/custom/npx");
+    assert.equal(custom["devtools-e2e-browser"].command[0], "/custom/node");
   });
 });
 

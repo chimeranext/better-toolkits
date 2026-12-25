@@ -23,13 +23,17 @@ PR open-state HITL, create PR, reviewer loop, CI, conflicts.
 
    Do not skip 8a. Do not infer the mode from context. Do not pick a default. Always ask for every **new** PR (one-time, at creation — not on subsequent fix-commit re-pushes to an already-open PR, where the user already chose its mode).
 
-8. **Create the PR** (using the mode chosen in 8a):
+8. **Create the PR** (using the mode chosen in 8a). **Before** `gh pr create`,
+   resolve the default branch from both `defaultBranchRef` and `origin/HEAD`:
    ```bash
+   {baseBranch}="$(bash toolkits/make-no-mistakes-toolkit/scripts/detect-repo-default-branch.sh)"
    # Draft mode:
    gh pr create --base {baseBranch} --draft --title "{issue-id}: {concise title}" --body "..."
    # In Review / Ready to Merge mode:
    gh pr create --base {baseBranch} --title "{issue-id}: {concise title}" --body "..."
    ```
+   Never assume `{baseBranch}` is `main`. If the detector exits non-zero, **STOP**.
+   Before `gh pr ready`, re-run `detect-repo-default-branch.sh --check-pr <N>`.
    - Link the Linear issue in the PR body
    - Add "Created by Claude Code on behalf of @{user}"
    - If Draft mode: report the PR URL to the user, then jump directly to step 14 (the Linear → Done and worktree-cleanup HITL gates apply regardless of mode). Phase 3's review-and-merge body (steps 9–13) is skipped.

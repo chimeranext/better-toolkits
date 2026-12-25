@@ -23,7 +23,7 @@ una versión local, stateless, que habla directo con la API pública de Linear
 {
   "mcp": {
     "servers": {
-      "linear-chimeranext": {
+      "linear-multi-workspace": {
         "type": "local",
         "command": ["node", "/ABS/better-toolkits/shared/mcp/linear-chimeranext/server.js"],
         "environment": { "LINEAR_API_KEY": "{env:LINEAR_API_KEY}" }

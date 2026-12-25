@@ -24,8 +24,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install PyYAML for the STE linter
+        run: pip install --quiet pyyaml==6.0.2
       - name: Skills catalog matches on-disk skill folders
-        run: python3 scripts/ci/check-skills-catalog.py
+        run: python3 .github/scripts/check-skills-catalog.py
+      - name: SSS shim gate (shrink-only baseline)
+        run: python3 .github/scripts/check-sss-shims.py
+      - name: SSS shim gate tests
+        run: python3 .github/scripts/test-check-sss-shims.py
+      - name: Verification status registry
+        run: python3 shared/references/verification-status/scripts/check_verification_status.py
+      - name: Verification status registry tests
+        run: python3 shared/references/verification-status/scripts/test_check_verification_status.py
+      - name: ASD-STE100 prose gate for engineering-standards (shrink-only baseline)
+        run: python3 .github/scripts/check-prose-standards.py
+      - name: ASD-STE100 prose gate tests
+        run: python3 .github/scripts/test-check-prose-standards.py
       - name: Toolkit changes require marketplace version bump
         if: github.event_name == 'pull_request'
-        run: python3 scripts/ci/marketplace_versioning.py check --range origin/main...HEAD
+        run: python3 .github/scripts/marketplace_versioning.py check --range origin/main...HEAD

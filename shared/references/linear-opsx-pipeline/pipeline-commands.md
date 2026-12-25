@@ -18,7 +18,6 @@ This table lists each command and its SSOT home.
 | `/dogfood` | no (RTRM gate) | `references/ready-to-review-mergeable/protocol.md` (§5b) + `docs/how-to/engineering-standards/SWEEP.md` (integration) | gate verified (`restrictions-check` exit 0, `APPROVE 5/5` in `/tmp/hd3.log`) |
 | `/opsx-apply` | no | `commands/opsx-apply.md` + `references/opsx-apply/protocol.md` | referenced in flow |
 | `/opsx-sync` | no | `commands/opsx-sync.md` + `references/opsx-sync/protocol.md` | referenced in flow |
-| `/opsx-archive` | no | `commands/opsx-archive.md` + `references/opsx-archive/protocol.md` | referenced in flow |
 | `/ready-to-review-mergeable` | no (RTRM) | `references/ready-to-review-mergeable/protocol.md` + `commands/ready-to-review-mergeable.md` | referenced in flow. The `flowchart TD` protocol covers all. |
 | `/merge-advisor` | no | `commands/merge-advisor.md` + `references/merge-advisor/protocol.md` | referenced in flow |
 | `/linear-daily` | **yes** (SKILL.md + examples.md) | `skills/linear-daily/` to create in toolkit. `commands/` holds no specific file. The source repo `SKILL.md` is the protocol SSOT. Debanding lives in `docs/multi-harness-ssot.md`. | created |

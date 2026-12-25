@@ -100,3 +100,11 @@ No morluto primary entries; rows are the personal-source techniques.
 [`protect-design-obfuscation-and-verify-builds`](../protect-design-obfuscation-and-verify-builds/protocol.md);
 [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md);
 [`static-unpack-web-code`](../static-unpack-web-code/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/static-recover-control-flow/protocol.md`](../../references/static-recover-control-flow/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

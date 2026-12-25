@@ -1,5 +1,5 @@
 // Bilingual copy (EN default + ES toggle) — mirrors
-// business/04-landing-pages/b2b-better-toolkits-landing-copy.md
+// openspec/changes/2026-07-07-landing-page-web/b2b-better-toolkits-landing-copy.md
 import { REPO_URL } from "@/lib/toolkits";
 import stats from "@/data/stats.json";
 
@@ -156,6 +156,7 @@ export const COPY: Record<Lang, Content> = {
         { title: "OpenCode", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-opencode.ps1 | iex" },
         { title: "Claude Code", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-claude.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-claude.ps1 | iex" },
         { title: "Cursor", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-cursor.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-cursor.ps1 | iex" },
+        { title: "Pi", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-pi.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-pi.ps1 | iex" },
       ],
       demo: "Animated terminal demo coming here",
     },
@@ -231,6 +232,7 @@ export const COPY: Record<Lang, Content> = {
         { title: "OpenCode", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-opencode.ps1 | iex" },
         { title: "Claude Code", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-claude.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-claude.ps1 | iex" },
         { title: "Cursor", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-cursor.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-cursor.ps1 | iex" },
+        { title: "Pi", cmd: "curl -fsSL https://toolkits.chimeranext.dev/install-pi.sh | bash", cmdPs: "irm https://toolkits.chimeranext.dev/install-pi.ps1 | iex" },
       ],
       demo: "Demo de terminal animada aquí",
     },

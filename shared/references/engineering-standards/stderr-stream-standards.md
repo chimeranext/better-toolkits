@@ -1,44 +1,43 @@
-# StS — Stderr/Stream Standards (doctrina)
+# StS — Stderr/Stream Standards (doctrine)
 
-> Policy/doctrine SSOT para el manejo de streams (stdout/stderr) en agentes y scripts.
-> Este archivo es la fuente doctrinal; `shared/hooks/stderr/README.md` y
-> `docs/opencode-stderr.md` la referencian, no la reemplazan.
+> Policy and doctrine SSOT for stream (stdout/stderr) handling in agents
+> and scripts. This file is the doctrinal source. `shared/hooks/stderr/README.md`
+> and `docs/opencode-stderr.md` reference it. They do not replace it.
 
-## Doctrina
+## Doctrine
 
-1. **Ningún stream va a null.** Las redirecciones que descartan stderr o stdout
-   a un dispositivo nulo están **prohibidas** — un stream descartado es una señal
-   perdida.
-2. **El stderr se preserva siempre.** Un comando que escribe a stderr y termina
-   en 0 podría estar ocultando un error o un warning. Nunca se silencia.
-3. **Redirigir stderr a un archivo separado está prohibido.** Un archivo de error
-   separado se pierde en auditorías. El stderr se pliega al **mismo sink** que
-   stdout:
-   - `> out.log 2>&1` (combinado en un archivo)
-   - `2>&1 | tee run.log` (combinado vía tee)
-4. **Capturar en vez de descartar:** `out=$(cmd)` para capturar, cuando solo
-   interesa el exit code.
-5. **El guard es la fuente de verdad.** El detector (`detect.py`) bloquea las
-   formas prohibidas; esta doctrina lo describe, no lo contradice.
+1. **No stream goes to null.** Redirections that discard stderr or stdout
+   to a null device are **prohibited**. A discarded stream is a lost signal.
+2. **Always preserve stderr.** A command can write to stderr and still exit
+   0. It can hide an error or a warning that way. Never silence it.
+3. **Redirecting stderr to a separate file is prohibited.** A separate error
+   file gets lost in audits. Fold stderr into the **same sink** as stdout:
+   - `> out.log 2>&1` (combined into one file)
+   - `2>&1 | tee run.log` (combined via tee)
+4. **Capture instead of discard.** Use `out=$(cmd)` to capture when only the
+   exit code matters.
+5. **The guard is the source of truth.** The detector (`detect.py`) blocks
+   the prohibited forms. This doctrine describes the rule. It does not
+   contradict the detector.
 
-## Racional (por qué)
+## Rationale (why)
 
-- Una señal suprimida (stderr a null, error tragado, sleep arbitrario) convierte
-  un fallo en un falso pass.
-- Un archivo de error separado no se revisa en auditorías; al plegarlo al mismo
-  log se garantiza que aparece junto al output.
+- A suppressed signal (stderr to null, swallowed error, arbitrary sleep)
+  turns a failure into a false pass.
+- Nobody reviews a separate error file in audits. Folding stderr into the
+  same log guarantees it appears next to the output.
 
-## Aplicación
+## Application
 
-- **Agentes** (Claude/OpenCode/Cursor): los adapters del hook bloquean los
-  patrones prohibidos en comandos shell.
-- **Scripts** vendidos por los toolkits: deben usar solo las formas permitidas.
-- **CI/auditorías**: `detect.py` es el enforcement; esta doctrina es la política.
+- **Agents** (Claude/OpenCode/Cursor): hook adapters block the prohibited
+  patterns in shell commands.
+- **Scripts** shipped by toolkits: use only the allowed forms.
+- **CI/audits**: `detect.py` is the enforcement. This doctrine is the policy.
 
-## Referencias
+## References
 
-- Implementación: `shared/hooks/stderr/detect.py` + adapters.
-- README técnico del hook: `shared/hooks/stderr/README.md`.
-- Integración OpenCode: `docs/opencode-stderr.md`.
-- Disciplina relacionada (de agente, no parte de StS): **No-Workarounds** — del
-  perfil Better; motiva StS pero vive aparte.
+- Implementation: `shared/hooks/stderr/detect.py` plus adapters.
+- Hook technical README: `shared/hooks/stderr/README.md`.
+- OpenCode integration: `docs/opencode-stderr.md`.
+- Related discipline (agent-side, not part of StS): **No-Workarounds** from
+  the Better profile. It motivates StS but lives apart.

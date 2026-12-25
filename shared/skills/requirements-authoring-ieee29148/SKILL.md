@@ -31,7 +31,7 @@ OpenSpec specs + changes  (guías de implementación de los issues)
    │
    ▼
 Issue Linear (formato Bilingual Layer)  →  /opsx-explore → /opsx-propose
-   → revisión humana → /opsx-apply → PR vinculado → /opsx-sync → /opsx-archive
+   → revisión humana → /opsx-apply → PR vinculado → /opsx-sync (living specs directas; sin archivo)
 ```
 
 > OpenSpec is not the requirements source of truth. The specification is written

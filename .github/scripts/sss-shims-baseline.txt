@@ -1,0 +1,4 @@
+# SSS shrink-only baseline — legacy violations grandfathered.
+# Regenerate only after a reviewed cleanup:
+#   python3 .github/scripts/check-sss-shims.py --write-baseline
+# Entries may shrink; new entries are new debt and need review.

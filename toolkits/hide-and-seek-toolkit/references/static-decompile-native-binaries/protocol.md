@@ -66,3 +66,11 @@ Tool coverage varies (RetDec limited maintenance; rev.ng source-build toolchain;
 ## Cross-references
 
 [`static-diff-binary-versions`](../static-diff-binary-versions/protocol.md); [`static-recover-control-flow`](../static-recover-control-flow/protocol.md); [`identify-artifact-format-capabilities-and-mitigations`](../identify-artifact-format-capabilities-and-mitigations/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/static-decompile-native-binaries/protocol.md`](../../references/static-decompile-native-binaries/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

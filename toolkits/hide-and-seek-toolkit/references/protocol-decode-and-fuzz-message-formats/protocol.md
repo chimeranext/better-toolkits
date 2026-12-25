@@ -48,3 +48,11 @@ Inference from captures is partial by construction; Protobuf value interpretatio
 ## Cross-references
 
 [`platform-intercept-web-and-app-traffic`](../platform-intercept-web-and-app-traffic/protocol.md); [`parse-byte-structures-with-templates`](../parse-byte-structures-with-templates/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/protocol-decode-and-fuzz-message-formats/protocol.md`](../../references/protocol-decode-and-fuzz-message-formats/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

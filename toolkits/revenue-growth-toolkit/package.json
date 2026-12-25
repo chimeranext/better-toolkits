@@ -1,7 +1,7 @@
 {
   "name": "revenue-growth-toolkit",
   "version": "0.1.8",
-  "description": "Revenue growth toolkit \u2014 fuses AAARRR funnel/flywheel strategy (from aaarrr-flywheel) with multi-network paid-media execution (Meta/TikTok/LinkedIn/Google/YouTube/Spotify) via the shared social-media-ads-mcp MCP; PostHog (self-hosted) analytics; Python derived metrics.",
+  "description": "Revenue growth toolkit — fuses AAARRR funnel/flywheel strategy (from aaarrr-flywheel) with multi-network paid-media execution (Meta/TikTok/LinkedIn/Google/YouTube/Spotify) via the shared social-media-ads-mcp MCP; PostHog (self-hosted) analytics; Python derived metrics.",
   "type": "module",
   "private": true,
   "scripts": {
@@ -14,17 +14,27 @@
         "attribution-readout",
         "b2g",
         "budget-pacing",
+        "buffer-schedule-posts",
         "creative-testing",
+        "funnel-analyze-dropoff",
+        "funnel-design-sequences",
+        "funnel-map-journey",
+        "funnel-model-economics",
+        "ga4-report-analytics",
+        "hootsuite-manage-accounts",
         "kill-rules",
         "landing-instrumentation",
         "landing-page-design",
         "media-plan",
         "meta-graph-api",
+        "metricool-report-social",
         "pricing-strategist",
         "revenue-ops",
         "revenue-ops-triage",
         "revenue-strategy",
-        "social-publishing"
+        "semrush-audit-seo",
+        "social-publishing",
+        "supermetrics-extract-report"
       ]
     }
   ],

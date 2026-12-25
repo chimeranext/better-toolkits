@@ -55,7 +55,7 @@ hand-edited. The fix replaced literals with the relationship
 ## Multi-language coverage
 
 The rule applies to every language in the code conventions that writes test
-assertions. The deterministic checker (`scripts/lint/detect_code_smells.py`,
+assertions. The deterministic checker (`shared/scripts/lint/detect_code_smells.py`,
 hook `code-smells`) recognizes the assertion syntax of each:
 
 | Language | Assertion form flagged |
@@ -83,7 +83,7 @@ fixture or a validated transformation may be exempted via the explicit token
 The rule is enforced as a **versioned, gated deterministic** process, not as
 prose:
 
-1. **Detector (source of truth):** `scripts/lint/detect_code_smells.py`
+1. **Detector (source of truth):** `shared/scripts/lint/detect_code_smells.py`
    (hook `code-smells`, `pass_filenames`). It flags literal count assertions.
 2. **Refinement (semantic):** a literal is flagged only when it has no local
    source — i.e. it is not derived from a fixture constant

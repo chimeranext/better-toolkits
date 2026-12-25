@@ -40,6 +40,7 @@ MCP_SERVERS=(
   "social-media-ads-mcp|shared/mcp/social-media-ads-mcp"
   "stitch-chimeranext|shared/mcp/stitch-chimeranext"
   "google-workspace-apps|shared/mcp/google-workspace-apps"
+  "devtools-e2e-browser|shared/mcp/devtools-e2e-browser"
 )
 
 publish_mcp() {
@@ -69,10 +70,10 @@ publish_marketplace() {
   [[ "$ONLY" == "" || "$ONLY" == "marketplace" ]] || return 0
   # Same gate as pre-push.
   if [[ "$DRY_RUN" == "1" ]]; then
-    echo "[publish] (dry-run) marketplace check: python3 scripts/ci/marketplace_versioning.py check --range origin/main..HEAD"
+    echo "[publish] (dry-run) marketplace check: python3 .github/scripts/marketplace_versioning.py check --range origin/main..HEAD"
     return 0
   fi
-  ( cd "$ROOT" && python3 scripts/ci/marketplace_versioning.py write --range origin/main..HEAD )
+  ( cd "$ROOT" && python3 .github/scripts/marketplace_versioning.py write --range origin/main..HEAD )
 }
 
 publish_site() {

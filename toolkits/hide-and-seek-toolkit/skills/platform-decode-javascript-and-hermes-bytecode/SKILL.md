@@ -6,8 +6,4 @@ description: >
 
 # platform-decode-javascript-and-hermes-bytecode
 
-Read and follow the protocol SSOT:
-
-[`references/platform-decode-javascript-and-hermes-bytecode/protocol.md`](../../references/platform-decode-javascript-and-hermes-bytecode/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/platform-decode-javascript-and-hermes-bytecode/protocol.md`](../../references/platform-decode-javascript-and-hermes-bytecode/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

@@ -51,3 +51,11 @@ Coverage varies (friTap platform/TLS library; HTTP Toolkit automated setup per c
 ## Cross-references
 
 [`protocol-decode-and-fuzz-message-formats`](../protocol-decode-and-fuzz-message-formats/protocol.md); [`static-unpack-web-code`](../static-unpack-web-code/protocol.md); [`platform-decode-javascript-and-hermes-bytecode`](../platform-decode-javascript-and-hermes-bytecode/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-intercept-web-and-app-traffic/protocol.md`](../../references/platform-intercept-web-and-app-traffic/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

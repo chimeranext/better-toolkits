@@ -1,4 +1,4 @@
-# @chimeranext/stitch-mcp
+# @chimeranext/stitch-multi-workspace
 
 A local, **stateless** ViteMCP server (stdio) for [Google Stitch](https://stitch.withgoogle.com/)
 that replaces the public `google-stitch-mcp` package (which hardcoded
@@ -19,10 +19,20 @@ a clean, secret-less auth path without leaking a key into `mcp.json`.
 
 ## Environment variables
 
+Multi-workspace: `~/.config/stitch/credentials.toml` holds
+`<alias>_gcp_project` and `<alias>_project_id` per workspace plus a
+`default` alias (flat TOML). The access token is still minted per
+call via `gcloud auth print-access-token`; the TOML stores project
+configuration only, never a static token. `get_screen` accepts
+`workspace`. Resolution: explicit `workspace` → env vars → TOML
+`default`. Override path: `STITCH_CREDENTIALS_FILE`. SSOT de rutas:
+`shared/bootstrap/agents/better.md`.
+
 | Var | Required | Meaning |
 | --- | --- | --- |
-| `STITCH_GCP_PROJECT` | yes | GCP project **number** (for `X-Goog-User-Project`) |
+| `STITCH_GCP_PROJECT` | yes (or TOML workspace) | GCP project **number** (for `X-Goog-User-Project`) |
 | `STITCH_PROJECT_ID` | defaults | Stitch project id (used when `projectId` is not passed to `get_screen`) |
+| `STITCH_CREDENTIALS_FILE` | no | Path to credentials.toml (default above) |
 
 If either is missing at call time, the tool returns a clear `UserError` naming the
 missing variable — it never crashes, and never falls back to a hardcoded key.
@@ -64,7 +74,7 @@ Returns `{ screenshot_download_url, html_download_url, css_download_url }`.
 {
   "mcp": {
     "servers": {
-      "stitch-chimeranext": {
+      "stitch-multi-workspace": {
         "type": "local",
         "command": ["node", "shared/mcp/stitch-chimeranext/server.js"],
         "environment": {

@@ -8,8 +8,8 @@ on:
       - "toolkits/**"
       - "shared/bootstrap/**"
       - "shared/hooks/**"
-      - "scripts/ci/marketplace_versioning.py"
-      - "scripts/lint/**"
+      - ".github/scripts/marketplace_versioning.py"
+      - "shared/scripts/lint/**"
       - ".cursor/hooks/**"
       - ".cursor/hooks.json"
   push:
@@ -18,7 +18,7 @@ on:
       - ".claude-plugin/marketplace.json"
       - "toolkits/**"
       - "shared/bootstrap/**"
-      - "scripts/lint/**"
+      - "shared/scripts/lint/**"
       - ".cursor/hooks/**"
       - ".cursor/hooks.json"
 
@@ -35,15 +35,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: marketplace.json ↔ plugin.json sync
-        run: python3 scripts/ci/marketplace_versioning.py sync
+      - name: marketplace.json ↔ plugin.json verify
+        run: python3 .github/scripts/marketplace_versioning.py verify
       - name: version bump discipline vs base branch
         run: |
           BASE="${{ github.event.pull_request.base.sha || 'HEAD~1' }}"
-          python3 scripts/ci/marketplace_versioning.py check --range "${BASE}..HEAD"
+          python3 .github/scripts/marketplace_versioning.py check --range "${BASE}..HEAD"
       - name: stderr policy detector tests
         run: bash shared/hooks/stderr/tests/test-detect.sh
       - name: no stale deprecated agent shims (baseline shrink-only)
         run: |
-          python3 scripts/lint/check_no_stale_deprecated_shims.py --repo
-          bash scripts/lint/tests/test_no_stale_deprecated_shims.sh
+          python3 shared/scripts/lint/check_no_stale_deprecated_shims.py --repo
+          bash shared/scripts/lint/tests/test_no_stale_deprecated_shims.sh

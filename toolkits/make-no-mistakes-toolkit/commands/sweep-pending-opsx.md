@@ -8,7 +8,7 @@ priority: 74
 Read and follow [`references/sweep-pending-opsx/protocol.md`](../references/sweep-pending-opsx/protocol.md)
 (protocol SSOT — English, anti-boilerplate, anti-hidden-redirects, no embedded secrets; adheres to OpenSpec OPSX).
 
-Engine: `scripts/ci/sweep-pending-opsx.sh`.
+Engine: `toolkits/make-no-mistakes-toolkit/scripts/sweep-pending-opsx.sh`.
 
 The sweep **follows** `/sweep-unstaged` and **precedes** any `/opsx-apply` so the
 agent chooses the next change with pending work that has already been verified

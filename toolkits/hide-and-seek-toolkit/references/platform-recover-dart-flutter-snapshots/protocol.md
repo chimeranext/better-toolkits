@@ -105,3 +105,11 @@ The workspace [S10] backs this with runnable verification
 [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md);
 [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md);
 [`protect-design-obfuscation-and-verify-builds`](../protect-design-obfuscation-and-verify-builds/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-recover-dart-flutter-snapshots/protocol.md`](../../references/platform-recover-dart-flutter-snapshots/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

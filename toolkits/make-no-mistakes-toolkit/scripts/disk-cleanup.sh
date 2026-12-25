@@ -430,8 +430,11 @@ stage_build_artifacts() {
             # pass the real absolute paths through elevation: under pkexec/sudo
             # $HOME becomes /root, so a "$HOME/Documentos/GitHub" default would
             # point at a non-existent /root path.
-            local build_scan_root="${BUILD_SCAN_ROOT:-/}"
-            local work_repo_root="${WORK_REPO_ROOT:-/}"
+            # Defaults are the real work root, never `/`: passing `/` through
+            # elevation overrides the sane default below and makes discovery
+            # blind (2026-12-21: 0 repos found, reported as success).
+            local build_scan_root="${BUILD_SCAN_ROOT:-$HOME/Documentos/GitHub}"
+            local work_repo_root="${WORK_REPO_ROOT:-$HOME/Documentos/GitHub}"
             # Not root: explain what we need and why, then re-exec with elevation.
             printf 'Se requiere ELEVACIÓN de privilegios para esta stage.\n' >&2
             printf 'Acción: eliminar build/target artifacts regenerables (node_modules,\n' >&2
@@ -508,13 +511,17 @@ stage_build_artifacts() {
     # scan the whole filesystem for build artifacts, but only inside those repos
     # (or under / at top-level repo dirs), never /proc /sys /dev /run /tmp or a
     # symlink.
-    local scan_root="${BUILD_SCAN_ROOT:-/}"
-    [ -d "$scan_root" ] || { echo "BUILD_SCAN_ROOT no existe: $scan_root"; return 0; }
+    local scan_root="${BUILD_SCAN_ROOT:-$HOME/Documentos/GitHub}"
+    [ -d "$scan_root" ] || die "BUILD_SCAN_ROOT no existe: $scan_root"
 
     local before after
     before="$(avail_bytes "$REPO_PATH")"
 
-    local scratch=/tmp/opencode/disk-cleanup-build
+    # Per-uid scratch: an elevated run leaves root-owned files that a later
+    # unprivileged run cannot write (2026-12-21: `repos.txt: Permiso denegado`
+    # aborted discovery with a bare bash error).
+    local scratch
+    scratch="/tmp/opencode/disk-cleanup-build-$(id -u)"
     mkdir -p "$scratch"
 
     # 1. Discover authentic git repos. Honour an explicit WORK_REPO_ROOT override
@@ -528,7 +535,7 @@ stage_build_artifacts() {
         find "$WORK_ROOT" -maxdepth 3 -type d -name .git \
             > "$scratch/repos_find.out" 2>&1 || true
     else
-        find / -maxdepth 5 -type d -name .git -not -path '/proc/*' -not -path '/sys/*' \
+        find / -maxdepth 8 -type d -name .git -not -path '/proc/*' -not -path '/sys/*' \
             -not -path '/dev/*' -not -path '/run/*' -not -path '/tmp/*' \
             -not -path '/snap/*' -not -path '/usr/*' \
             > "$scratch/repos_find.out" 2> "$scratch/repos_find.err" || true
@@ -536,24 +543,31 @@ stage_build_artifacts() {
     # Convert .git dirs to repo roots
     sed 's#/\.git$##' "$scratch/repos_find.out" | sort -u > "$repo_file"
 
-    # Also include dirs named exactly like gh's clone root if it resolves (best-effort).
-    # gh does not expose a documented clone-root config; we parse `gh repo view` later.
-    # For now: if ~/Documentos/GitHub exists, add it as an explicit extra root.
-    if [ -d "$HOME/Documentos/GitHub" ]; then
-        echo "$HOME/Documentos/GitHub" >> "$repo_file"
-    fi
-
     # Fallback: if no repos were discovered on the whole disk (e.g. a very
     # restricted environment), fall back to scanning the user home, but only
     # dirs whose name is a plausible work repo (skip dot-dirs/caches).
     if [ ! -s "$repo_file" ]; then
-        find "$HOME" -maxdepth 4 -type d -name .git \
+        find "$HOME" -maxdepth 6 -type d -name .git \
             -not -path "$HOME/.asdf/*" -not -path "$HOME/.nvm/*" \
             -not -path "$HOME/.linuxbrew/*" -not -path "$HOME/.pub-cache/*" \
             -not -path "$HOME/.cache/*" -not -path "$HOME/flutter/*" \
             -not -path "$HOME/.hermes/*" \
             > "$scratch/repos_find.out" 2>&1 || true
         sed 's#/\.git$##' "$scratch/repos_find.out" | sort -u > "$repo_file"
+    fi
+
+    # Jidoka: zero repositories is a FAILURE, not a clean disk. The
+    # 2026-12-21 elevated run discovered nothing and reported success.
+    if [ ! -s "$repo_file" ]; then
+        die "stage 5 discovered 0 repositories (WORK_REPO_ROOT=$WORK_ROOT, BUILD_SCAN_ROOT=$scan_root; find depths: designated root 3, home 6, whole-disk 8). Set WORK_REPO_ROOT to your clone root."
+    fi
+    printf 'Repos descubiertos: %s\n' "$(wc -l < "$repo_file")"
+
+    # Also include dirs named exactly like gh's clone root if it resolves (best-effort).
+    # gh does not expose a documented clone-root config; we parse `gh repo view` later.
+    # For now: if ~/Documentos/GitHub exists, add it as an explicit extra root.
+    if [ -d "$HOME/Documentos/GitHub" ]; then
+        echo "$HOME/Documentos/GitHub" >> "$repo_file"
     fi
     sort -u -o "$repo_file" "$repo_file"
 

@@ -94,3 +94,98 @@ printf '{"remote":"gdrive"}' > ~/.config/google-workspace/.rclone-config.json
 
 Multi-workspace: creá secciones como `[gdrive-vainilla]` /
 `[gdrive-chimeranext]` y pasá `remote: "gdrive-chimeranext"` en cada tool.
+
+## Gmail (API oficial, no navegador)
+
+Tools: `gmail_profile`, `gmail_list_messages`, `gmail_get_message`,
+`gmail_search_summary`, `gmail_trash_messages`, `gmail_create_label`,
+`gmail_label_messages` — cada una acepta `account` (email) opcional
+para elegir el token guardado.
+
+**Por qué API y no automatización de navegador:** el 2026-12-14 Google
+rechazó el inicio de sesión desde el perfil de Chrome automatizado
+(«el navegador puede no ser seguro»). El consentimiento OAuth en el
+navegador normal del usuario sí funciona y no depende de la UI.
+
+### Setup por cuenta (una vez)
+
+Prerrequisitos en Google Cloud Console (siguiendo
+[Configure OAuth consent](https://developers.google.com/workspace/guides/configure-oauth-consent)
+y el [quickstart de Gmail para Node.js](https://developers.google.com/workspace/gmail/api/quickstart/nodejs)):
+
+1. **Consent screen primero** (Google Auth platform > Branding): nombre de
+   la app (ej. `google-multi-workspace local`), email de soporte propio y
+   email de contacto; en **Audience** elegir **External** para una cuenta
+   personal `@gmail.com` (Internal es solo para organizaciones Workspace);
+   en **Finish** aceptar la Google API Services User Data Policy.
+2. **Test user:** con Audience External y la app en modo Testing, agregar
+   la cuenta propia en Audience > Test users. Ojo: en Testing el refresh
+   token vence a los 7 días — se re-corre `gmail-auth.mjs` o se publica la
+   app (publicar con scopes sensibles puede pedir verificación de Google).
+3. **Scope:** en Data Access agregar solo
+   `https://www.googleapis.com/auth/gmail.modify` (mínimo necesario;
+   Google clasifica scopes en no-sensibles/sensibles/restringidos).
+4. **Habilitar la Gmail API** en ese proyecto (APIs & Services > Library).
+5. **Client Desktop app:** crear el OAuth client ID tipo **Desktop app**.
+   Si el client lo va a usar un agente IA, marcar al crearlo
+   «Use this client for an AI-powered agent» (no se puede cambiar después;
+   para el MCP conviene un client separado si el existente no lo tiene).
+   Guardar el JSON descargado en
+   `~/.config/google-workspace/google-oauth-client.json`
+   (o en otro path + `--client` / `GOOGLE_OAUTH_CLIENT_JSON`).
+
+   Un client con Audience **Internal** rechaza cuentas personales con
+   `403 org_internal` (observado 2026-12-14 con la app «Google Drive MCP»):
+   para Gmail personal usar proyecto/client **External** separado, no
+   cambiar la audiencia de la app de la organización.
+
+Después, en esta carpeta:
+
+```bash
+node gmail-auth.mjs --expect lapc20081996@gmail.com
+```
+
+El CLI escucha en `127.0.0.1` (puerto efímero), imprime la URL de
+consentimiento y guarda el refresh token en
+`~/.config/google-workspace/gmail-tokens/<account>.json` (dir `0700`,
+archivo `0600`). Nunca imprime el secret ni el token. `--expect` verifica
+que el perfil autorizado coincida con la cuenta pedida antes de guardar.
+
+Scope pedido: `gmail.modify` (leer/buscar metadatos y cambiar labels).
+Resolución de token por llamada: env `GMAIL_TOKEN_JSON` > token de
+`account` > `default.json` > único `*.json` en el directorio. Env opcionales:
+`GOOGLE_OAUTH_CLIENT_JSON`, `GMAIL_TOKENS_DIR`.
+
+Nota sobre el client: para Drive el server no lee el legacy json porque
+inyectar un client distinto del emisor rompe el refresh de rclone. Para
+Gmail el token se **emite bajo ese mismo client**, así que refrescar con él
+es consistente.
+
+### Modelo de seguridad (limpieza de cuota)
+
+1. **Auditoría primero, sin borrar:** `gmail_search_summary` con queries
+   como `is:unread`, `larger:10M`, `is:unread larger:5M`,
+   `older_than:2y larger:5M` devuelve conteo, tamaño estimado total,
+   remitentes y los ids. Por remitente (mismo `q` que la caja de búsqueda
+   de Gmail): `from:forms@notifications-dapta.ai`,
+   `from:forms@notifications-dapta.ai is:unread`,
+   `from:forms@notifications-dapta.ai larger:1M`,
+   `from:notifications-dapta.ai` (todo el dominio),
+   `from:{a@x.com b@y.com}` (varios remitentes, OR),
+   `-from:forms@notifications-dapta.ai larger:5M` (excluir un remitente).
+2. **Trash solo con ids explícitos aprobados:** `gmail_trash_messages`
+   acepta una lista de ids (nunca una query) y los mueve a Trash en lotes
+   de 1000 (`batchModify`). No hay borrado permanente en el server.
+   Alternativa sin borrar: `gmail_create_label` (get-or-create por
+   nombre) + `gmail_label_messages` aplican un label dedicado a ids
+   aprobados y pueden sacarlos de inbox (archivar/reubicar; el mensaje
+   sigue en la cuenta bajo el label y no libera cuota por sí solo).
+3. **La cuota se libera al vaciar Trash:** los mensajes en Trash siguen
+   contando. El dueño vacía la papelera desde Gmail (web/normal) y recién
+   ahí baja el uso en la página de almacenamiento.
+4. **Verificar:** repetir la misma auditoría — el conteo debe bajar en
+   exactamente los ids movidos.
+
+Los helpers legacy de la carpeta siguen disponibles; el runtime del MCP es
+`server.js` + `gmail.js`.
+

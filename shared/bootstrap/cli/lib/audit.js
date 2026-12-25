@@ -191,6 +191,7 @@ export function audit(opts = {}) {
   // Shell sourcing for {env:} MCP secrets (#52) — without this, `opencode mcp
   // auth slack` can never complete and the panel is stuck at Sign In.
   const se = shellEnvStatus();
+  const envLabel = `~/.agents/${ENV_FILE_NAME}`;
   if (!se.rcs.length) {
     add(
       "shell env (slack secret)",
@@ -200,19 +201,19 @@ export function audit(opts = {}) {
   } else if (se.unsourced.length) {
     add(
       "shell env (slack secret)",
-      `${ENV_FILE_NAME} NOT sourced in: ${se.unsourced.join(", ")} — run install`,
+      `${envLabel} NOT sourced in: ${se.unsourced.join(", ")} — run install`,
       true,
     );
   } else if (!se.envFileExists) {
     add(
       "shell env (slack secret)",
-      `rc files source ${ENV_FILE_NAME} but file is missing — run setup-opencode-mcp-slack.sh`,
+      `rc files source ${envLabel} but file is missing — run setup-opencode-mcp-slack.sh`,
       true,
     );
   } else if (!se.secretSet) {
     add(
       "shell env (slack secret)",
-      `${ENV_FILE_NAME} sourced but secret absent in current env — open a new shell`,
+      `${envLabel} sourced but secret absent in current env — open a new shell`,
       true,
     );
   } else {

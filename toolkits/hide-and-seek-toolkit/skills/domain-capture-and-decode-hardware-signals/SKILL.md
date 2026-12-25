@@ -6,8 +6,4 @@ description: >
 
 # domain-capture-and-decode-hardware-signals
 
-Read and follow the protocol SSOT:
-
-[`references/domain-capture-and-decode-hardware-signals/protocol.md`](../../references/domain-capture-and-decode-hardware-signals/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/domain-capture-and-decode-hardware-signals/protocol.md`](../../references/domain-capture-and-decode-hardware-signals/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

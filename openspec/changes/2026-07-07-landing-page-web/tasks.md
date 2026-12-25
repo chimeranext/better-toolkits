@@ -1,6 +1,6 @@
 # Tasks — landing-page-web
 
-Change: `2026-07-07-landing-page-web` · Domain: `area:web` · Spec: `design.md` · Copy: `business/04-landing-pages/b2b-better-toolkits-landing-copy.md`
+Change: `2026-07-07-landing-page-web` · Domain: `area:web` · Spec: `design.md` · Copy: `openspec/changes/2026-07-07-landing-page-web/b2b-better-toolkits-landing-copy.md`
 
 ## Implementation checklist
 

@@ -1,10 +1,10 @@
 {
-  "name": "@chimeranext/slack-chimeranext-mcp",
-  "version": "0.1.0",
+  "name": "@chimeranext/slack-multi-workspace",
+  "version": "0.1.1",
   "description": "Custom local stateless MCP server (stdio) exposing a small stable set of Slack Web API tools via https://slack.com/api/ with Bearer auth (SLACK_BOT_TOKEN).",
   "type": "module",
   "bin": {
-    "slack-chimeranext-mcp": "./server.js"
+    "slack-multi-workspace": "./server.js"
   },
   "scripts": {
     "start": "node server.js",

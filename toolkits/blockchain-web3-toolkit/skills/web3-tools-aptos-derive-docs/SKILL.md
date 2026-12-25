@@ -1,0 +1,14 @@
+---
+name: web3-tools-aptos-derive-docs
+version: 0.1.0
+description: >
+  Aptos docs/MCP lookup: stub scaffold for the aptos slice of
+  blockchain-web3-toolkit. Use when the user asks for "aptos docs",
+  "aptos MCP", "aptos testnet", "aptos faucet", "aptos deploy", or
+  the Spanish triggers "aptos documentación", "aptos testnet",
+  "aptos cómo despliego", "aptos faucet", "aptos agentes MCP".
+---
+
+# web3-tools-aptos-derive-docs
+
+Read and follow [`references/web3-tools-aptos-derive-docs/protocol.md`](../../references/web3-tools-aptos-derive-docs/protocol.md) (protocol SSOT) once filled. Scope: aptos derive slice; testnet first; the agent never holds the user's private key; the human signs.

@@ -13,7 +13,6 @@ Configured per [OpenSpec OPSX](https://github.com/Fission-AI/OpenSpec/blob/main/
 | Apply | `/opsx-apply` | `/opsx:apply` |
 | Update artifacts | `/opsx-update` | `/opsx:update` |
 | Sync living specs | `/opsx-sync` | `/opsx:sync` |
-| Archive | `/opsx-archive` | `/opsx:archive` |
 
 **CLI:** `openspec doctor`, `openspec list`, `openspec validate <change>`, `openspec view`
 
@@ -44,10 +43,10 @@ openspec/changes/YYYY-MM-DD-<slug>/
 ├── proposal.md
 ├── design.md
 ├── tasks.md
-└── specs/<capability>/spec.md   # unless skip_specs: true
+└── (no specs/ directory: living specs are edited directly)
 ```
 
-Living specs (post-archive): `openspec/specs/<capability>/spec.md`
+Living specs: `openspec/specs/<capability>/spec.md`, edited directly in the change PR (no deltas, no archive)
 
 **Do not** create `openspec/changes/` inside individual toolkits — use this monorepo store only.
 
@@ -56,9 +55,13 @@ Living specs (post-archive): `openspec/specs/<capability>/spec.md`
 1. **Propose** — `/opsx-propose` or `openspec new change <slug>`
 2. **Review** — human HITL on proposal/design/specs/tasks
 3. **Apply** — `/opsx-apply` on a feature branch + draft PR
-4. **Archive** — `/opsx-archive` after ship (human OK only)
+4. **Update living specs** — edit `openspec/specs/<capability>/spec.md`
+   directly in the change PR. There are no delta specs and no archive step.
+   Legacy changes that still carry deltas are applied by the corrected sync
+   engine (`toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>`),
+   which never archives and never moves the change folder.
 
-Legacy changes predating OPSX (no `.openspec.yaml`) remain under `openspec/changes/` until normalized or archived.
+Legacy changes predating OPSX (no `.openspec.yaml`) remain under `openspec/changes/` as-is; normalization edits living specs directly.
 
 ## Enforcement
 

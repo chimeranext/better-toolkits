@@ -1,0 +1,28 @@
+{
+  "name": "business-ops-toolkit",
+  "version": "0.1.0",
+  "description": "Bounded FIN and HR operations protocols (spreadsheet models, AP/AR preparation, screening, onboarding, contract registries)",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "ap-pay-suppliers",
+        "ar-collect-receivables",
+        "excel-model-financials",
+        "hr-admin-contracts",
+        "hr-run-onboarding",
+        "recruiting-screen-candidates",
+        "tax-advise-entrepreneur-cr",
+        "tax-advise-freelancer-cr",
+        "tax-compute-cr",
+        "tax-orient-cr-regime",
+        "tax-plan-cr-calendar"
+      ]
+    }
+  ]
+}

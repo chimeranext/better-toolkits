@@ -26,7 +26,7 @@ server local (`notion-chimeranext`, `posthog-chimeranext`, `google-workspace-app
 ### Requirement: Actualiza el marketplace cuando hay cambios release-relevantes
 
 El comando SHALL aplicar el mismo gate de bump que el pre-push
-(`scripts/ci/marketplace_versioning.py write --range origin/main..HEAD`) cuando
+(`.github/scripts/marketplace_versioning.py write --range origin/main..HEAD`) cuando
 existan cambios release-relevantes en el rango, e informar qué plugins se bumpearon.
 
 #### Scenario: Hay cambios release-relevantes

@@ -17,6 +17,24 @@
 - Across worktrees, symlink the virtualenv as a regenerable artifact (never
   source, never tracked files) per `implement/branch-and-worktree.md`.
 
+## Lint and type baseline
+
+CI (MegaLinter, `.mega-linter.yml`) runs these tools on changed Python files:
+
+- **Blocking:** `flake8` with the repo `.flake8` config (`max-line-length = 120`) and `mypy`.
+- **Advisory:** `black` formatting and `ruff` (`PYTHON_RUFF` is a disabled-error linter).
+- **Known conflict:** `black` formats slices as `x[i - 3 : i]`, which `flake8` reports as E203.
+  Keep the black format and add a targeted `# noqa: E203` on that line, or rewrite the
+  expression so it has no arithmetic slice (for example `str.removeprefix`).
+
+Write code that passes the blocking set before you commit:
+
+- No unused imports.
+- Annotate empty collections and ambiguous assignments (`mps: list[int] = []`).
+- Do not reuse one name with two types in one scope; rename the second use.
+- No Python linter runs in pre-commit yet, so run `flake8` and `mypy` yourself on every
+  `.py` you add or change.
+
 ## Reference
 
 - Generic symlink build-artifact policy:
