@@ -1,7 +1,7 @@
 {
   "name": "blockchain-web3-toolkit",
-  "version": "0.1.0",
-  "description": "Blockchain Web3 toolkit stub scaffold — 118 skills: per-chain docs/MCP lookup, chain data reads, audits/forensics, faucet/funding, testnet deploy/broadcast and simulation, and toolchain pins across 22 chains (Ethereum, Solana, Base, BNB Chain, Polygon, Polkadot, Starknet, Stellar, Cosmos, Bitcoin, Sui, Aptos, Arbitrum, Optimism, Avalanche, Hyperliquid, Monad, Plasma, Arc, Tempo, Tron, TON), with specific extras for ERC-8004, Safe CREATE2 forensics, Solana Anchor/Pinocchio and Token-2022, BNB SigningPolicy, and Hyperliquid perps testnet guardrails. Structure only; protocols pending.",
+  "version": "0.1.1",
+  "description": "Blockchain Web3 toolkit stub scaffold \u2014 118 skills: per-chain docs/MCP lookup, chain data reads, audits/forensics, faucet/funding, testnet deploy/broadcast and simulation, and toolchain pins across 22 chains (Ethereum, Solana, Base, BNB Chain, Polygon, Polkadot, Starknet, Stellar, Cosmos, Bitcoin, Sui, Aptos, Arbitrum, Optimism, Avalanche, Hyperliquid, Monad, Plasma, Arc, Tempo, Tron, TON), with specific extras for ERC-8004, Safe CREATE2 forensics, Solana Anchor/Pinocchio and Token-2022, BNB SigningPolicy, and Hyperliquid perps testnet guardrails. Structure only; protocols pending.",
   "author": {
     "name": "Luis Andres Pena Castillo",
     "url": "https://github.com/lapc506"

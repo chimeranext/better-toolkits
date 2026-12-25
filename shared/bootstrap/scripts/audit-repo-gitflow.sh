@@ -178,6 +178,29 @@ if [ -n "$DEVID" ]; then
 fi
 
 echo "---"
+RSID=$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="Never delete main or dev") | .id' | head -1)
+if [ -z "$RSID" ]; then
+	check "long-lived ruleset Never delete main or dev" FAIL "missing"
+else
+	check "long-lived ruleset Never delete main or dev" PASS
+	BYPASS=$(gh api "repos/$REPO/rulesets/$RSID" --jq '.bypass_actors | length')
+	if [ "$BYPASS" = "0" ]; then
+		check "long-lived ruleset no bypass actors" PASS
+	else
+		check "long-lived ruleset no bypass actors" FAIL "bypass=$BYPASS"
+	fi
+fi
+for b in main dev; do
+	if DEL=$(gh api "repos/$REPO/branches/$b/protection" --jq '.allow_deletions.enabled'); then
+		if [ "$DEL" = "false" ]; then
+			check "$b classic protection no deletions" PASS
+		else
+			check "$b classic protection no deletions" FAIL "allow_deletions=$DEL"
+		fi
+	else
+		check "$b classic protection" FAIL "missing"
+	fi
+done
 [ "$FAIL" -eq 0 ] && {
 	echo "GGT audit: ALL PASS"
 	exit 0
