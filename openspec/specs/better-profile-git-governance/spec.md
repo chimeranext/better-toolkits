@@ -1,6 +1,6 @@
-# Spec — Better profile Git governance discipline
+# better-profile-git-governance Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: PR merge uses a merge commit
 

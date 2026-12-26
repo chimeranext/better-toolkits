@@ -1,6 +1,6 @@
-# Solution-interview-psm — delta spec
+# solution-interview-psm Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Full Van Westendorp PSM in pricing section
 

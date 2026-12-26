@@ -1,6 +1,6 @@
 # academic-scholar-research Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Single owner for scholarly research
 

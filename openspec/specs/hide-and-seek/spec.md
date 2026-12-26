@@ -8,7 +8,7 @@ the morluto/awesome-reverse-engineering inventory (213 in-scope
 entries; Malware analysis section excluded to a separate toolkit)
 and 10 personally-read sources.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: `identify-artifact-format-capabilities-and-mitigations`
 
@@ -619,4 +619,3 @@ reached (HTTP 429) exactly as recorded, with no claim resting on it.
 - **WHEN** a reader questions a statement sourced from [S2]–[S10]
 - **THEN** the bibliography maps the claim to its source, or shows the
   source was unreachable and the claim rests elsewhere
-

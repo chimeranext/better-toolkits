@@ -1,6 +1,6 @@
-# Spec — Subagent-protocol Git governance discipline
+# subagent-protocols-git-governance Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: subagents-opencode protocol Git governance
 

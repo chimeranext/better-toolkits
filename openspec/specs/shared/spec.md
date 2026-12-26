@@ -1,6 +1,6 @@
 # shared Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Living-spec sync is the documented post-ship step
 

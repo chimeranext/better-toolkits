@@ -1,6 +1,4 @@
-# disk-cleanup native Podman — Delta spec
-
-Change: `2026-10-30-disk-cleanup-podman-stage`
+# disk-cleanup-podman Specification
 
 ## Requirements
 ### Requirement: Native podman image stage
