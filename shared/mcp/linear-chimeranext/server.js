@@ -26,6 +26,11 @@ import { z } from "zod";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import {
+  readSecretFromEnv,
+  resolveEnvNameReference,
+  secretsEnvFile,
+} from "../lib/secrets-env.js";
 
 const API = "https://api.linear.app/graphql";
 
@@ -43,10 +48,12 @@ export function requireEnv(name) {
 
 /**
  * Multi-workspace credentials: ~/.config/linear/credentials.toml holds one
- * personal API key per Linear workspace/project plus a `default` workspace
- * name. Resolution order: explicit `workspace` param -> LINEAR_API_KEY env ->
- * credentials.toml default. The file is flat key = "value" (no tables).
- * Override the path with LINEAR_CREDENTIALS_FILE (used by tests).
+ * env var NAME per Linear workspace/project plus a `default` workspace name.
+ * TOML values MUST be env var names (no literal secrets).
+ * Resolution order: explicit `workspace` param -> LINEAR_API_KEY env ->
+ * ~/.agents/secrets.env (LINEAR_API_KEY) -> credentials.toml default
+ * (alias -> env var name -> process env/secrets.env).
+ * Override paths with LINEAR_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
  */
 export function credentialsFile() {
   return (
@@ -69,16 +76,28 @@ export function resolveLinearKey(workspace) {
   const creds = loadLinearCredentials();
   const names = Object.keys(creds).filter((k) => k !== "default");
   if (workspace) {
-    if (!creds[workspace]) {
+    const ref = creds[workspace];
+    if (!ref) {
       throw new UserError(
         `Unknown Linear workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
       );
     }
-    return creds[workspace];
+    return resolveEnvNameReference(ref, `Linear workspace "${workspace}"`);
   }
-  if (process.env.LINEAR_API_KEY?.trim()) return process.env.LINEAR_API_KEY.trim();
-  if (creds.default && creds[creds.default]) return creds[creds.default];
-  throw new UserError("LINEAR_API_KEY is not set in the server environment");
+  const direct = readSecretFromEnv("LINEAR_API_KEY");
+  if (direct) return direct;
+  if (creds.default) {
+    const alias = String(creds.default).trim();
+    if (!creds[alias]) {
+      throw new UserError(
+        `Linear default workspace "${alias}" is not defined in ${credentialsFile()}`,
+      );
+    }
+    return resolveEnvNameReference(creds[alias], `Linear default workspace "${alias}"`);
+  }
+  throw new UserError(
+    `LINEAR_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
+  );
 }
 
 /** Shared Issue field selection for reads (works for both issue and search). */

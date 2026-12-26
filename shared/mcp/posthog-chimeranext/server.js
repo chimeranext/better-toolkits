@@ -24,17 +24,24 @@ import { z } from "zod";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import {
+  readSecretFromEnv,
+  resolveEnvNameReference,
+  secretsEnvFile,
+} from "../lib/secrets-env.js";
 
 const DEFAULT_HOST = "http://localhost:8000";
 
 /**
  * Multi-workspace credentials: ~/.config/posthog/credentials.toml holds
- * one personal API key per PostHog workspace/instance plus a `default`
- * workspace name. Per-alias keys: `<alias>` (API key), `<alias>_host`
- * (base URL), `<alias>_project_id` (project id). Resolution order:
- * explicit `workspace` param -> POSTHOG_* env vars -> credentials.toml
- * default. The file is flat key = "value" (no tables). Override the
- * path with POSTHOG_CREDENTIALS_FILE (used by tests).
+ * one env var NAME per PostHog workspace/instance plus a `default` workspace
+ * name. Per-alias keys: `<alias>` (API key env var NAME), `<alias>_host`
+ * (base URL), `<alias>_project_id` (project id). TOML MUST NOT contain
+ * literal secrets; the alias value is an env var name resolved via
+ * process env then ~/.agents/secrets.env.
+ * Resolution order: explicit `workspace` param -> POSTHOG_* env vars ->
+ * secrets.env -> credentials.toml default.
+ * Override paths with POSTHOG_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
  */
 export function credentialsFile() {
   return (
@@ -63,17 +70,18 @@ export function resolvePosthogConfig(workspace) {
   const names = Object.keys(creds).filter(
     (k) => k !== "default" && !k.endsWith("_host") && !k.endsWith("_project_id"),
   );
-  const envKey = process.env.POSTHOG_PERSONAL_API_KEY?.trim();
+  const envKey = readSecretFromEnv("POSTHOG_PERSONAL_API_KEY");
   const envHost = cleanHost(process.env.POSTHOG_HOST);
   const envProject = process.env.POSTHOG_PROJECT_ID?.trim();
   if (workspace) {
-    if (!creds[workspace]) {
+    const ref = creds[workspace];
+    if (!ref) {
       throw new UserError(
         `Unknown PostHog workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
       );
     }
     return {
-      key: creds[workspace],
+      key: resolveEnvNameReference(ref, `PostHog workspace "${workspace}"`),
       host: cleanHost(creds[`${workspace}_host`]) || envHost || DEFAULT_HOST,
       projectId: creds[`${workspace}_project_id`] || envProject || "1",
     };
@@ -81,16 +89,21 @@ export function resolvePosthogConfig(workspace) {
   if (envKey) {
     return { key: envKey, host: envHost || DEFAULT_HOST, projectId: envProject || "1" };
   }
-  if (creds.default && creds[creds.default]) {
-    const alias = creds.default;
+  if (creds.default) {
+    const alias = String(creds.default).trim();
+    if (!creds[alias]) {
+      throw new UserError(
+        `PostHog default workspace "${alias}" is not defined in ${credentialsFile()}`,
+      );
+    }
     return {
-      key: creds[alias],
+      key: resolveEnvNameReference(creds[alias], `PostHog default workspace "${alias}"`),
       host: cleanHost(creds[`${alias}_host`]) || envHost || DEFAULT_HOST,
       projectId: creds[`${alias}_project_id`] || envProject || "1",
     };
   }
   throw new UserError(
-    `POSTHOG_PERSONAL_API_KEY is not set in the server environment and no default workspace exists in ${credentialsFile()}`,
+    `POSTHOG_PERSONAL_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
   );
 }
 

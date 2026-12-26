@@ -10,38 +10,62 @@ const FAKE = "ntn_dummy_env";
 const credFile = join(tmpdir(), "notion-creds-test.toml");
 
 describe("resolveNotionKey — multi-workspace (credentials.toml)", () => {
+  const secretsFile = join(tmpdir(), "notion-secrets-test.env");
   beforeEach(() => {
     delete process.env.NOTION_API_KEY;
+    delete process.env.NOTION_ALPHA_KEY;
+    delete process.env.NOTION_BETA_KEY;
     process.env.NOTION_CREDENTIALS_FILE = credFile;
-    writeFileSync(credFile, 'default = "beta"\n\nalpha = "ntn_dummy_alpha"\nbeta = "ntn_dummy_beta"\n');
+    process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
+    // TOML holds env var NAMES only (no literal secrets).
+    writeFileSync(credFile, 'default = "beta"\n\nalpha = "NOTION_ALPHA_KEY"\nbeta = "NOTION_BETA_KEY"\n');
+    writeFileSync(secretsFile, "export NOTION_ALPHA_KEY=secret-alpha\nexport NOTION_BETA_KEY=secret-beta\n");
   });
   afterEach(() => {
     delete process.env.NOTION_CREDENTIALS_FILE;
+    delete process.env.AGENTS_SECRETS_ENV_FILE;
     delete process.env.NOTION_API_KEY;
+    delete process.env.NOTION_ALPHA_KEY;
+    delete process.env.NOTION_BETA_KEY;
     rmSync(credFile, { force: true });
+    rmSync(secretsFile, { force: true });
   });
-  it("loads flat credentials and picks the default workspace", () => {
-    assert.deepEqual(loadNotionCredentials(), { default: "beta", alpha: "ntn_dummy_alpha", beta: "ntn_dummy_beta" });
-    assert.equal(resolveNotionKey(), "ntn_dummy_beta");
+  it("loads flat credentials and picks the default workspace via env-name ref", () => {
+    assert.deepEqual(loadNotionCredentials(), { default: "beta", alpha: "NOTION_ALPHA_KEY", beta: "NOTION_BETA_KEY" });
+    assert.equal(resolveNotionKey(), "secret-beta");
   });
   it("explicit workspace wins over env and default", () => {
     process.env.NOTION_API_KEY = FAKE;
-    assert.equal(resolveNotionKey("alpha"), "ntn_dummy_alpha");
+    assert.equal(resolveNotionKey("alpha"), "secret-alpha");
   });
   it("env wins over toml default when no workspace is given", () => {
     process.env.NOTION_API_KEY = FAKE;
     assert.equal(resolveNotionKey(), FAKE);
   });
+  it("resolves workspace secret from process env when named by TOML", () => {
+    process.env.NOTION_ALPHA_KEY = "env-alpha";
+    assert.equal(resolveNotionKey("alpha"), "env-alpha");
+  });
   it("unknown workspace throws naming available workspaces (no secrets)", () => {
     assert.throws(() => resolveNotionKey("gamma"), (e) => {
       assert.match(e.message, /Unknown Notion workspace "gamma" \(available: alpha, beta\)/);
-      assert.ok(!e.message.includes("ntn_dummy_alpha"));
+      assert.ok(!e.message.includes("secret-alpha"));
       assert.ok(!e.message.includes(FAKE));
       return true;
     });
   });
+  it("rejects literal secret values in TOML (must be env var name)", () => {
+    writeFileSync(credFile, 'default = "alpha"\nalpha = "ntn_literal_secret_value"\n');
+    assert.throws(() => resolveNotionKey("alpha"), /env var NAME.*not a literal secret/);
+  });
+  it("fails when referenced env var is missing", () => {
+    rmSync(secretsFile, { force: true });
+    delete process.env.NOTION_ALPHA_KEY;
+    assert.throws(() => resolveNotionKey("alpha"), /NOTION_ALPHA_KEY.*not set/);
+  });
   it("missing env and missing file throws naming the env var and file", () => {
     process.env.NOTION_CREDENTIALS_FILE = join(tmpdir(), "notion-creds-absent.toml");
+    process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "notion-secrets-absent.env");
     assert.throws(() => resolveNotionKey(), /NOTION_API_KEY is not set/);
   });
   it("fetchTree sends the workspace token on every call", async () => {
@@ -60,7 +84,7 @@ describe("resolveNotionKey — multi-workspace (credentials.toml)", () => {
     };
     await fetchTree(ROOT, { maxDepth: 0, maxPages: 2, fetchFn: captureFetch, throttleMs: 0, workspace: "alpha" });
     assert.ok(seenAuth.length >= 2);
-    assert.ok(seenAuth.every((a) => a === "Bearer ntn_dummy_alpha"));
+    assert.ok(seenAuth.every((a) => a === "Bearer secret-alpha"));
   });
 });
 

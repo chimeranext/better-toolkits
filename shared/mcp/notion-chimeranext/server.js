@@ -9,13 +9,16 @@
  *
  * Auth: NOTION_API_KEY env (internal integration token, `ntn_…`) for the
  * default workspace. Multi-workspace credentials:
- * ~/.config/notion/credentials.toml holds one token per Notion workspace
- * plus a `default` workspace name. Resolution order: explicit `workspace`
+ * ~/.config/notion/credentials.toml holds one env var NAME per Notion
+ * workspace (for example `vertivo = "NOTION_VERTIVO_API_KEY"`) plus a
+ * `default` workspace name; token values live only in
+ * ~/.agents/secrets.env. Resolution order: explicit `workspace`
  * param -> NOTION_API_KEY env -> credentials.toml default. The file is
- * flat key = "value" (no tables). Integrations are per-workspace and an
+ * flat key = "value" (no tables). A literal token in the TOML is
+ * rejected. Integrations are per-workspace and an
  * owner must grant Content access to every page/database fetched (manual
- * Developer Portal step; see README). Secrets stay in env/TOML — never
- * in config JSON, chat, or logs.
+ * Developer Portal step; see README). Secrets stay in env/secrets.env —
+ * never in config JSON, chat, or logs.
  *
  * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
  * `initialize` handshake and no `Mcp-Session-Id` — every request is
@@ -30,6 +33,12 @@ import { z } from "zod";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import {
+  assertEnvNameReference,
+  readSecretFromEnv,
+  resolveEnvNameReference,
+  secretsEnvFile,
+} from "../lib/secrets-env.js";
 
 const API = "https://api.notion.com/v1";
 // Notion API 2025-09-03: databases are containers; rows live in a data source.
@@ -37,11 +46,12 @@ const VERSION = "2025-09-03";
 
 /**
  * Multi-workspace credentials: ~/.config/notion/credentials.toml holds one
- * internal integration token per Notion workspace plus a `default`
- * workspace name. Resolution order: explicit `workspace` param ->
- * NOTION_API_KEY env -> credentials.toml default. The file is flat
- * key = "value" (no tables). Override the path with
- * NOTION_CREDENTIALS_FILE (used by tests).
+ * env var NAME per Notion workspace plus a `default` workspace name.
+ * TOML values MUST be env var names (no literal secrets).
+ * Resolution order: explicit `workspace` param -> NOTION_API_KEY env ->
+ * ~/.agents/secrets.env (NOTION_API_KEY) -> credentials.toml default
+ * (alias -> env var name -> process env/secrets.env).
+ * Override paths with NOTION_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
  */
 export function credentialsFile() {
   return (
@@ -60,21 +70,41 @@ export function loadNotionCredentials(file = credentialsFile()) {
   return out;
 }
 
+function notionSecret(name, context) {
+  const value = readSecretFromEnv(name);
+  if (!value) {
+    throw new UserError(
+      `${context} references ${name}, but it is not set in process env or ${secretsEnvFile()}`,
+    );
+  }
+  return value;
+}
+
 export function resolveNotionKey(workspace) {
   const creds = loadNotionCredentials();
   const names = Object.keys(creds).filter((k) => k !== "default");
   if (workspace) {
-    if (!creds[workspace]) {
+    const ref = creds[workspace];
+    if (!ref) {
       throw new UserError(
         `Unknown Notion workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
       );
     }
-    return creds[workspace];
+    return resolveEnvNameReference(ref, `Notion workspace "${workspace}"`);
   }
-  if (process.env.NOTION_API_KEY?.trim()) return process.env.NOTION_API_KEY.trim();
-  if (creds.default && creds[creds.default]) return creds[creds.default];
+  const direct = readSecretFromEnv("NOTION_API_KEY");
+  if (direct) return direct;
+  if (creds.default) {
+    const alias = String(creds.default).trim();
+    if (!creds[alias]) {
+      throw new UserError(
+        `Notion default workspace "${alias}" is not defined in ${credentialsFile()}`,
+      );
+    }
+    return resolveEnvNameReference(creds[alias], `Notion default workspace "${alias}"`);
+  }
   throw new UserError(
-    `NOTION_API_KEY is not set in the server environment and no default workspace exists in ${credentialsFile()}`,
+    `NOTION_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
   );
 }
 

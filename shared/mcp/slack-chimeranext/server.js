@@ -26,14 +26,22 @@ import { z } from "zod";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import {
+  readSecretFromEnv,
+  resolveEnvNameReference,
+  secretsEnvFile,
+} from "../lib/secrets-env.js";
 
 const API = "https://slack.com/api";
 
 /**
- * Multi-workspace credentials: ~/.config/slack/tokens.toml holds one bot
- * token (xoxb-…) per Slack workspace plus a `default` workspace name.
+ * Multi-workspace credentials: ~/.config/slack/tokens.toml holds one env var
+ * NAME per Slack workspace plus a `default` workspace name.
+ * TOML values MUST be env var names (no literal secrets).
  * Resolution order: explicit `workspace` param -> SLACK_BOT_TOKEN env ->
- * tokens.toml default. Override the path with SLACK_TOKENS_FILE.
+ * ~/.agents/secrets.env (SLACK_BOT_TOKEN) -> tokens.toml default
+ * (alias -> env var name -> process env/secrets.env).
+ * Override paths with SLACK_TOKENS_FILE / AGENTS_SECRETS_ENV_FILE.
  */
 export function tokensFile() {
   return (
@@ -56,16 +64,28 @@ export function resolveSlackToken(workspace) {
   const tokens = loadSlackTokens();
   const names = Object.keys(tokens).filter((k) => k !== "default");
   if (workspace) {
-    if (!tokens[workspace]) {
+    const ref = tokens[workspace];
+    if (!ref) {
       throw new UserError(
         `Unknown Slack workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
       );
     }
-    return tokens[workspace];
+    return resolveEnvNameReference(ref, `Slack workspace "${workspace}"`);
   }
-  if (process.env.SLACK_BOT_TOKEN?.trim()) return process.env.SLACK_BOT_TOKEN.trim();
-  if (tokens.default && tokens[tokens.default]) return tokens[tokens.default];
-  throw new UserError("SLACK_BOT_TOKEN is not set in the server environment");
+  const direct = readSecretFromEnv("SLACK_BOT_TOKEN");
+  if (direct) return direct;
+  if (tokens.default) {
+    const alias = String(tokens.default).trim();
+    if (!tokens[alias]) {
+      throw new UserError(
+        `Slack default workspace "${alias}" is not defined in ${tokensFile()}`,
+      );
+    }
+    return resolveEnvNameReference(tokens[alias], `Slack default workspace "${alias}"`);
+  }
+  throw new UserError(
+    `SLACK_BOT_TOKEN is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${tokensFile()}`,
+  );
 }
 
 function token(workspace) {

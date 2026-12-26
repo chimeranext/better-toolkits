@@ -41,10 +41,12 @@ describe("gql — request build + auth header", () => {
   beforeEach(() => {
     process.env.LINEAR_API_KEY = FAKE_KEY;
     process.env.LINEAR_CREDENTIALS_FILE = join(tmpdir(), "linear-creds-nonexistent.toml");
+    process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "linear-secrets-nonexistent.env");
   });
   afterEach(() => {
     delete process.env.LINEAR_API_KEY;
     delete process.env.LINEAR_CREDENTIALS_FILE;
+    delete process.env.AGENTS_SECRETS_ENV_FILE;
   });
 
   it("POSTs to https://api.linear.app/graphql with the API key verbatim in Authorization", async () => {
@@ -88,22 +90,33 @@ describe("gql — request build + auth header", () => {
 
 describe("resolveLinearKey — multi-workspace (credentials.toml)", () => {
   const credFile = join(tmpdir(), "linear-creds-test.toml");
+  const secretsFile = join(tmpdir(), "linear-secrets-test.env");
   beforeEach(() => {
     delete process.env.LINEAR_API_KEY;
+    delete process.env.LINEAR_ALPHA_KEY;
+    delete process.env.LINEAR_BETA_KEY;
     process.env.LINEAR_CREDENTIALS_FILE = credFile;
-    writeFileSync(credFile, 'default = "beta"\n\nalpha = "lin_api_alpha"\nbeta = "lin_api_beta"\n');
+    process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
+    // TOML holds env var NAMES only (no literal secrets).
+    writeFileSync(credFile, 'default = "beta"\n\nalpha = "LINEAR_ALPHA_KEY"\nbeta = "LINEAR_BETA_KEY"\n');
+    writeFileSync(secretsFile, "export LINEAR_ALPHA_KEY=secret-alpha\nexport LINEAR_BETA_KEY=secret-beta\n");
   });
   afterEach(() => {
     delete process.env.LINEAR_CREDENTIALS_FILE;
+    delete process.env.AGENTS_SECRETS_ENV_FILE;
+    delete process.env.LINEAR_API_KEY;
+    delete process.env.LINEAR_ALPHA_KEY;
+    delete process.env.LINEAR_BETA_KEY;
     rmSync(credFile, { force: true });
+    rmSync(secretsFile, { force: true });
   });
-  it("loads flat credentials and picks the default workspace", () => {
-    assert.deepEqual(loadLinearCredentials(), { default: "beta", alpha: "lin_api_alpha", beta: "lin_api_beta" });
-    assert.equal(resolveLinearKey(), "lin_api_beta");
+  it("loads flat credentials and picks the default workspace via env-name ref", () => {
+    assert.deepEqual(loadLinearCredentials(), { default: "beta", alpha: "LINEAR_ALPHA_KEY", beta: "LINEAR_BETA_KEY" });
+    assert.equal(resolveLinearKey(), "secret-beta");
   });
   it("explicit workspace wins over env and default", () => {
     process.env.LINEAR_API_KEY = FAKE_KEY;
-    assert.equal(resolveLinearKey("alpha"), "lin_api_alpha");
+    assert.equal(resolveLinearKey("alpha"), "secret-alpha");
   });
   it("env wins over toml default when no workspace is given", () => {
     process.env.LINEAR_API_KEY = FAKE_KEY;
@@ -112,10 +125,19 @@ describe("resolveLinearKey — multi-workspace (credentials.toml)", () => {
   it("unknown workspace throws naming available workspaces (no secrets)", () => {
     assert.throws(() => resolveLinearKey("gamma"), /Unknown Linear workspace "gamma" \(available: alpha, beta\)/);
   });
+  it("rejects literal secret values in TOML", () => {
+    writeFileSync(credFile, 'default = "alpha"\nalpha = "lin_api_literal_secret"\n');
+    assert.throws(() => resolveLinearKey("alpha"), /env var NAME.*not a literal secret/);
+  });
+  it("fails when referenced env var is missing", () => {
+    rmSync(secretsFile, { force: true });
+    delete process.env.LINEAR_ALPHA_KEY;
+    assert.throws(() => resolveLinearKey("alpha"), /LINEAR_ALPHA_KEY.*not set/);
+  });
   it("gql sends the workspace key verbatim", async () => {
     const fetchFn = captureFetch({ data: { teams: { nodes: [] } } });
     await gql(QUERIES.teams, {}, { fetchFn, workspace: "alpha" });
-    assert.equal(fetchFn.calls[0].init.headers.Authorization, "lin_api_alpha");
+    assert.equal(fetchFn.calls[0].init.headers.Authorization, "secret-alpha");
   });
 });
 
