@@ -1,7 +1,6 @@
 # Toolkit / Assurance Governance Specification
 
 ## Purpose
-
 Evidence governance for assurance-toolkit: outcome-based metrics, per-stage gates, and traceable receipts that turn test runs into defensible release decisions.
 
 ## Requirements
@@ -18,7 +17,6 @@ The system SHALL measure outcomes, not activity: DORA (deployment frequency, lea
 
 - **WHEN** the flake quarantine grows
 - **THEN** the dashboard marks escape risk (coverage in debt), not only annoyance
-
 ### Requirement: Per-stage gates, fast ones first
 
 The system SHALL define gates per stage: commit (lint, unit, coverage of the change), PR (tests 100%, security criticals 0, `coverage_delta` ≥ 0), release (e2e pass, p95, DER under threshold, `can-i-deploy` where it applies). Cheap and fast first; each gate prevents a failure class that was seen or feared; flaky = defect (quarantine, fix, or remove).
@@ -27,7 +25,6 @@ The system SHALL define gates per stage: commit (lint, unit, coverage of the cha
 
 - **WHEN** a gate fails
 - **THEN** promotion is blocked with a direct link to the evidence that failed it
-
 ### Requirement: Traceable receipts (phase 7, slot filled)
 
 The system SHALL emit one receipt per verdict (tests, liveness, security): what ran, where, against which baseline, with which IDs (Linear, MASWE/MASTG, contract), and under which version (SemVer plus conventional commits, required in every repo via commitlint and automated releases). The `transversals/receipts/` slot stops being empty and is the auditable format of the release.
@@ -36,7 +33,6 @@ The system SHALL emit one receipt per verdict (tests, liveness, security): what 
 
 - **WHEN** the evidence for a release is requested
 - **THEN** the receipts reconstruct what was verified, with what result, and who signed it
-
 ### Requirement: Gate pipeline with GitOps patterns (ArgoCD)
 
 The system SHALL order gates as sync waves (infra/CRDs first, app after), with PreSync hooks (prior verification), Sync, and PostSync (later validation plus deletion policies); `ignoreDifferences` as a known baseline (what is known does not block, what is new does — same pattern as the Schemathesis baseline); health assessment as the liveness verdict; App of Apps to govern fleets. Recorded gap: the book's CI chapter was missing in the early release — do not invent its content.
@@ -50,7 +46,6 @@ The system SHALL order gates as sync waves (infra/CRDs first, app after), with P
 
 - **WHEN** the diff matches registered `ignoreDifferences` / baseline
 - **THEN** it does not block; if it is new, it blocks or enters the baseline as a known change
-
 ### Requirement: K8s pre-flight — every troubleshooting-guide failure is a gate
 
 The system SHALL turn the failure catalog (Ultimate K8s Troubleshooting Guide) into pre-deploy gates: requests/limits present and sane (Polaris/kube-linter, the "most common error"), probes defined, image/secrets exist, the HPA metric exists, least-privilege RBAC plus security contexts reviewed on the PR, quotas against the namespace, post-deploy service-discovery smoke (PostSync hook).
@@ -59,7 +54,6 @@ The system SHALL turn the failure catalog (Ultimate K8s Troubleshooting Guide) i
 
 - **WHEN** a Deployment does not declare liveness/readiness
 - **THEN** the gate stops it with the guide chapter that failure produces
-
 ### Requirement: Layered pre-flight with one owner per finding (kubernetes.qa matrices)
 
 The system SHALL order pre-flight in layers: kubeconform first (schema plus CRDs; kubeval deprecated, forbidden in new pipelines) → kube-score (PR gate best-practice: probes, limits, securityContext) → Trivy (images plus misconfig plus secrets plus SBOM) → Checkov (cross-IaC policy) plus kubeaudit (narrow security-only audit); Kubescape for multi-framework posture (NSA/CISA, MITRE, CIS, SOC2) plus RBAC; kube-bench for authoritative CIS on nodes (Job); kube-hunter excluded from the pipeline (unmaintained 2022, labs only). Anti-duplicate rule: one owner per finding type plus a single severity schema. Trivy is the OSS default; Snyk (Code SAST plus fix PRs) only if its dev workflow is in use.
@@ -68,7 +62,6 @@ The system SHALL order pre-flight in layers: kubeconform first (schema plus CRDs
 
 - **WHEN** kube-score and Trivy flag the same securityContext
 - **THEN** only the configured owner reports; the other silences the duplicate rule
-
 ### Requirement: Gates with an exit contract and per-env thresholds (kubeqa gates pattern)
 
 The system SHALL implement gates with exit codes (0 pass / 1 fail / 2 warnings-only), severity thresholds per environment (dev: critical, prod: warning), audit-first rollout (baseline, then progressive tighten), 5 layers (manifest, image, YAML policy without Rego, CIS compliance pre-check, diff against what is running), and admission pairs (Kyverno/Gatekeeper) as a backstop, not as the only gate.
