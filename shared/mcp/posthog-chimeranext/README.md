@@ -31,12 +31,23 @@ podman run -d --name posthog \
 
 ## Environment variables
 
-Multi-workspace: `~/.config/posthog/credentials.toml` holds one
-personal API key per workspace alias plus optional `<alias>_host` and
-`<alias>_project_id`, and a `default` alias (flat TOML, mode `0600`).
-Tools accept `workspace`. Resolution: explicit `workspace` →
-`POSTHOG_*` env → TOML `default`. Override path:
-`POSTHOG_CREDENTIALS_FILE`. SSOT de rutas: `shared/bootstrap/agents/better.md`.
+Multi-workspace: `~/.config/posthog/credentials.toml` holds, per workspace
+alias, the **env var NAME** of the personal API key (never the literal key,
+which the resolver rejects), plus optional plain `<alias>_host` and
+`<alias>_project_id` config, and a `default` alias (flat TOML, mode `0600`):
+
+```toml
+default = "personal"
+personal = "POSTHOG_PERSONAL_KEY"
+personal_host = "http://localhost:8000"
+personal_project_id = "1"
+```
+
+The secret value lives in process env or `~/.agents/secrets.env`. Tools
+accept `workspace`. Resolution: explicit `workspace` → `POSTHOG_*` env /
+secrets.env → TOML `default` (alias → env var name → env/secrets.env).
+Override paths: `POSTHOG_CREDENTIALS_FILE` / `AGENTS_SECRETS_ENV_FILE`.
+SSOT de rutas: `shared/bootstrap/agents/better.md`.
 
 | Var | Required | Meaning |
 | --- | --- | --- |

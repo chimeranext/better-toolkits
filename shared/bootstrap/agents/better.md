@@ -300,8 +300,21 @@ prefer `CLOUDFLARE_API_TOKEN` env for agents; never print values).
 
 File shape: flat `key = "value"` lines, no tables. Each key is a
 workspace alias. One optional `default = "<alias>"` line selects the
-default workspace. Token values stay in the TOML only: never in repo
-files, chat, or logs. Mode `0600` is recommended.
+default workspace. Mode `0600` is recommended.
+
+Secret-bearing values in these TOML files are **env var NAMES, never
+literal secrets** (for example `personal = "NOTION_PERSONAL_KEY"`). A
+literal token in a secret-bearing field is rejected by the resolver.
+Resolution order: process environment → `~/.agents/secrets.env`
+(`export NAME=value` / `NAME=value` lines, mode `0600`, never in repo
+files, chat, or logs) → TOML alias resolved as an env var name through
+the same two sources. Non-secret config fields may stay literal: PostHog
+`<alias>_host` / `<alias>_project_id`, Stitch `<alias>_gcp_project` /
+`<alias>_project_id`, and the `default` selectors. Direct provider env
+vars (`NOTION_API_KEY`, `LINEAR_API_KEY`, `SLACK_BOT_TOKEN`,
+`POSTHOG_PERSONAL_API_KEY`, ads `MEDIA_BUYER_*`) also resolve from
+`~/.agents/secrets.env` when unset in the process environment (override
+the path with `AGENTS_SECRETS_ENV_FILE`).
 Resolution order for every call: explicit `workspace` parameter, then
 the legacy env var, then the TOML `default`. An unknown alias fails
 listing available alias names only, with no values.

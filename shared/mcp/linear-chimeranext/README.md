@@ -7,15 +7,31 @@ una versión local, stateless, que habla directo con la API pública de Linear
 - Endpoint: `https://api.linear.app/graphql` (único, GraphQL — no hay REST).
 - Auth: `LINEAR_API_KEY` (personal API key, `lin_api_…`) enviada **verbatim**
   en el header `Authorization` (scheme de Linear: sin prefijo `Bearer` para
-  llaves personales). El secreto vive solo en env — nunca en config JSON, chat
-  o logs.
+  llaves personales). El secreto vive solo en el entorno del proceso o en
+  `~/.agents/secrets.env` — nunca en config JSON, chat o logs. El TOML
+  multi-workspace guarda **nombres** de variables de entorno, no secretos.
 - Stateless / ViteMCP: targets MCP revision 2026-07-28. Sin `initialize`
   handshake ni sesión — cada request es autocontenido.
 
 ## Requisito: API key
 
 1. Linear → Settings → Security & access → Personal API keys → create.
-2. Guarda el secret `lin_api_…` → `LINEAR_API_KEY` en env (nunca en claro).
+2. Guarda el secret `lin_api_…` en el entorno del proceso o en
+   `~/.agents/secrets.env` (modo `0600`) como `LINEAR_API_KEY` (nunca en claro).
+
+### Varios workspaces
+
+`~/.config/linear/credentials.toml` guarda solo el **nombre** de la env var
+por alias (nunca el secreto literal, que el resolver rechaza):
+
+```toml
+default = "personal"
+personal = "LINEAR_PERSONAL_KEY"
+```
+
+Resolución: parámetro `workspace` → `LINEAR_API_KEY` del env/secrets.env →
+`default` del TOML (alias → env var name → env/secrets.env). Override de
+ruta: `LINEAR_CREDENTIALS_FILE` / `AGENTS_SECRETS_ENV_FILE`.
 
 ## OpenCode (opt-in — no es parte del set canónico)
 

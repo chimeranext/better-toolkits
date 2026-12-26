@@ -9,24 +9,28 @@ markdown con inventario de URLs.
 ## Requisito: token (una vez, 5 min)
 
 1. `notion.so/my-account/integrations` → New integration → Internal (`academy-fetch`).
-2. Guarda el secret `ntn_…` en `~/.config/notion/credentials.toml` (alias por workspace + `default`, modo `0600`, nunca en claro en chat ni en el repo). Ver sección siguiente.
-3. Concedé el acceso al contenido de cada página/DB a extraer (paso manual obligatorio, ver *Acceso al contenido* más abajo).
+2. Guarda el secret en `~/.agents/secrets.env` (modo `0600`, nunca en claro en chat ni en el repo) como una variable de entorno, p. ej. `NOTION_VERTIVOLATAM_KEY=...`.
+3. En `~/.config/notion/credentials.toml` guarda solo el **nombre** de la variable (no el secreto): alias por workspace + `default`.
+4. Concedé el acceso al contenido de cada página/DB a extraer (paso manual obligatorio, ver *Acceso al contenido* más abajo).
 
 ### Varios workspaces (mismo patrón que Linear/Slack)
 
 Una integration vive en **un solo** workspace. Para cada workspace
 extra: creá una integration propia ahí, invitala a sus páginas/DB y
-guardá su token en `~/.config/notion/credentials.toml` (permisos
-`0600`, nunca en el repo ni en chat):
+referenciá su variable de entorno en `~/.config/notion/credentials.toml`
+(permisos `0600`, nunca en el repo ni en chat). El TOML guarda nombres
+de env vars, no secretos:
 
 ```toml
 default = "personal"
-vertivolatam = "ntn_…"
+vertivolatam = "NOTION_VERTIVOLATAM_KEY"
 ```
 
+El valor real vive en `~/.agents/secrets.env` o en el entorno del proceso.
 Las tools aceptan `workspace`: `fetch_tree {root, workspace: "vertivolatam"}`.
-Resolución: parámetro `workspace` → `NOTION_API_KEY` del env → `default`
-del TOML. Override de ruta: `NOTION_CREDENTIALS_FILE`.
+Resolución: parámetro `workspace` → `NOTION_API_KEY` del env/secrets.env → `default`
+del TOML (alias → env var name → env/secrets.env). Override de ruta:
+`NOTION_CREDENTIALS_FILE` / `AGENTS_SECRETS_ENV_FILE`.
 SSOT de rutas por servicio: `shared/bootstrap/agents/better.md`
 (sección *Per-service MCP credential files*); resumen en el `AGENTS.md` raíz.
 
