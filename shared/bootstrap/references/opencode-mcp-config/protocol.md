@@ -111,6 +111,21 @@ Linear, PostHog, Ads, Google), no solo para este provider:
   (`api.<provider>/apps/<APP_ID>/...`), seguir la redirección hasta la URL
   vigente y anotar el par entero antes de seguir.
 
+### Servers locales multi-workspace (patrón TOML + env, sin flujo OAuth)
+
+Los servers locales del repo (`slack-chimeranext`, `notion-chimeranext`,
+`linear-chimeranext`, `posthog-chimeranext`, `social-media-ads-mcp`) **no** usan
+el flujo OAuth de esta sección: cada workspace aprovisiona su token una vez
+(fuera de banda, en la consola del provider) y el server lo resuelve por alias
+— TOML guarda el **nombre** de la env var; el valor vive en el entorno o en
+`~/.agents/secrets.env` (stageado con `/secret-input`, nunca en chat). Rutas y
+orden de resolución: SSOT en `shared/bootstrap/agents/better.md` («Per-service
+MCP credential files») y en `openspec/specs/mcp-credential-resolution/spec.md`.
+Protocolo de consumo específico por server: junto a cada server en
+`shared/mcp/<server>/protocol.md` (ej. `shared/mcp/slack-chimeranext/protocol.md`:
+dónde buscar el TOML de Slack, dónde viven los tokens `xoxb`, scopes y errores
+típicos).
+
 ## 3. Redirect URIs: HTTP plano, ambas spellings registradas
 
 En la app → **OAuth & Permissions → Redirect URLs**, registrar **ambas** y

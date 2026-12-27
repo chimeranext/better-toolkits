@@ -14,8 +14,7 @@
 import { spawn } from "node:child_process";
 import readline from "node:readline";
 
-const SERVER =
-  "/home/kvttvrsis/Documentos/GitHub/chimeranext/better-toolkits/.agents/worktrees/slack-chimeranext/shared/mcp/slack-chimeranext/server.js";
+const SERVER = new URL("./server.js", import.meta.url).pathname;
 
 const EXPECTED_TOOLS = ["conversation_list", "message_post", "user_list"];
 

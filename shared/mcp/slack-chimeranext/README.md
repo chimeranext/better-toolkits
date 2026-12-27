@@ -6,6 +6,9 @@ hosteado de terceros para las operaciones básicas y estables: listar canales,
 postear un mensaje y listar usuarios. Stateless / ViteMCP (revisión MCP
 2026-07-28 — sin handshake `initialize`, sin `Mcp-Session-Id`).
 
+> Protocolo de consumo completo (dónde buscar el TOML, dónde viven los tokens,
+> scopes por herramienta y errores típicos): [`protocol.md`](protocol.md).
+
 ## Requisito: token
 
 1. Crea un bot token en `https://api.slack.com/apps` (App → OAuth & Permissions).
