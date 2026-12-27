@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { afterEach, describe, test } from "node:test";
 
 import {
-  authHeaders,
   defaultBaseUrl,
   defaultSelfUrl,
   imageSendAllowed,
@@ -13,14 +12,14 @@ import {
   peerImageSupport,
   summariseInbox,
   summariseTask,
+  wakeTokenAuthHeaders,
 } from "../server.js";
 
 const ENV_KEYS = [
   "A2A_PEER_URL",
-  "A2A_AUTH_HEADERS_JSON",
   "A2A_BRIDGE_CONFIG",
   "AGENTS_SECRETS_ENV_FILE",
-  "TEST_PEER_HEADERS",
+  "A2A_WAKE_TOKEN",
 ];
 const tmps = [];
 
@@ -55,13 +54,12 @@ describe("defaultBaseUrl", () => {
 });
 
 describe("loadBridgeConfig", () => {
-  test("parses peer_url, auth_headers_env and timeout_ms; ignores unknown keys", () => {
+  test("parses peer_url and timeout_ms; ignores unknown keys", () => {
     const cfg = tmpFile(
       "bridge.toml",
       [
         "# comment",
         'peer_url = "http://192.168.1.215:8001"',
-        'auth_headers_env = "TEST_PEER_HEADERS"',
         "timeout_ms = 45000",
         'unknown_future_key = "ignored"',
         "",
@@ -69,7 +67,6 @@ describe("loadBridgeConfig", () => {
     );
     assert.deepEqual(loadBridgeConfig(cfg), {
       peer_url: "http://192.168.1.215:8001",
-      auth_headers_env: "TEST_PEER_HEADERS",
       timeout_ms: 45000,
     });
   });
@@ -122,67 +119,26 @@ describe("peerImageSupport / imageSendAllowed", () => {
   });
 });
 
-describe("authHeaders from TOML env-name (secrets.env resolution)", () => {
-  test("resolves the named env var from process env first, then secrets.env", () => {
+describe("wakeTokenAuthHeaders", () => {
+  test("returns {} when A2A_WAKE_TOKEN is unset", () => {
+    process.env.AGENTS_SECRETS_ENV_FILE = "/nonexistent/a2a-bridge-secrets.env";
+    assert.deepEqual(wakeTokenAuthHeaders(), {});
+  });
+
+  test("returns the x-a2a-wake-token header from the A2A_WAKE_TOKEN secret", () => {
+    process.env.A2A_WAKE_TOKEN = "secret-token";
+    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "secret-token" });
+  });
+
+  test("resolves A2A_WAKE_TOKEN from process env first, then secrets.env", () => {
     const secrets = tmpFile(
       "secrets.env",
-      'export TEST_PEER_HEADERS={"Authorization":"Bearer from-file"}\n',
+      "A2A_WAKE_TOKEN=from-file\n",
     );
-    const cfg = tmpFile("bridge.toml", 'auth_headers_env = "TEST_PEER_HEADERS"\n');
     process.env.AGENTS_SECRETS_ENV_FILE = secrets;
-    assert.deepEqual(authHeaders(cfg), { Authorization: "Bearer from-file" });
-    process.env.TEST_PEER_HEADERS = '{"Authorization":"Bearer from-env"}';
-    assert.deepEqual(authHeaders(cfg), { Authorization: "Bearer from-env" });
-  });
-
-  test("direct A2A_AUTH_HEADERS_JSON still wins over the TOML name", () => {
-    const cfg = tmpFile("bridge.toml", 'auth_headers_env = "TEST_PEER_HEADERS"\n');
-    process.env.TEST_PEER_HEADERS = '{"Authorization":"Bearer from-var"}';
-    process.env.A2A_AUTH_HEADERS_JSON = '{"Authorization":"Bearer direct"}';
-    assert.deepEqual(authHeaders(cfg), { Authorization: "Bearer direct" });
-  });
-
-  test("rejects a literal header value in auth_headers_env (name required)", () => {
-    const cfg = tmpFile(
-      "bridge.toml",
-      'auth_headers_env = "Bearer xoxb-literal-not-a-name"\n',
-    );
-    assert.throws(() => authHeaders(cfg), /env var NAME/);
-  });
-
-  test("fails naming the missing env var when it resolves nowhere", () => {
-    const secrets = tmpFile("secrets.env", "export UNRELATED=1\n");
-    const cfg = tmpFile("bridge.toml", 'auth_headers_env = "TEST_PEER_HEADERS"\n');
-    process.env.AGENTS_SECRETS_ENV_FILE = secrets;
-    assert.throws(() => authHeaders(cfg), /TEST_PEER_HEADERS.*not set/);
-  });
-});
-
-describe("authHeaders (generic injected strategy)", () => {
-  test("is empty when unset or blank", () => {
-    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {});
-    process.env.A2A_AUTH_HEADERS_JSON = "  ";
-    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {});
-  });
-
-  test("parses a JSON object of header name -> string value", () => {
-    process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify({
-      Authorization: "Bearer token-value",
-      "X-Api-Key": "key-value",
-    });
-    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {
-      Authorization: "Bearer token-value",
-      "X-Api-Key": "key-value",
-    });
-  });
-
-  test("rejects malformed JSON and non-string values instead of calling unauthenticated", () => {
-    process.env.A2A_AUTH_HEADERS_JSON = "{nope";
-    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /not valid JSON/);
-    process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify({ Authorization: 42 });
-    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /must have a string value/);
-    process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify(["Authorization"]);
-    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /JSON object/);
+    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "from-file" });
+    process.env.A2A_WAKE_TOKEN = "from-env";
+    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "from-env" });
   });
 });
 

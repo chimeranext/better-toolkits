@@ -1,7 +1,7 @@
 # a2a-bridge config — NON-SECRET template (committable).
 # Copy to ~/.agents/a2a-bridge.toml (per machine) and adjust.
-# Secret values NEVER go in this file: auth_headers_env names an env var whose
-# value resolves from the process environment first, then ~/.agents/secrets.env.
+# Secret values NEVER go in this file; they resolve from the process
+# environment first, then ~/.agents/secrets.env.
 # Path override: $A2A_BRIDGE_CONFIG. Env vars always win over this file.
 
 # Peer A2A base URL (the OTHER machine). Plain config, not a secret.
@@ -10,11 +10,6 @@ peer_url = "http://192.168.1.215:8001"
 # This machine's own server base URL (for a2a_inbox lookups of incoming
 # activity). Plain config, not a secret.
 # self_url = "http://192.168.1.87:8001"
-
-# NAME of the env var holding the auth-headers JSON object, e.g.
-# export A2A_PEER_AUTH_HEADERS_JSON={"Authorization":"Bearer …"}
-# Stage the value with /secret-input; never paste it here or in chat.
-# auth_headers_env = "A2A_PEER_AUTH_HEADERS_JSON"
 
 # Per-request timeout in milliseconds (optional, positive int).
 # timeout_ms = 20000

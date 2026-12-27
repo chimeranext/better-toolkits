@@ -14,8 +14,9 @@ Agent A (OpenCode en la otra máquina, p. ej. 192.168.1.87)
 
 Fuera de alcance en esta PoC: despliegues públicos (túneles, hosting
 serverless, agentes remotos de terceros). El diseño no se casa con ninguno:
-el peer y la autenticación saliente son configuración (`A2A_PEER_URL`,
-`A2A_AUTH_HEADERS_JSON`), nunca código.
+el peer es configuración (`A2A_PEER_URL`); la autenticación saliente se
+deriva del secret `A2A_WAKE_TOKEN` (header `x-a2a-wake-token`), nunca de
+un JSON en el secrets env.
 
 ## Superficies
 
@@ -61,8 +62,8 @@ Endpoints verificados:
 
 Límites honestos:
 
-- Sin autenticación en LAN (la PoC es interna). Si un peer la requiere, el
-  bridge inyecta headers genéricos desde env (`A2A_AUTH_HEADERS_JSON`).
+- Sin autenticación en LAN (la PoC es interna). El bridge inyecta el
+  header `x-a2a-wake-token` derivado del secret `A2A_WAKE_TOKEN`.
 - Las tareas A2A viven **solo en memoria** del proceso (`InMemoryTaskStore`):
   un reinicio del server pierde las tareas. El MCP sí es stateless puro.
 - Binding gRPC: no implementado (la card solo anuncia JSONRPC + HTTP+JSON).
@@ -94,7 +95,7 @@ feed como `a2a.wake.refused` con su motivo; el token jamás se loguea.
 # server (esta máquina): generar el token UNA vez y cargarlo vía secrets.env
 A2A_WAKE_MODE=spawn A2A_WAKE_TOKEN="$(cat /tmp/opencode/a2a-wake-token.txt)" npm run dev
 
-# peer: mismo valor en su bridge vía A2A_AUTH_HEADERS_JSON (env de su proceso)
+# peer: mismo valor en su bridge vía A2A_WAKE_TOKEN (env de su proceso)
 curl -X POST http://<host>:8001/message:send \
   -H 'Content-Type: application/json' -H 'A2A-Version: 1.0' \
   -H "x-a2a-wake-token: $(cat /tmp/opencode/a2a-wake-token.txt)" \
@@ -102,8 +103,9 @@ curl -X POST http://<host>:8001/message:send \
 ```
 
 El bridge ya inyecta `metadata.originHostname` en cada `a2a_send`; para
-despertar al peer, su `A2A_AUTH_HEADERS_JSON` debe incluir el header
-`x-a2a-wake-token` (genérico: cualquier otro header de auth viaja igual).
+despertar al peer, el bridge del peer inyecta el header
+`x-a2a-wake-token` con el valor del secret `A2A_WAKE_TOKEN` (la misma
+token).
 
 ## Awareness: cómo te das cuenta de que A2A está pasando
 
@@ -143,10 +145,8 @@ cd bridge && npm install
 Configuración del bridge (patrón `llm-providers.toml`): los ajustes no
 secretos pueden vivir en `~/.agents/a2a-bridge.toml` (override
 `A2A_BRIDGE_CONFIG`; plantilla en `bridge/a2a-bridge.example.toml`) —
-`peer_url`, `auth_headers_env` (solo el **nombre** de la env var; el valor
-resuelve desde el entorno o `~/.agents/secrets.env`, nunca literal en el
-TOML) y `timeout_ms`. Precedencia en todo: argumento explícito > env vars
-(`A2A_PEER_URL` / `A2A_AUTH_HEADERS_JSON`) > TOML > defaults. La tool
+`peer_url` y `timeout_ms`. Precedencia en todo: argumento explícito > env vars
+(`A2A_PEER_URL`) > TOML > defaults. La tool
 `a2a_inbox` lista la actividad A2A entrante reciente de un server (feed de
 `/status.json`: tareas completadas, wakes spawneados/rechazados) — así se
 ven los mensajes recibidos desde una sesión, sin ir a los logs a mano;
