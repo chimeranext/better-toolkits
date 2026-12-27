@@ -126,6 +126,12 @@ function a2aAgentCard() {
     securityRequirements: [],
     defaultInputModes: ["text"],
     defaultOutputModes: ["text"],
+    metadata: {
+      ...(SELF_MODEL_STATE.model ? { model: SELF_MODEL_STATE.model } : {}),
+      ...(typeof SELF_MODEL_STATE.supportsImageInput === "boolean"
+        ? { supportsImageInput: SELF_MODEL_STATE.supportsImageInput }
+        : {}),
+    },
     skills: [
       {
         id: "ping",
@@ -229,6 +235,30 @@ const WAKE_MODE = process.env.A2A_WAKE_MODE || "off";
 const WAKE_TOKEN = process.env.A2A_WAKE_TOKEN || "";
 const WAKE_COOLDOWN_MS = Number(process.env.A2A_WAKE_COOLDOWN_MS || 60_000);
 const WAKE_TIMEOUT_MS = Number(process.env.A2A_WAKE_TIMEOUT_MS || 300_000);
+
+// Self model state (same TOML the bridge reads): this endpoint advertises
+// what its agent can read in the Agent Card metadata, and the executor
+// refuses image parts when the declared model/endpoint cannot read them —
+// instead of letting the inference provider fail opaque mid-flight
+// (e.g. "No endpoints found that support image input").
+function loadSelfModelState() {
+  const file = process.env.A2A_BRIDGE_CONFIG || `${os.homedir()}/.agents/a2a-bridge.toml`;
+  const out = {};
+  try {
+    for (const raw of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+      const m = raw.match(/^\s*([A-Za-z0-9_]+)\s*=\s*"?([^"\n]+)"?\s*(?:#.*)?$/);
+      if (!m) continue;
+      if (m[1] === "model") out.model = m[2].trim();
+      if (m[1] === "supports_image_input" && (m[2].trim() === "true" || m[2].trim() === "false")) {
+        out.supportsImageInput = m[2].trim() === "true";
+      }
+    }
+  } catch {
+    // No config file: state stays undeclared (null), peers must not send images.
+  }
+  return out;
+}
+const SELF_MODEL_STATE = loadSelfModelState();
 let wakeInFlight = false;
 let lastWakeAtMs = 0;
 
@@ -332,8 +362,25 @@ const viteMcpExecutor = {
         cooldownMs: WAKE_COOLDOWN_MS,
       });
 
+      // Image guard: refuse file parts up front when this endpoint's
+      // declared model cannot read images (see loadSelfModelState).
+      const hasFilePart = (userMessage.parts ?? []).some(
+        (part) =>
+          part.content?.$case === "file" ||
+          part.content?.$case === "url" ||
+          part.content?.$case === "raw",
+      );
+      const imageRefusal =
+        hasFilePart && SELF_MODEL_STATE.supportsImageInput !== true;
+
       let replyText;
-      if (decision.spawn) {
+      if (imageRefusal) {
+        replyText = `Image input not supported by this endpoint (model ${SELF_MODEL_STATE.model ?? "undeclared"} declares supports_image_input=${SELF_MODEL_STATE.supportsImageInput ?? "unset"}); resend as text.`;
+        recordActivity("a2a.image.refused", {
+          taskId,
+          model: SELF_MODEL_STATE.model ?? null,
+        });
+      } else if (decision.spawn) {
         wakeInFlight = true;
         lastWakeAtMs = Date.now();
         recordActivity("a2a.wake.spawned", {

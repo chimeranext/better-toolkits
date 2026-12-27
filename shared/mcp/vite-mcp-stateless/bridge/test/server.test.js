@@ -7,7 +7,9 @@ import { afterEach, describe, test } from "node:test";
 import {
   authHeaders,
   defaultBaseUrl,
+  imageSendAllowed,
   loadBridgeConfig,
+  peerImageSupport,
   summariseTask,
 } from "../server.js";
 
@@ -73,6 +75,49 @@ describe("loadBridgeConfig", () => {
   test("missing file yields {}", () => {
     assert.deepEqual(loadBridgeConfig("/nonexistent/a2a-bridge.toml"), {});
   });
+
+  test("parses model and image-support booleans; ignores malformed booleans", () => {
+    const cfg = tmpFile(
+      "bridge.toml",
+      [
+        'model = "deepseek/deepseek-chat"',
+        "supports_image_input = false",
+        "peer_supports_image_input = true",
+        "",
+      ].join("\n"),
+    );
+    assert.deepEqual(loadBridgeConfig(cfg), {
+      model: "deepseek/deepseek-chat",
+      supports_image_input: false,
+      peer_supports_image_input: true,
+    });
+    const bad = tmpFile("bridge.toml", "supports_image_input = maybe\n");
+    assert.deepEqual(loadBridgeConfig(bad), {});
+  });
+});
+
+describe("peerImageSupport / imageSendAllowed", () => {
+  test("card capabilities win over metadata over TOML cache over unknown", () => {
+    const cfg = { peer_supports_image_input: false };
+    assert.equal(
+      peerImageSupport({ capabilities: { supportsImageInput: true } }, cfg),
+      true,
+    );
+    assert.equal(
+      peerImageSupport({ metadata: { supportsImageInput: true } }, cfg),
+      true,
+    );
+    assert.equal(peerImageSupport({}, cfg), false);
+    assert.equal(peerImageSupport({}, {}), null);
+    assert.equal(peerImageSupport(null, cfg), false);
+  });
+
+  test("only an explicit true allows sending an image part", () => {
+    assert.equal(imageSendAllowed(true), true);
+    assert.equal(imageSendAllowed(false), false);
+    assert.equal(imageSendAllowed(null), false);
+    assert.equal(imageSendAllowed(undefined), false);
+  });
 });
 
 describe("authHeaders from TOML env-name (secrets.env resolution)", () => {
@@ -113,9 +158,9 @@ describe("authHeaders from TOML env-name (secrets.env resolution)", () => {
 
 describe("authHeaders (generic injected strategy)", () => {
   test("is empty when unset or blank", () => {
-    assert.deepEqual(authHeaders(), {});
+    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {});
     process.env.A2A_AUTH_HEADERS_JSON = "  ";
-    assert.deepEqual(authHeaders(), {});
+    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {});
   });
 
   test("parses a JSON object of header name -> string value", () => {
@@ -123,7 +168,7 @@ describe("authHeaders (generic injected strategy)", () => {
       Authorization: "Bearer token-value",
       "X-Api-Key": "key-value",
     });
-    assert.deepEqual(authHeaders(), {
+    assert.deepEqual(authHeaders("/nonexistent/a2a-bridge.toml"), {
       Authorization: "Bearer token-value",
       "X-Api-Key": "key-value",
     });
@@ -131,11 +176,11 @@ describe("authHeaders (generic injected strategy)", () => {
 
   test("rejects malformed JSON and non-string values instead of calling unauthenticated", () => {
     process.env.A2A_AUTH_HEADERS_JSON = "{nope";
-    assert.throws(() => authHeaders(), /not valid JSON/);
+    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /not valid JSON/);
     process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify({ Authorization: 42 });
-    assert.throws(() => authHeaders(), /must have a string value/);
+    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /must have a string value/);
     process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify(["Authorization"]);
-    assert.throws(() => authHeaders(), /JSON object/);
+    assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /JSON object/);
   });
 });
 

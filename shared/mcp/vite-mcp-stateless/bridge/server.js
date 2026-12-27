@@ -81,6 +81,13 @@ export function bridgeConfigFile() {
  *                        (resolved process env -> ~/.agents/secrets.env;
  *                        a literal value here is rejected at use time)
  *   timeout_ms        -> per-request timeout (positive integer)
+ *   model                     -> this machine's agent model id (self state)
+ *   supports_image_input      -> can THIS machine's agent read images?
+ *   peer_supports_image_input -> cached peer state (fallback when the peer
+ *                                card does not declare it; update via discover)
+ * Not every endpoint/model reads images: if the peer does not declare
+ * image support, a2a_send refuses image parts BEFORE posting instead of
+ * letting the provider fail mid-flight.
  * Unknown keys are ignored (forward compatibility). Missing file -> {}.
  */
 export function loadBridgeConfig(file = bridgeConfigFile()) {
@@ -91,8 +98,10 @@ export function loadBridgeConfig(file = bridgeConfigFile()) {
     if (!m) continue;
     const [, key, value] = m;
     const v = value.trim();
-    if (key === "peer_url" || key === "auth_headers_env") {
+    if (key === "peer_url" || key === "auth_headers_env" || key === "model") {
       out[key] = v;
+    } else if (key === "supports_image_input" || key === "peer_supports_image_input") {
+      if (v === "true" || v === "false") out[key] = v === "true";
     } else if (key === "timeout_ms") {
       const n = Number.parseInt(v, 10);
       if (Number.isInteger(n) && n > 0) out.timeout_ms = n;
@@ -104,6 +113,23 @@ export function loadBridgeConfig(file = bridgeConfigFile()) {
 export function defaultBaseUrl(configFile) {
   const fromConfig = loadBridgeConfig(configFile).peer_url;
   return (process.env.A2A_PEER_URL || fromConfig || "http://127.0.0.1:8001").replace(/\/+$/, "");
+}
+
+/**
+ * Peer image-input support, derived in precedence order:
+ * card capabilities -> card metadata -> local TOML cached peer state -> null
+ * (unknown). Only an explicit `true` allows sending image parts.
+ */
+export function peerImageSupport(card, cfg = {}) {
+  const fromCard =
+    card?.capabilities?.supportsImageInput ?? card?.metadata?.supportsImageInput;
+  if (typeof fromCard === "boolean") return fromCard;
+  if (typeof cfg.peer_supports_image_input === "boolean") return cfg.peer_supports_image_input;
+  return null;
+}
+
+export function imageSendAllowed(support) {
+  return support === true;
 }
 
 function parseAuthHeadersJson(raw, sourceLabel) {
@@ -208,6 +234,7 @@ server.addTool({
       throw new UserError(`a2a_discover ${base} -> http ${result.status}: ${result.text.slice(0, 500)}`);
     }
     const card = result.json;
+    const cfg = loadBridgeConfig();
     return asText({
       url: base,
       name: card.name ?? null,
@@ -219,6 +246,13 @@ server.addTool({
       })),
       skills: (card.skills ?? []).map((s) => s.id),
       capabilities: card.capabilities ?? null,
+      // Model/image state: peer capability (card first, TOML cache fallback)
+      // and this machine's own declaration from the local TOML.
+      supportsImageInput: peerImageSupport(card, cfg),
+      model: card.metadata?.model ?? null,
+      selfModel: cfg.model ?? null,
+      selfSupportsImageInput:
+        typeof cfg.supports_image_input === "boolean" ? cfg.supports_image_input : null,
     });
   },
 });
@@ -230,9 +264,44 @@ server.addTool({
   parameters: z.object({
     url: urlParam,
     text: z.string().describe("Message text for the remote agent."),
+    image_url: z
+      .string()
+      .optional()
+      .describe(
+        "Optional image to attach as a file part. Refused before sending unless the peer declares image input support (card or peer_supports_image_input in a2a-bridge.toml).",
+      ),
+    image_media_type: z
+      .string()
+      .optional()
+      .describe("Media type for image_url (default image/png)."),
   }),
-  execute: async ({ url, text }) => {
+  execute: async ({ url, text, image_url, image_media_type }) => {
     const base = (url || defaultBaseUrl()).replace(/\/+$/, "");
+    const parts = [{ kind: "text", text }];
+    if (image_url) {
+      const cfg = loadBridgeConfig();
+      let support = peerImageSupport(null, cfg);
+      if (support === null) {
+        // No cached peer state: ask the card before deciding.
+        try {
+          const cardRes = await fetchJson(`${base}/.well-known/agent-card.json`, {
+            headers: { ...authHeaders() },
+          });
+          if (cardRes.ok) support = peerImageSupport(cardRes.json, cfg);
+        } catch {
+          support = null;
+        }
+      }
+      if (!imageSendAllowed(support)) {
+        throw new UserError(
+          `peer ${base} does not declare image input support (supportsImageInput=${support}); refusing to send the image part. Set peer_supports_image_input in a2a-bridge.toml only if you verified that endpoint reads images.`,
+        );
+      }
+      parts.push({
+        kind: "file",
+        file: { uri: image_url, mimeType: image_media_type || "image/png" },
+      });
+    }
     let result;
     try {
       result = await fetchJson(`${base}/message:send`, {
@@ -250,7 +319,7 @@ server.addTool({
             // spawn a run for messages that originated on its own host
             // (anti ping-pong between two autonomous agents).
             metadata: { originHostname: os.hostname() },
-            parts: [{ kind: "text", text }],
+            parts,
           },
         }),
       });

@@ -148,6 +148,17 @@ resuelve desde el entorno o `~/.agents/secrets.env`, nunca literal en el
 TOML) y `timeout_ms`. Precedencia en todo: argumento explícito > env vars
 (`A2A_PEER_URL` / `A2A_AUTH_HEADERS_JSON`) > TOML > defaults.
 
+**Estado de modelo/imagen por participante (en ese mismo TOML):** no todos
+los endpoints leen imágenes — el fallo típico llega tarde y opaco del
+provider de inferencia («No endpoints found that support image input»).
+Por eso el TOML declara el estado de cada participante: `model` +
+`supports_image_input` (esta máquina; el server lo anuncia en el metadata
+de su Agent Card y rechaza file parts si es `false`) y
+`peer_supports_image_input` (caché del peer; el bridge lo usa como fallback
+cuando la card no lo declara). El bridge **se niega a enviar** una parte de
+imagen salvo que el soporte resuelto sea exactamente `true` — evidencia
+local primero, error del provider nunca.
+
 ## Probar A2A
 
 ```bash
