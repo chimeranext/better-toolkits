@@ -146,7 +146,11 @@ nunca va al repo (vive como `SLACK_MCP_CLIENT_SECRET` stageado con
   resuelto desde el entorno o `~/.agents/secrets.env` (literales rechazados).
   Precedencia: argumento de tool > env vars > TOML > defaults. El token de
   wake (si el peer usa wake mode) viaja como header dentro de ese JSON de auth
-  headers — nunca en el payload ni pegado en chat.
+  headers — nunca en el payload ni pegado en chat. El mismo TOML declara el
+  estado de modelo por participante (`model`, `supports_image_input` propio
+  anunciado en la Agent Card, `peer_supports_image_input` como caché del peer):
+  el bridge se niega a enviar imágenes salvo soporte explícito `true`, para no
+  descubrir la limitación a mitad de vuelo desde el provider de inferencia.
 - **Scopes bot verificados en este host:** tras agregarlos en la consola y
   reinstalar, el token bot de la app trae `reactions:read, channels:read,
   channels:history, groups:read, im:read, im:history, im:write, mpim:read,
