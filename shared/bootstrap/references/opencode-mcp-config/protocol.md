@@ -139,6 +139,14 @@ nunca va al repo (vive como `SLACK_MCP_CLIENT_SECRET` stageado con
   scope real (ej. `chat.postMessage`): si devuelve `missing_scope`, el campo
   `provided` lista los scopes **efectivos** del token — comparar contra los
   pedidos antes de declarar la auth sana.
+- **Bridge A2A local** (`a2a-bridge`, `shared/mcp/vite-mcp-stateless/bridge/`):
+  su configuración por máquina vive en `~/.agents/a2a-bridge.toml` (patrón
+  `llm-providers.toml`: no secreto, plantilla `a2a-bridge.example.toml` en el
+  repo) — `peer_url` plano y `auth_headers_env` como **nombre** de env var
+  resuelto desde el entorno o `~/.agents/secrets.env` (literales rechazados).
+  Precedencia: argumento de tool > env vars > TOML > defaults. El token de
+  wake (si el peer usa wake mode) viaja como header dentro de ese JSON de auth
+  headers — nunca en el payload ni pegado en chat.
 
 ### Servers locales multi-workspace (patrón TOML + env, sin flujo OAuth)
 
