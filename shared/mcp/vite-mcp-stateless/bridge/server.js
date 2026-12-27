@@ -35,6 +35,7 @@ import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
 import crypto from "node:crypto";
 import { appendFileSync } from "node:fs";
+import os from "node:os";
 
 const BRIDGE_LOG = process.env.A2A_BRIDGE_LOG || "/tmp/opencode/a2a-bridge.log";
 
@@ -172,6 +173,10 @@ server.addTool({
           message: {
             role: "ROLE_USER",
             messageId: crypto.randomUUID(),
+            // Non-secret origin marker: lets a wake-mode peer refuse to
+            // spawn a run for messages that originated on its own host
+            // (anti ping-pong between two autonomous agents).
+            metadata: { originHostname: os.hostname() },
             parts: [{ kind: "text", text }],
           },
         }),

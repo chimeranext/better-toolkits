@@ -67,6 +67,44 @@ Límites honestos:
   un reinicio del server pierde las tareas. El MCP sí es stateless puro.
 - Binding gRPC: no implementado (la card solo anuncia JSONRPC + HTTP+JSON).
 
+## Wake mode: el executor despierta al agente real
+
+Por defecto el executor responde determinísticamente (tabla de skills). Con
+wake mode, un mensaje A2A autorizado **spawnea un run headless real**
+(`opencode run --standalone --auto`) cuyo stdout se convierte en el
+artifact de la tarea: el peer dormido se despierta por LAN directa, sin
+temporizadores ni comentarios intermediarios.
+
+| Env (server) | Default | Nota |
+|---|---|---|
+| `VITEMCP_AGENT_MODE` | `off` | `spawn` habilita el wake |
+| `VITEMCP_WAKE_TOKEN` | — | secreto compartido; sin esto nunca spawnea |
+| `VITEMCP_WAKE_MODEL` | default de opencode | `--model` del run |
+| `VITEMCP_WAKE_TIMEOUT_MS` | `300000` | tope por run |
+| `VITEMCP_WAKE_COOLDOWN_MS` | `60000` | enfriamiento entre spawns |
+
+Guardas (en `wake-guard.mjs`, con tests): token por header
+`x-a2a-wake-token` (nunca en el payload, que queda en el historial),
+comparación constant-time, un solo run en vuelo, cooldown, y rechazo de
+mensajes con `metadata.originHostname` igual al propio hostname
+(anti ping-pong; el bridge lo setea siempre). Todo rechazo queda en el
+feed como `a2a.wake.refused` con su motivo; el token jamás se loguea.
+
+```bash
+# server (esta máquina): generar el token UNA vez y cargarlo vía secrets.env
+VITEMCP_AGENT_MODE=spawn VITEMCP_WAKE_TOKEN="$(cat /tmp/opencode/a2a-wake-token.txt)" npm run dev
+
+# peer: mismo valor en su bridge vía A2A_AUTH_HEADERS_JSON (env de su proceso)
+curl -X POST http://<host>:8001/message:send \
+  -H 'Content-Type: application/json' -H 'A2A-Version: 1.0' \
+  -H "x-a2a-wake-token: $(cat /tmp/opencode/a2a-wake-token.txt)" \
+  -d '{"message":{"role":"ROLE_USER","messageId":"wake-1","metadata":{"originHostname":"peer-box"},"parts":[{"kind":"text","text":"Reply with exactly: WAKE-OK"}]}}'
+```
+
+El bridge ya inyecta `metadata.originHostname` en cada `a2a_send`; para
+despertar al peer, su `A2A_AUTH_HEADERS_JSON` debe incluir el header
+`x-a2a-wake-token` (genérico: cualquier otro header de auth viaja igual).
+
 ## Awareness: cómo te das cuenta de que A2A está pasando
 
 A2A es HTTP request/response (sin socket persistente, sin heartbeat): no

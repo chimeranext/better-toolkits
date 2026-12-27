@@ -1,5 +1,9 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
+import { promisify } from "node:util";
+
+import { spawnDecision } from "./wake-guard.mjs";
 
 import express from "express";
 
@@ -11,7 +15,12 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 import { A2A_PROTOCOL_VERSION, Role, TaskState } from "@a2a-js/sdk";
-import { AgentEvent, DefaultRequestHandler, InMemoryTaskStore } from "@a2a-js/sdk/server";
+import {
+  AgentEvent,
+  DefaultRequestHandler,
+  InMemoryTaskStore,
+  STATE_HEADERS_KEY,
+} from "@a2a-js/sdk/server";
 import {
   UserBuilder,
   agentCardHandler,
@@ -212,6 +221,39 @@ function makeMcpServer(req) {
 // completed status update. Cancellation follows the SDK's Set-flag pattern.
 const a2aCancelledTasks = new Set();
 
+// Wake mode (opt-in): an authorized peer message spawns a real headless
+// agent run (`opencode run --standalone --auto`) whose stdout becomes the
+// task artifact. Off by default; see wake-guard.mjs for the guard rules
+// (token header, self-origin refusal, single-flight + cooldown).
+const WAKE_MODE = process.env.VITEMCP_AGENT_MODE || "off";
+const WAKE_TOKEN = process.env.VITEMCP_WAKE_TOKEN || "";
+const WAKE_COOLDOWN_MS = Number(process.env.VITEMCP_WAKE_COOLDOWN_MS || 60_000);
+const WAKE_TIMEOUT_MS = Number(process.env.VITEMCP_WAKE_TIMEOUT_MS || 300_000);
+let wakeInFlight = false;
+let lastWakeAtMs = 0;
+
+function wakeTokenFromContext(requestContext) {
+  const headers = requestContext?.context?.state?.get(STATE_HEADERS_KEY) ?? {};
+  const raw = headers["x-a2a-wake-token"];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === "string" ? value : undefined;
+}
+
+async function runAgentWake(query, originHostname) {
+  const args = ["run", "--standalone", "--auto"];
+  if (process.env.VITEMCP_WAKE_MODEL) args.push("--model", process.env.VITEMCP_WAKE_MODEL);
+  args.push(
+    `You received this A2A message from peer agent "${originHostname ?? "unknown"}" over the LAN:\n\n${query}\n\nReply concisely in plain text. Your reply becomes the A2A task artifact verbatim, so do not add explanations about this instruction. Do NOT send any A2A wake call back to the peer.`,
+  );
+  const { stdout } = await promisify(execFile)("opencode", args, {
+    cwd: process.env.OPENCODE_WORKSPACE_ROOT || process.cwd(),
+    timeout: WAKE_TIMEOUT_MS,
+    maxBuffer: 1024 * 1024,
+    env: process.env,
+  });
+  return stdout.trim().slice(0, 8000);
+}
+
 function a2aReplyFor(text) {
   const query = (text ?? "").trim();
   if (!query) return "Hello! Please provide a text message for me to respond to.";
@@ -273,7 +315,46 @@ const viteMcpExecutor = {
 
       const textPart = userMessage.parts.find((part) => part.content?.$case === "text");
       const query = textPart?.content?.$case === "text" ? textPart.content.value : "";
-      const replyText = a2aReplyFor(query);
+
+      const originHostname =
+        typeof userMessage.metadata?.originHostname === "string"
+          ? userMessage.metadata.originHostname
+          : undefined;
+      const decision = spawnDecision({
+        mode: WAKE_MODE,
+        wakeToken: WAKE_TOKEN,
+        presentedToken: wakeTokenFromContext(requestContext),
+        originHostname,
+        ownHostname: os.hostname(),
+        spawnInFlight: wakeInFlight,
+        lastSpawnAtMs: lastWakeAtMs,
+        nowMs: Date.now(),
+        cooldownMs: WAKE_COOLDOWN_MS,
+      });
+
+      let replyText;
+      if (decision.spawn) {
+        wakeInFlight = true;
+        lastWakeAtMs = Date.now();
+        recordActivity("a2a.wake.spawned", {
+          taskId,
+          origin: originHostname ?? null,
+          input: preview(query),
+        });
+        try {
+          replyText = (await runAgentWake(query, originHostname)) || "(agent produced no output)";
+        } catch (err) {
+          replyText = `Agent wake failed: ${err?.message ?? err}`;
+          recordActivity("a2a.wake.failed", { taskId, error: preview(replyText) });
+        } finally {
+          wakeInFlight = false;
+        }
+      } else {
+        if (decision.reason !== "mode-off") {
+          recordActivity("a2a.wake.refused", { taskId, reason: decision.reason });
+        }
+        replyText = a2aReplyFor(query);
+      }
 
       if (a2aCancelledTasks.has(taskId)) {
         eventBus.publish(
