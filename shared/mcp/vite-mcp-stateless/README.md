@@ -77,11 +77,11 @@ temporizadores ni comentarios intermediarios.
 
 | Env (server) | Default | Nota |
 |---|---|---|
-| `VITEMCP_AGENT_MODE` | `off` | `spawn` habilita el wake |
-| `VITEMCP_WAKE_TOKEN` | — | secreto compartido; sin esto nunca spawnea |
-| `VITEMCP_WAKE_MODEL` | default de opencode | `--model` del run |
-| `VITEMCP_WAKE_TIMEOUT_MS` | `300000` | tope por run |
-| `VITEMCP_WAKE_COOLDOWN_MS` | `60000` | enfriamiento entre spawns |
+| `A2A_WAKE_MODE` | `off` | `spawn` habilita el wake |
+| `A2A_WAKE_TOKEN` | — | secreto compartido; sin esto nunca spawnea |
+| `A2A_WAKE_MODEL` | default de opencode | `--model` del run |
+| `A2A_WAKE_TIMEOUT_MS` | `300000` | tope por run |
+| `A2A_WAKE_COOLDOWN_MS` | `60000` | enfriamiento entre spawns |
 
 Guardas (en `wake-guard.mjs`, con tests): token por header
 `x-a2a-wake-token` (nunca en el payload, que queda en el historial),
@@ -92,7 +92,7 @@ feed como `a2a.wake.refused` con su motivo; el token jamás se loguea.
 
 ```bash
 # server (esta máquina): generar el token UNA vez y cargarlo vía secrets.env
-VITEMCP_AGENT_MODE=spawn VITEMCP_WAKE_TOKEN="$(cat /tmp/opencode/a2a-wake-token.txt)" npm run dev
+A2A_WAKE_MODE=spawn A2A_WAKE_TOKEN="$(cat /tmp/opencode/a2a-wake-token.txt)" npm run dev
 
 # peer: mismo valor en su bridge vía A2A_AUTH_HEADERS_JSON (env de su proceso)
 curl -X POST http://<host>:8001/message:send \

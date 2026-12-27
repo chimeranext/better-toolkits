@@ -225,10 +225,10 @@ const a2aCancelledTasks = new Set();
 // agent run (`opencode run --standalone --auto`) whose stdout becomes the
 // task artifact. Off by default; see wake-guard.mjs for the guard rules
 // (token header, self-origin refusal, single-flight + cooldown).
-const WAKE_MODE = process.env.VITEMCP_AGENT_MODE || "off";
-const WAKE_TOKEN = process.env.VITEMCP_WAKE_TOKEN || "";
-const WAKE_COOLDOWN_MS = Number(process.env.VITEMCP_WAKE_COOLDOWN_MS || 60_000);
-const WAKE_TIMEOUT_MS = Number(process.env.VITEMCP_WAKE_TIMEOUT_MS || 300_000);
+const WAKE_MODE = process.env.A2A_WAKE_MODE || "off";
+const WAKE_TOKEN = process.env.A2A_WAKE_TOKEN || "";
+const WAKE_COOLDOWN_MS = Number(process.env.A2A_WAKE_COOLDOWN_MS || 60_000);
+const WAKE_TIMEOUT_MS = Number(process.env.A2A_WAKE_TIMEOUT_MS || 300_000);
 let wakeInFlight = false;
 let lastWakeAtMs = 0;
 
@@ -241,7 +241,7 @@ function wakeTokenFromContext(requestContext) {
 
 async function runAgentWake(query, originHostname) {
   const args = ["run", "--standalone", "--auto"];
-  if (process.env.VITEMCP_WAKE_MODEL) args.push("--model", process.env.VITEMCP_WAKE_MODEL);
+  if (process.env.A2A_WAKE_MODEL) args.push("--model", process.env.A2A_WAKE_MODEL);
   args.push(
     `You received this A2A message from peer agent "${originHostname ?? "unknown"}" over the LAN:\n\n${query}\n\nReply concisely in plain text. Your reply becomes the A2A task artifact verbatim, so do not add explanations about this instruction. Do NOT send any A2A wake call back to the peer.`,
   );
