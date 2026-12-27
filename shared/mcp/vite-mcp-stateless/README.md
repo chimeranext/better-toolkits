@@ -146,7 +146,11 @@ secretos pueden vivir en `~/.agents/a2a-bridge.toml` (override
 `peer_url`, `auth_headers_env` (solo el **nombre** de la env var; el valor
 resuelve desde el entorno o `~/.agents/secrets.env`, nunca literal en el
 TOML) y `timeout_ms`. Precedencia en todo: argumento explícito > env vars
-(`A2A_PEER_URL` / `A2A_AUTH_HEADERS_JSON`) > TOML > defaults.
+(`A2A_PEER_URL` / `A2A_AUTH_HEADERS_JSON`) > TOML > defaults. La tool
+`a2a_inbox` lista la actividad A2A entrante reciente de un server (feed de
+`/status.json`: tareas completadas, wakes spawneados/rechazados) — así se
+ven los mensajes recibidos desde una sesión, sin ir a los logs a mano;
+`self_url` en el TOML apunta a tu propio server para el inbox local.
 
 **Estado de modelo/imagen por participante (en ese mismo TOML):** no todos
 los endpoints leen imágenes — el fallo típico llega tarde y opaco del

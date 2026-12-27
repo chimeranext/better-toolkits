@@ -38,6 +38,7 @@
  *   - a2a_discover  GET  /.well-known/agent-card.json — summarise a peer agent (name, interfaces, skills)
  *   - a2a_send      POST /message:send                — delegate a text task, return task id/state/artifact
  *   - a2a_get_task  GET  /tasks/:id                   — fetch one task by id
+ *   - a2a_inbox     GET  /status.json (feed)          — recent incoming A2A activity on a server
  */
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
@@ -77,6 +78,7 @@ export function bridgeConfigFile() {
  * Load the non-secret bridge config (flat `key = value` lines, same shape
  * as the other multi-workspace loaders). Recognised keys:
  *   peer_url          -> default peer base URL (plain config)
+ *   self_url          -> this machine's own server base URL (for a2a_inbox)
  *   auth_headers_env  -> env var NAME holding the auth-headers JSON
  *                        (resolved process env -> ~/.agents/secrets.env;
  *                        a literal value here is rejected at use time)
@@ -98,7 +100,7 @@ export function loadBridgeConfig(file = bridgeConfigFile()) {
     if (!m) continue;
     const [, key, value] = m;
     const v = value.trim();
-    if (key === "peer_url" || key === "auth_headers_env" || key === "model") {
+    if (key === "peer_url" || key === "self_url" || key === "auth_headers_env" || key === "model") {
       out[key] = v;
     } else if (key === "supports_image_input" || key === "peer_supports_image_input") {
       if (v === "true" || v === "false") out[key] = v === "true";
@@ -130,6 +132,30 @@ export function peerImageSupport(card, cfg = {}) {
 
 export function imageSendAllowed(support) {
   return support === true;
+}
+
+/**
+ * Summarise a server /status.json activity feed into inbox entries:
+ * A2A task/wake events only, newest last, optionally since an ISO ts.
+ * Pure + exported for tests; the feed is the server's own record of
+ * what arrived (tasks completed, wake spawned/refused), newest retained
+ * in memory by the server process.
+ */
+export function summariseInbox(statusJson, { since = null, limit = 20 } = {}) {
+  const items = Array.isArray(statusJson?.activity) ? statusJson.activity : [];
+  return items
+    .filter((a) => typeof a.kind === "string" && a.kind.startsWith("a2a."))
+    .filter((a) => !since || (typeof a.ts === "string" && a.ts > since))
+    .slice(-limit)
+    .map((a) => ({
+      ts: a.ts ?? null,
+      kind: a.kind,
+      taskId: a.taskId ?? null,
+      ...(a.input ? { input: a.input } : {}),
+      ...(a.reply ? { reply: a.reply } : {}),
+      ...(a.reason ? { reason: a.reason } : {}),
+      ...(a.origin ? { origin: a.origin } : {}),
+    }));
 }
 
 function parseAuthHeadersJson(raw, sourceLabel) {
@@ -357,6 +383,41 @@ server.addTool({
       throw new UserError(`a2a_get_task ${base} -> http ${result.status}: ${result.text.slice(0, 800)}`);
     }
     return asText({ url: base, ...summariseTask(result.json.task ?? result.json) });
+  },
+});
+
+export function defaultSelfUrl(configFile) {
+  const fromConfig = loadBridgeConfig(configFile).self_url;
+  return (process.env.A2A_SELF_URL || fromConfig || "http://127.0.0.1:8001").replace(/\/+$/, "");
+}
+
+server.addTool({
+  name: "a2a_inbox",
+  description:
+    "List recent incoming A2A activity on a viteMCP server (task completions, wake spawns/refusals) from its /status.json feed. Use this to see what a peer sent to that server — e.g. your own machine's inbox — without reading log files. Optional url defaults to $A2A_SELF_URL / TOML self_url / local viteMCP.",
+  parameters: z.object({
+    url: urlParam,
+    since: z
+      .string()
+      .optional()
+      .describe("Only return activity with ts greater than this ISO timestamp."),
+    limit: z.number().int().min(1).max(100).optional().describe("Max entries (default 20)."),
+  }),
+  execute: async ({ url, since, limit }) => {
+    const base = (url || defaultSelfUrl()).replace(/\/+$/, "");
+    let result;
+    try {
+      result = await fetchJson(`${base}/status.json`, {
+        headers: { ...authHeaders() },
+      });
+    } catch (err) {
+      throw new UserError(`a2a_inbox ${base} failed: ${err?.message ?? err}`);
+    }
+    if (!result.ok) {
+      throw new UserError(`a2a_inbox ${base} -> http ${result.status}: ${result.text.slice(0, 500)}`);
+    }
+    const messages = summariseInbox(result.json, { since: since ?? null, limit: limit ?? 20 });
+    return asText({ url: base, count: messages.length, messages });
   },
 });
 

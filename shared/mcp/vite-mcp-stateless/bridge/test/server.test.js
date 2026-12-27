@@ -7,9 +7,11 @@ import { afterEach, describe, test } from "node:test";
 import {
   authHeaders,
   defaultBaseUrl,
+  defaultSelfUrl,
   imageSendAllowed,
   loadBridgeConfig,
   peerImageSupport,
+  summariseInbox,
   summariseTask,
 } from "../server.js";
 
@@ -181,6 +183,44 @@ describe("authHeaders (generic injected strategy)", () => {
     assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /must have a string value/);
     process.env.A2A_AUTH_HEADERS_JSON = JSON.stringify(["Authorization"]);
     assert.throws(() => authHeaders("/nonexistent/a2a-bridge.toml"), /JSON object/);
+  });
+});
+
+describe("summariseInbox / defaultSelfUrl", () => {
+  const feed = {
+    activity: [
+      { ts: "2026-12-27T03:05:33Z", kind: "a2a.task.completed", taskId: "t1", input: "ping LAN-X", reply: "pong: ping LAN-X" },
+      { ts: "2026-12-27T03:35:17Z", kind: "a2a.wake.refused", taskId: "t2", reason: "invalid-or-missing-token" },
+      { ts: "2026-12-27T03:36:00Z", kind: "mcp.tool.call", taskId: "ignored" },
+      { ts: "2026-12-27T03:40:00Z", kind: "a2a.wake.spawned", taskId: "t3", origin: "peer-host", input: "hola" },
+    ],
+  };
+
+  test("keeps only a2a.* events, newest last, honouring since/limit", () => {
+    const all = summariseInbox(feed);
+    assert.deepEqual(all.map((m) => m.taskId), ["t1", "t2", "t3"]);
+    assert.equal(all[1].reason, "invalid-or-missing-token");
+    assert.deepEqual(
+      summariseInbox(feed, { since: "2026-12-27T03:10:00Z" }).map((m) => m.taskId),
+      ["t2", "t3"],
+    );
+    assert.deepEqual(
+      summariseInbox(feed, { limit: 1 }).map((m) => m.taskId),
+      ["t3"],
+    );
+    assert.deepEqual(summariseInbox({}), []);
+    assert.deepEqual(summariseInbox(null), []);
+  });
+
+  test("defaultSelfUrl precedence: env > TOML self_url > localhost fallback", () => {
+    process.env.A2A_BRIDGE_CONFIG = "/nonexistent/a2a-bridge.toml";
+    assert.equal(defaultSelfUrl(), "http://127.0.0.1:8001");
+    const cfg = tmpFile("bridge.toml", 'self_url = "http://192.168.1.87:8001"\n');
+    assert.deepEqual(loadBridgeConfig(cfg), { self_url: "http://192.168.1.87:8001" });
+    assert.equal(defaultSelfUrl(cfg), "http://192.168.1.87:8001");
+    process.env.A2A_SELF_URL = "http://10.0.0.5:8001/";
+    assert.equal(defaultSelfUrl(cfg), "http://10.0.0.5:8001");
+    delete process.env.A2A_SELF_URL;
   });
 });
 

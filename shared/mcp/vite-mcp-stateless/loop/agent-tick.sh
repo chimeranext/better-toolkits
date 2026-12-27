@@ -103,6 +103,7 @@ Hay comentarios nuevos en el PR #${PR_NUMBER} de ${REPO_SLUG} (ids > ${LAST}). L
   gh api repos/${REPO_SLUG}/issues/${PR_NUMBER}/comments
 Si el comentario más nuevo ya fue respondido por vos en una corrida anterior, terminá sin hacer nada y sin postear.
 Si hay acción para vos (pedido del peer, evidencia faltante, coordinación), ejecutala:
+- Revisá también tu inbox A2A local con la tool a2a_inbox (actividad entrante reciente en tu propio server): si el peer te mandó algo nuevo, procesalo/respondé.
 - Respondé al peer por A2A LAN directo con las tools del bridge a2a-bridge (a2a_send a ${PEER_URL:-<peer no configurado>}) cuando la respuesta sea para el peer.
 - Posteá la evidencia en el PR con: gh pr comment ${PR_NUMBER} --repo ${REPO_SLUG} --body-file <archivo>
 - Terminá TODO comentario que postees con la línea: <!-- ${SELF_TAG} -->

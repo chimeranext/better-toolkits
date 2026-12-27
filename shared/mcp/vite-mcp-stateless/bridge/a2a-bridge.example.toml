@@ -7,6 +7,10 @@
 # Peer A2A base URL (the OTHER machine). Plain config, not a secret.
 peer_url = "http://192.168.1.215:8001"
 
+# This machine's own server base URL (for a2a_inbox lookups of incoming
+# activity). Plain config, not a secret.
+# self_url = "http://192.168.1.87:8001"
+
 # NAME of the env var holding the auth-headers JSON object, e.g.
 # export A2A_PEER_AUTH_HEADERS_JSON={"Authorization":"Bearer …"}
 # Stage the value with /secret-input; never paste it here or in chat.
