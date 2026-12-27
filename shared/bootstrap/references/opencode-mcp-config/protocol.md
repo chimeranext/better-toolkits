@@ -90,6 +90,27 @@ Hay que crear app propia en `api.slack.com/apps` y usar su **Client ID**
 (`A0C25...`). El error típico de confundirlos es que el navegador dice
 "authorizing Claude Code" (ese `1601185624273...` es el client público de Claude).
 
+### URLs de la consola: anotar la clásica Y la de redirección (aplica a cualquier consumer)
+
+Las consolas de apps de los providers cambian de superficie sin aviso: la URL
+clásica guardada puede redirigir a la nueva, y una URL intermedia puede no
+avanzar. Ejemplo Slack verificado: `https://api.slack.com/apps/<APP_ID>/oauth`
+redirige a `https://app.slack.com/app-settings/<TEAM_ID>/<APP_ID>/oauth`. La
+regla es agnóstica — sirve para cualquier MCP multi-workspace (Slack, Notion,
+Linear, PostHog, Ads, Google), no solo para este provider:
+
+- Al aprovisionar una credencial, anotar **sin secretos** — app ID, workspace o
+  team ID, URL clásica de la consola y URL destino de la redirección — junto a
+  donde vive la referencia a la credencial (comentario del TOML de credenciales
+  del servicio o nota de setup). El par completo es lo que se conserva, no una
+  sola URL.
+- La sesión de la consola debe ser **del workspace correcto** («Sign in to
+  another workspace»): los app IDs son por workspace y, con otra sesión, la
+  lista de apps se ve vacía aunque la app exista.
+- Si una URL de consola no avanza, volver a la forma clásica
+  (`api.<provider>/apps/<APP_ID>/...`), seguir la redirección hasta la URL
+  vigente y anotar el par entero antes de seguir.
+
 ## 3. Redirect URIs: HTTP plano, ambas spellings registradas
 
 En la app → **OAuth & Permissions → Redirect URLs**, registrar **ambas** y
