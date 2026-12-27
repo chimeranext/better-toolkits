@@ -1,27 +1,29 @@
-# a2a-bridge config — NON-SECRET template (committable).
-# Copy to ~/.agents/a2a-bridge.toml (per machine) and adjust.
-# Secret values NEVER go in this file; they resolve from the process
-# environment first, then ~/.agents/secrets.env.
-# Path override: $A2A_BRIDGE_CONFIG. Env vars always win over this file.
+# a2a-bridge config (NO secretos) — plantilla versionable.
+# Copiar a ~/.agents/a2a-bridge.toml y ajustar URLs.
+# Path override: $A2A_BRIDGE_CONFIG.
+#
+# Secreto: SOLO el valor del token en ~/.agents/secrets.env bajo la clave
+# %HOSTNAME%_MCP_A2A_WAKE_TOKEN (una clave por máquina). Nunca poner el
+# token aquí, en chat ni en logs.
+#
+# El bridge deriva SIEMPRE el header en runtime (no lee JSON prearmado):
+# lee el token de secrets.env y lo inyecta en el formato de abajo.
 
-# Peer A2A base URL (the OTHER machine). Plain config, not a secret.
+# URL base A2A del peer (la OTRA máquina). Config plana, no secreto.
 peer_url = "http://192.168.1.215:8001"
 
-# This machine's own server base URL (for a2a_inbox lookups of incoming
-# activity). Plain config, not a secret.
-# self_url = "http://192.168.1.87:8001"
+# URL base de ESTE servidor (para a2a_inbox). Config plana, no secreto.
+self_url = "http://192.168.1.87:8001"
 
-# Per-request timeout in milliseconds (optional, positive int).
+# Formato de auth (no secreto). El valor {token} se reemplaza por el token
+# leído de secrets.env (%HOSTNAME%_MCP_A2A_WAKE_TOKEN).
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+
+# Timeout por request en ms (opcional).
 # timeout_ms = 20000
 
-# Model state (per participant): not every model/endpoint reads images, and
-# the failure otherwise surfaces mid-flight from the inference provider.
-# This machine's agent model id (self-declared; the server advertises it in
-# the Agent Card metadata):
+# Estado de modelo (por participante). No todos los modelos leen imágenes.
 # model = "provider/model-id"
-# Can THIS machine's agent read image parts? (self)
 # supports_image_input = false
-# Cached peer state: does the peer endpoint read images? Set from its card
-# (discover) or verified knowledge; the bridge refuses image parts unless
-# the resolved support is exactly true.
 # peer_supports_image_input = false

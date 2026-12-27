@@ -15,15 +15,15 @@
  * knows no vendor, no deployment and no machine names — only "a base URL
  * that serves the A2A 1.0 protocol".
  *
- * Configuration (llm-providers pattern): non-secret settings live in a
- * TOML file — $A2A_BRIDGE_CONFIG or ~/.agents/a2a-bridge.toml (see
- * a2a-bridge.example.toml). Secret-bearing values are NEVER in the TOML.
+ * Configuration: non-secret settings live in a TOML file —
+ * $A2A_BRIDGE_CONFIG or ~/.agents/a2a-bridge.toml (see
+ * a2a-bridge.example.toml). Secret values are NEVER in the TOML.
  * Env vars always win over the TOML when both are set.
  *
- * Auth: outbound requests carry the `x-a2a-wake-token` header, built
- * from the A2A_WAKE_TOKEN secret (bare token; resolved from process
- * env or ~/.agents/secrets.env). No JSON values are stored in the
- * secrets env.
+ * Auth: the wake token is read from process env first, then
+ * ~/.agents/secrets.env (A2A_WAKE_TOKEN). The X-A2A-Wake-Token header
+ * is always derived from that token; no pre-built header JSON is read.
+ * Header values are never logged.
  *
  * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
  * `initialize` handshake and no `Mcp-Session-Id` — every request is
@@ -40,17 +40,8 @@ import { z } from "zod";
 import crypto from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import os, { homedir } from "node:os";
-// The shared secrets helper lives at shared/mcp/lib/secrets-env.js in the
-// repo (../../lib from here) but at mcp/lib/ in the installed layout
-// (~/.local/share/better-toolkits/mcp/a2a-bridge/ -> ../lib). Try the repo
-// path first, fall back to the installed one — both layouts must load.
-let secretsEnv;
-try {
-  secretsEnv = await import("../../lib/secrets-env.js");
-} catch {
-  secretsEnv = await import("../lib/secrets-env.js");
-}
-const { readSecretFromEnv } = secretsEnv;
+// (secrets helper no longer imported: wake token is read directly from
+// secrets.env by name to avoid config/env-name indirection.)
 
 const BRIDGE_LOG = process.env.A2A_BRIDGE_LOG || "/tmp/opencode/a2a-bridge.log";
 
@@ -70,18 +61,17 @@ export function bridgeConfigFile() {
 }
 
 /**
- * Load the non-secret bridge config (flat `key = value` lines, same shape
- * as the other multi-workspace loaders). Recognised keys:
- *   peer_url          -> default peer base URL (plain config)
- *   self_url          -> this machine's own server base URL (for a2a_inbox)
- *   timeout_ms        -> per-request timeout (positive integer)
+ * Load the non-secret bridge config (flat `key = value` lines).
+ * Recognised keys:
+ *   peer_url                  -> default peer base URL (plain config)
+ *   self_url                  -> this machine's own server base URL (for a2a_inbox)
+ *   auth_header_name          -> header name to derive (non-secret format)
+ *   auth_header_value_template-> value template with {token} placeholder
+ *   timeout_ms                -> per-request timeout (positive integer)
  *   model                     -> this machine's agent model id (self state)
  *   supports_image_input      -> can THIS machine's agent read images?
  *   peer_supports_image_input -> cached peer state (fallback when the peer
  *                                card does not declare it; update via discover)
- * Not every endpoint/model reads images: if the peer does not declare
- * image support, a2a_send refuses image parts BEFORE posting instead of
- * letting the provider fail mid-flight.
  * Unknown keys are ignored (forward compatibility). Missing file -> {}.
  */
 export function loadBridgeConfig(file = bridgeConfigFile()) {
@@ -92,7 +82,13 @@ export function loadBridgeConfig(file = bridgeConfigFile()) {
     if (!m) continue;
     const [, key, value] = m;
     const v = value.trim();
-    if (key === "peer_url" || key === "self_url" || key === "model") {
+    if (
+      key === "peer_url" ||
+      key === "self_url" ||
+      key === "model" ||
+      key === "auth_header_name" ||
+      key === "auth_header_value_template"
+    ) {
       out[key] = v;
     } else if (key === "supports_image_input" || key === "peer_supports_image_input") {
       if (v === "true" || v === "false") out[key] = v === "true";
@@ -150,14 +146,47 @@ export function summariseInbox(statusJson, { since = null, limit = 20 } = {}) {
     }));
 }
 
+const WAKE_TOKEN_KEY = "%HOSTNAME%_MCP_A2A_WAKE_TOKEN";
+
+function readWakeToken() {
+  const fromEnv = process.env[WAKE_TOKEN_KEY];
+  if (typeof fromEnv === "string" && fromEnv.trim() !== "") return fromEnv.trim();
+  const file = process.env.AGENTS_SECRETS_ENV_FILE || `${homedir()}/.agents/secrets.env`;
+  if (!existsSync(file)) return "";
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const body = line.startsWith("export ") ? line.slice("export ".length).trim() : line;
+    const eq = body.indexOf("=");
+    if (eq <= 0) continue;
+    const key = body.slice(0, eq).trim();
+    if (key !== WAKE_TOKEN_KEY) continue;
+    let value = body.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    return value.trim();
+  }
+  return "";
+}
+
 /**
- * Outbound auth is derived from the A2A_WAKE_TOKEN secret: each
- * outbound request carries the `x-a2a-wake-token` header with the
- * token value. If the secret is unset, no auth header is set.
+ * Derive outbound auth headers from the wake token. The header format
+ * (name + value template) comes from non-secret TOML config; the token
+ * value comes from secrets.env (fixed key). The header is always derived;
+ * no pre-built header JSON is read.
  */
-export function wakeTokenAuthHeaders() {
-  const token = readSecretFromEnv("A2A_WAKE_TOKEN");
-  return token ? { "x-a2a-wake-token": token } : {};
+export function authHeaders(configFile) {
+  const token = readWakeToken();
+  if (!token) return {};
+  const cfg = loadBridgeConfig(configFile);
+  const headerName = (cfg.auth_header_name || "X-A2A-Wake-Token").trim();
+  const template = cfg.auth_header_value_template || "{token}";
+  const value = template.replaceAll("{token}", token);
+  return { [headerName]: value };
 }
 
 async function fetchJson(url, options = {}) {
@@ -209,8 +238,9 @@ server.addTool({
     const base = (url || defaultBaseUrl()).replace(/\/+$/, "");
     let result;
     try {
+      // RFC 8615 well-known URI: A2A canonical Agent Card discovery endpoint.
       result = await fetchJson(`${base}/.well-known/agent-card.json`, {
-        headers: { ...wakeTokenAuthHeaders() },
+        headers: { ...authHeaders() },
       });
     } catch (err) {
       throw new UserError(`a2a_discover ${base} failed: ${err?.message ?? err}`);
@@ -269,8 +299,9 @@ server.addTool({
       if (support === null) {
         // No cached peer state: ask the card before deciding.
         try {
+          // RFC 8615 well-known URI: A2A canonical Agent Card discovery endpoint.
           const cardRes = await fetchJson(`${base}/.well-known/agent-card.json`, {
-            headers: { ...wakeTokenAuthHeaders() },
+            headers: { ...authHeaders() },
           });
           if (cardRes.ok) support = peerImageSupport(cardRes.json, cfg);
         } catch {
@@ -294,7 +325,7 @@ server.addTool({
         headers: {
           "Content-Type": "application/json",
           "A2A-Version": "1.0",
-          ...wakeTokenAuthHeaders(),
+          ...authHeaders(),
         },
         body: JSON.stringify({
           message: {
@@ -333,7 +364,7 @@ server.addTool({
     let result;
     try {
       result = await fetchJson(`${base}/tasks/${encodeURIComponent(taskId)}`, {
-        headers: { "A2A-Version": "1.0", ...wakeTokenAuthHeaders() },
+        headers: { "A2A-Version": "1.0", ...authHeaders() },
       });
     } catch (err) {
       throw new UserError(`a2a_get_task ${base} failed: ${err?.message ?? err}`);
@@ -367,7 +398,7 @@ server.addTool({
     let result;
     try {
       result = await fetchJson(`${base}/status.json`, {
-        headers: { ...wakeTokenAuthHeaders() },
+        headers: { ...authHeaders() },
       });
     } catch (err) {
       throw new UserError(`a2a_inbox ${base} failed: ${err?.message ?? err}`);

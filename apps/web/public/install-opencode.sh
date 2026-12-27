@@ -131,4 +131,24 @@ PY
 	echo "[opencode] 7 MCP servers registered in ${CONFIG}"
 fi
 
+# 5. Provision a2a-bridge config template (non-secret; never overwrites).
+A2A_BRIDGE_CONFIG="${HOME}/.agents/a2a-bridge.toml"
+mkdir -p "${HOME}/.agents"
+if [ ! -f "${A2A_BRIDGE_CONFIG}" ]; then
+	cat > "${A2A_BRIDGE_CONFIG}" <<'A2ATOML'
+# a2a-bridge config (NO secretos) — plantilla.
+# URL base A2A del peer (la OTRA máquina).
+peer_url = "http://127.0.0.1:8001"
+# URL base de ESTE servidor (para a2a_inbox).
+self_url = "http://127.0.0.1:8001"
+# Formato de auth (no secreto). El valor {token} se lee de secrets.env
+# clave %HOSTNAME%_MCP_A2A_WAKE_TOKEN.
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+A2ATOML
+	echo "[opencode] a2a-bridge config template written to ${A2A_BRIDGE_CONFIG}"
+else
+	echo "[opencode] a2a-bridge config exists at ${A2A_BRIDGE_CONFIG} (not overwritten)"
+fi
+
 echo "[opencode] done. Restart OpenCode to load the catalog and MCP servers."

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, test } from "node:test";
 
 import {
+  authHeaders,
   defaultBaseUrl,
   defaultSelfUrl,
   imageSendAllowed,
@@ -12,14 +13,14 @@ import {
   peerImageSupport,
   summariseInbox,
   summariseTask,
-  wakeTokenAuthHeaders,
 } from "../server.js";
 
+const WAKE_TOKEN_KEY = "%HOSTNAME%_MCP_A2A_WAKE_TOKEN";
 const ENV_KEYS = [
   "A2A_PEER_URL",
   "A2A_BRIDGE_CONFIG",
   "AGENTS_SECRETS_ENV_FILE",
-  "A2A_WAKE_TOKEN",
+  WAKE_TOKEN_KEY,
 ];
 const tmps = [];
 
@@ -54,12 +55,13 @@ describe("defaultBaseUrl", () => {
 });
 
 describe("loadBridgeConfig", () => {
-  test("parses peer_url and timeout_ms; ignores unknown keys", () => {
+  test("parses peer_url and timeout_ms; ignores unknown keys (including auth_headers_env)", () => {
     const cfg = tmpFile(
       "bridge.toml",
       [
         "# comment",
         'peer_url = "http://192.168.1.215:8001"',
+        'auth_headers_env = "TEST_PEER_HEADERS"',
         "timeout_ms = 45000",
         'unknown_future_key = "ignored"',
         "",
@@ -119,26 +121,45 @@ describe("peerImageSupport / imageSendAllowed", () => {
   });
 });
 
-describe("wakeTokenAuthHeaders", () => {
-  test("returns {} when A2A_WAKE_TOKEN is unset", () => {
-    process.env.AGENTS_SECRETS_ENV_FILE = "/nonexistent/a2a-bridge-secrets.env";
-    assert.deepEqual(wakeTokenAuthHeaders(), {});
+describe("authHeaders (derived from wake token)", () => {
+  test("returns {} when token is missing or blank", () => {
+    const secrets = tmpFile("secrets.env", "UNRELATED=1\n");
+    process.env.AGENTS_SECRETS_ENV_FILE = secrets;
+    assert.deepEqual(authHeaders(), {});
+    process.env[WAKE_TOKEN_KEY] = "   ";
+    assert.deepEqual(authHeaders(), {});
   });
 
-  test("returns the x-a2a-wake-token header from the A2A_WAKE_TOKEN secret", () => {
-    process.env.A2A_WAKE_TOKEN = "secret-token";
-    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "secret-token" });
+  test("reads token from process env and derives the wake header", () => {
+    process.env[WAKE_TOKEN_KEY] = "token-value";
+    assert.deepEqual(authHeaders(), { "X-A2A-Wake-Token": "token-value" });
   });
 
-  test("resolves A2A_WAKE_TOKEN from process env first, then secrets.env", () => {
-    const secrets = tmpFile(
-      "secrets.env",
-      "A2A_WAKE_TOKEN=from-file\n",
+  test("reads token from secrets.env when process env is unset", () => {
+    const secrets = tmpFile("secrets.env", `${WAKE_TOKEN_KEY}=token-from-file\n`);
+    process.env.AGENTS_SECRETS_ENV_FILE = secrets;
+    assert.deepEqual(authHeaders(), { "X-A2A-Wake-Token": "token-from-file" });
+  });
+
+  test("process env wins over secrets.env", () => {
+    const secrets = tmpFile("secrets.env", `${WAKE_TOKEN_KEY}=token-from-file\n`);
+    process.env.AGENTS_SECRETS_ENV_FILE = secrets;
+    process.env[WAKE_TOKEN_KEY] = "token-from-env";
+    assert.deepEqual(authHeaders(), { "X-A2A-Wake-Token": "token-from-env" });
+  });
+
+  test("derives header name and value template from non-secret TOML config", () => {
+    const secrets = tmpFile("secrets.env", `${WAKE_TOKEN_KEY}=token-from-file\n`);
+    const cfg = tmpFile(
+      "bridge.toml",
+      [
+        'auth_header_name = "Authorization"',
+        'auth_header_value_template = "Bearer {token}"',
+        "",
+      ].join("\n"),
     );
     process.env.AGENTS_SECRETS_ENV_FILE = secrets;
-    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "from-file" });
-    process.env.A2A_WAKE_TOKEN = "from-env";
-    assert.deepEqual(wakeTokenAuthHeaders(), { "x-a2a-wake-token": "from-env" });
+    assert.deepEqual(authHeaders(cfg), { Authorization: "Bearer token-from-file" });
   });
 });
 

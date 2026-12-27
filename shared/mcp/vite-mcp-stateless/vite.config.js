@@ -74,6 +74,10 @@ function lanAddresses() {
 //   POST /                              JSON-RPC binding (message/send, ...)
 //   POST /message:send, /message:stream, GET /tasks/:id, ...  (HTTP+JSON binding)
 // The MCP endpoint (/mcp) and its tools stay a separate surface.
+//
+// RFC 8615 defines "/.well-known/" as the standard URI prefix for
+// discovery metadata. A2A uses that convention for the Agent Card at
+// "/.well-known/agent-card.json" (canonical discovery endpoint).
 const PUBLIC_BASE =
   process.env.VITEMCP_PUBLIC_URL || `http://${lanAddresses()[0] ?? "127.0.0.1"}:8001`;
 
@@ -471,6 +475,7 @@ const a2aRequestHandler = new DefaultRequestHandler(
 );
 
 export const a2aApp = express();
+// RFC 8615 well-known URI: A2A canonical Agent Card discovery endpoint.
 a2aApp.use("/.well-known/agent-card.json", agentCardHandler({ agentCardProvider: a2aRequestHandler }));
 a2aApp.use(jsonRpcHandler({ requestHandler: a2aRequestHandler, userBuilder: UserBuilder.noAuthentication }));
 a2aApp.use(restHandler({ requestHandler: a2aRequestHandler, userBuilder: UserBuilder.noAuthentication }));
