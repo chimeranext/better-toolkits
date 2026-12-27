@@ -44,11 +44,17 @@ issues, commits ni logs.
    («Sign in to another workspace» si la lista de apps se ve vacía: los app
    IDs son por workspace). Si no hay app: **Create an App** en ese workspace.
 2. **OAuth & Permissions → Bot Token Scopes** (mínimo para estas tools):
-   `chat:write`, `im:write`, `im:read`, `im:history`, `conversations:read`,
-   `channels:read`, `channels:history`, `users:read`.
+   `chat:write`, `im:write`, `im:read`, `im:history`, `channels:read`,
+   `groups:read`, `mpim:read`, `channels:history`, `groups:history`,
+   `mpim:history`, `users:read`. Ojo: **no existe** un scope único
+   `conversations:read` — la API pide la lista por tipo de canal. Y Bot Token
+   Scopes y User Token Scopes son secciones **separadas**: agregar scopes de
+   usuario (para el MCP remoto OAuth) no toca este token bot.
 3. **Install to Workspace** (o **Reinstall** tras cambiar scopes: sin
    reinstalar, el token conserva los scopes viejos y las llamadas devuelven
-   `missing_scope`).
+   `missing_scope`). El valor del token normalmente **no rota** al reinstalar:
+   tras reinstalar, verificar con una llamada real — el error `missing_scope`
+   lista en `provided` los scopes **efectivos** del token.
 4. Copiar el **Bot User OAuth Token** (`xoxb-…`) y stagearlo como arriba.
 
 ### URLs de la consola: anotar la clásica Y la de redirección
@@ -74,7 +80,8 @@ avanza, volver a la forma clásica y seguir la redirección hasta la vigente.
 |---|---|---|
 | `Unknown Slack workspace "X" (available: …)` | Alias no está en el TOML | Agregar la línea `x = "SLACK_X_BOT_TOKEN"` al TOML |
 | `references SLACK_…_BOT_TOKEN, but it is not set …` | El nombre no resuelve en env ni en `secrets.env` | Stagear el token (arriba) con ese nombre exacto |
-| `Slack API error … missing_scope` | Token válido, app sin el scope | Agregar scopes bot (paso 2) y **reinstalar** la app |
+| `Slack API error … missing_scope` (`provided=reactions:read`) | Token válido emitido antes de asignar scopes bot, o scopes agregados solo en la sección de **usuario** | Agregar scopes en **Bot Token Scopes** (paso 2), **reinstalar**, y confirmar leyendo `provided` en el error — no alcanza con `auth.test` ok |
+| `channel_not_found` al postear | El bot no es participante de esa conversación (p. ej. tu self-DM `D…`) | Postear al **user ID** (`U…`): la API abre/ne devuelve el DM bot↔usuario. O invitar el bot al canal |
 | `SLACK_BOT_TOKEN is not set…` (server viejo) | Server sin actualizar o token vacío en env | Actualizar el server instalado y revisar que el valor no esté vacío |
 
 ## Verificación

@@ -147,10 +147,19 @@ nunca va al repo (vive como `SLACK_MCP_CLIENT_SECRET` stageado con
   Precedencia: argumento de tool > env vars > TOML > defaults. El token de
   wake (si el peer usa wake mode) viaja como header dentro de ese JSON de auth
   headers — nunca en el payload ni pegado en chat.
+- **Scopes bot verificados en este host:** tras agregarlos en la consola y
+  reinstalar, el token bot de la app trae `reactions:read, channels:read,
+  channels:history, groups:read, im:read, im:history, im:write, mpim:read,
+  users:read, chat:write` (confirmado por API vía `provided=`; no existe un
+  scope único `conversations:read`). La entrada remota `slack` (OAuth) se
+  probó en este host y se **removió por decisión**: un solo camino de Slack
+  por máquina —local bot acá— para que ningún agente confunda qué identidad
+  postea. Bot Token Scopes y User Token Scopes son secciones separadas de la
+  consola: tocar una no cambia el token de la otra.
 
 ### Servers locales multi-workspace (patrón TOML + env, sin flujo OAuth)
 
-Los servers locales del repo (`slack-chimeranext`, `notion-chimeranext`,
+Los servers locales del repo (`slack-multi-workspace`, `notion-chimeranext`,
 `linear-chimeranext`, `posthog-chimeranext`, `social-media-ads-mcp`) **no** usan
 el flujo OAuth de esta sección: cada workspace aprovisiona su token una vez
 (fuera de banda, en la consola del provider) y el server lo resuelve por alias
@@ -159,7 +168,7 @@ el flujo OAuth de esta sección: cada workspace aprovisiona su token una vez
 orden de resolución: SSOT en `shared/bootstrap/agents/better.md` («Per-service
 MCP credential files») y en `openspec/specs/mcp-credential-resolution/spec.md`.
 Protocolo de consumo específico por server: junto a cada server en
-`shared/mcp/<server>/protocol.md` (ej. `shared/mcp/slack-chimeranext/protocol.md`:
+`shared/mcp/<server>/protocol.md` (ej. `shared/mcp/slack-multi-workspace/protocol.md`:
 dónde buscar el TOML de Slack, dónde viven los tokens `xoxb`, scopes y errores
 típicos).
 
