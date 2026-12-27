@@ -154,3 +154,11 @@ curl -s -X POST http://192.168.1.215:8001/mcp \
   -H 'mcp-protocol-version: 2025-06-18' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ping","arguments":{"message":"hola"}}}'
 ```
+
+## Autonomía por máquina (`loop/`)
+
+El transporte A2A no despierta agentes: cada máquina instala un loop
+(timer systemd user + tick headless gatillado por comentarios nuevos del PR
+de coordinación) para revisar y responderle al peer sin intervención humana.
+Instalación simétrica, configuración por env, anti-bucle por marker+tag:
+ver [`loop/README.md`](loop/README.md).
