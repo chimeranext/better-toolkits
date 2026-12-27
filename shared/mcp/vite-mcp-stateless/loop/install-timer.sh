@@ -34,6 +34,8 @@ mkdir -p "$UNIT_DIR" "$STATE_DIR"
 LATEST_ID="$(gh api "repos/${LOOP_REPO}/issues/${LOOP_PR}/comments?per_page=100" \
   --jq '[.[].id] | max // 0')"
 printf '%s\n' "$LATEST_ID" > "$STATE_DIR/last_comment_id"
+# (Re)install starts clean: no stale backoff from a previous unit survives.
+rm -f "$STATE_DIR/backoff_attempts" "$STATE_DIR/backoff_until"
 echo "seeded marker at comment id $LATEST_ID (history will not trigger)"
 
 cat > "$UNIT_DIR/vite-mcp-agent-loop.service" <<EOF

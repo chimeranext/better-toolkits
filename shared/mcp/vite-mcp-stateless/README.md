@@ -140,6 +140,14 @@ cd bridge && npm install
 #     "environment": { "A2A_PEER_URL": "http://192.168.1.215:8001" } }
 ```
 
+Configuración del bridge (patrón `llm-providers.toml`): los ajustes no
+secretos pueden vivir en `~/.agents/a2a-bridge.toml` (override
+`A2A_BRIDGE_CONFIG`; plantilla en `bridge/a2a-bridge.example.toml`) —
+`peer_url`, `auth_headers_env` (solo el **nombre** de la env var; el valor
+resuelve desde el entorno o `~/.agents/secrets.env`, nunca literal en el
+TOML) y `timeout_ms`. Precedencia en todo: argumento explícito > env vars
+(`A2A_PEER_URL` / `A2A_AUTH_HEADERS_JSON`) > TOML > defaults.
+
 ## Probar A2A
 
 ```bash

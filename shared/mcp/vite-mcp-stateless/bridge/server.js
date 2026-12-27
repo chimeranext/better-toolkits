@@ -10,17 +10,25 @@
  * state, artifact text). Each outbound call is also appended (no secrets)
  * to $A2A_BRIDGE_LOG (default /tmp/opencode/a2a-bridge.log).
  *
- * Peer resolution: explicit `url` argument -> $A2A_PEER_URL -> local
- * viteMCP fallback (http://127.0.0.1:8001). The bridge knows no vendor,
- * no deployment and no machine names — only "a base URL that serves the
- * A2A 1.0 protocol".
+ * Peer resolution: explicit `url` argument -> $A2A_PEER_URL -> TOML
+ * `peer_url` -> local viteMCP fallback (http://127.0.0.1:8001). The bridge
+ * knows no vendor, no deployment and no machine names — only "a base URL
+ * that serves the A2A 1.0 protocol".
+ *
+ * Configuration (llm-providers pattern): non-secret settings live in a
+ * TOML file — $A2A_BRIDGE_CONFIG or ~/.agents/a2a-bridge.toml (see
+ * a2a-bridge.example.toml). Secret-bearing values are NEVER in the TOML:
+ * `auth_headers_env` holds an env var NAME whose value resolves from the
+ * process env first, then ~/.agents/secrets.env (literal values are
+ * rejected). Env vars always win over the TOML when both are set.
  *
  * Auth (generic strategy, injected — never hardcoded): if the peer
  * requires headers (a bearer token, an API key, a tunnel access service
  * token…), set $A2A_AUTH_HEADERS_JSON to a JSON object of header
- * name -> string value, e.g. {"Authorization":"Bearer <token>"}.
- * Load the secret via /secret-input into secrets.env; never paste it in
- * chat, config files or logs. Header values are never logged.
+ * name -> string value, e.g. {"Authorization":"Bearer <token>"}, or point
+ * `auth_headers_env` at the env var holding that JSON. Load the secret
+ * via /secret-input into secrets.env; never paste it in chat, config
+ * files or logs. Header values are never logged.
  *
  * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
  * `initialize` handshake and no `Mcp-Session-Id` — every request is
@@ -34,8 +42,19 @@
 import { ViteMCP, UserError } from "@vitemcp/server";
 import { z } from "zod";
 import crypto from "node:crypto";
-import { appendFileSync } from "node:fs";
-import os from "node:os";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import os, { homedir } from "node:os";
+// The shared secrets helper lives at shared/mcp/lib/secrets-env.js in the
+// repo (../../lib from here) but at mcp/lib/ in the installed layout
+// (~/.local/share/better-toolkits/mcp/a2a-bridge/ -> ../lib). Try the repo
+// path first, fall back to the installed one — both layouts must load.
+let secretsEnv;
+try {
+  secretsEnv = await import("../../lib/secrets-env.js");
+} catch {
+  secretsEnv = await import("../lib/secrets-env.js");
+}
+const { assertEnvNameReference, readSecretFromEnv, secretsEnvFile } = secretsEnv;
 
 const BRIDGE_LOG = process.env.A2A_BRIDGE_LOG || "/tmp/opencode/a2a-bridge.log";
 
@@ -47,38 +66,92 @@ export function bridgeLog(line) {
   }
 }
 
-export function defaultBaseUrl() {
-  return (process.env.A2A_PEER_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
+export function bridgeConfigFile() {
+  return (
+    process.env.A2A_BRIDGE_CONFIG ||
+    `${homedir()}/.agents/a2a-bridge.toml`
+  );
 }
 
 /**
- * Strategy: outbound auth is configuration, not code. Parses
- * $A2A_AUTH_HEADERS_JSON ({"Header-Name":"value", ...}) into fetch headers.
- * Returns {} when unset. Throws on malformed values so a misconfigured
- * peer fails loudly instead of silently calling without auth.
+ * Load the non-secret bridge config (flat `key = value` lines, same shape
+ * as the other multi-workspace loaders). Recognised keys:
+ *   peer_url          -> default peer base URL (plain config)
+ *   auth_headers_env  -> env var NAME holding the auth-headers JSON
+ *                        (resolved process env -> ~/.agents/secrets.env;
+ *                        a literal value here is rejected at use time)
+ *   timeout_ms        -> per-request timeout (positive integer)
+ * Unknown keys are ignored (forward compatibility). Missing file -> {}.
  */
-export function authHeaders() {
-  const raw = process.env.A2A_AUTH_HEADERS_JSON?.trim();
-  if (!raw) return {};
+export function loadBridgeConfig(file = bridgeConfigFile()) {
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = raw.match(/^\s*([A-Za-z0-9_]+)\s*=\s*"?([^"\n]+)"?\s*(?:#.*)?$/);
+    if (!m) continue;
+    const [, key, value] = m;
+    const v = value.trim();
+    if (key === "peer_url" || key === "auth_headers_env") {
+      out[key] = v;
+    } else if (key === "timeout_ms") {
+      const n = Number.parseInt(v, 10);
+      if (Number.isInteger(n) && n > 0) out.timeout_ms = n;
+    }
+  }
+  return out;
+}
+
+export function defaultBaseUrl(configFile) {
+  const fromConfig = loadBridgeConfig(configFile).peer_url;
+  return (process.env.A2A_PEER_URL || fromConfig || "http://127.0.0.1:8001").replace(/\/+$/, "");
+}
+
+function parseAuthHeadersJson(raw, sourceLabel) {
   let parsed;
   try {
     parsed = JSON.parse(raw);
   } catch (err) {
-    throw new Error(`A2A_AUTH_HEADERS_JSON is not valid JSON: ${err?.message ?? err}`);
+    throw new Error(`${sourceLabel} is not valid JSON: ${err?.message ?? err}`);
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("A2A_AUTH_HEADERS_JSON must be a JSON object of header name -> string value");
+    throw new Error(`${sourceLabel} must be a JSON object of header name -> string value`);
   }
   for (const [name, value] of Object.entries(parsed)) {
     if (typeof value !== "string") {
-      throw new Error(`A2A_AUTH_HEADERS_JSON header "${name}" must have a string value`);
+      throw new Error(`${sourceLabel} header "${name}" must have a string value`);
     }
   }
   return parsed;
 }
 
+/**
+ * Strategy: outbound auth is configuration, not code. Precedence:
+ * $A2A_AUTH_HEADERS_JSON (raw JSON, wins) -> TOML `auth_headers_env`
+ * (env var NAME resolved process env -> secrets.env). Returns {} when
+ * neither is set. Throws on malformed values so a misconfigured peer
+ * fails loudly instead of silently calling without auth.
+ */
+export function authHeaders(configFile) {
+  const direct = process.env.A2A_AUTH_HEADERS_JSON?.trim();
+  if (direct) return parseAuthHeadersJson(direct, "A2A_AUTH_HEADERS_JSON");
+  const envName = loadBridgeConfig(configFile).auth_headers_env;
+  if (!envName) return {};
+  assertEnvNameReference(
+    envName,
+    "a2a-bridge config auth_headers_env",
+  );
+  const resolved = readSecretFromEnv(envName);
+  if (typeof resolved !== "string" || resolved.trim() === "") {
+    throw new Error(
+      `a2a-bridge config auth_headers_env references ${envName}, but it is not set in process env or ${secretsEnvFile()}`,
+    );
+  }
+  return parseAuthHeadersJson(resolved, envName);
+}
+
 async function fetchJson(url, options = {}) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000), ...options });
+  const timeoutMs = loadBridgeConfig().timeout_ms ?? 20_000;
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), ...options });
   const text = await res.text();
   let json = null;
   try {

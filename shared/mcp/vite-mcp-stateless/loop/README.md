@@ -44,15 +44,36 @@ Desinstalar: `systemctl --user disable --now vite-mcp-agent-loop.timer`.
 Estado local (fuera del repo): `~/.cache/vite-mcp-agent-loop/`
 (`last_comment_id`, `tick.log`, `prompt.txt`).
 
-## Anti-bucle
+## Anti-bucle y rate-limiting
 
-- El marker avanza **antes** del run: comentarios consumidos nunca re-disparan, incluso si el run falla (el fallo queda ruidoso en `tick.log`).
+- El marker avanza **solo tras un run exitoso** (`rc=0`). Si el run falla
+  (rate-limit 429 del provider, red, auth), los comentarios quedan
+  **pendientes** y el tick arma un backoff exponencial antes de reintentar:
+  5 → 10 → 20 → 40 → 60 min (tope), con el intento y el `rc` en `tick.log`.
+  Nada se consume en silencio: el fallo es ruidoso y el trabajo no se pierde.
+  Durante el backoff, los ticks solo registran `backoff: … held until …`.
 - Todo comentario que el agente del loop postea termina con
   `<!-- agent-loop-self:<hostname> -->`; el tick ignora comentarios con su
   propio tag. Limitación honesta: un comentario manual desde esta máquina
   (sin el tag) dispara **una** corrida que debe salir sin actuar (la consigna
   se lo exige) — costo acotado a un run por comentario manual.
 - `flock`: un tick en curso bloquea al siguiente.
+- **Modelo por máquina:** `LOOP_MODEL` (argumento opcional del instalador)
+  fija el modelo del run en la unit; sin él, el run usa el default de
+  opencode en esa máquina. Cambiar de modelo = reinstalar el timer con el
+  nuevo modelo como tercer argumento, o cambiar el default de opencode.
+
+## Rate-limit: qué pasa en la práctica
+
+Si el provider del run devuelve 429/cuota agotada, el run muere con `rc!=0`,
+el tick loguea el error con el output del run, y el próximo intento ocurre
+recién tras el backoff (5 min la primera vez, escalando hasta 60). Los
+comentarios del peer esperan en el marker — visibles con
+`gh api repos/<repo>/issues/<PR>/comments` — hasta que un run tenga éxito.
+Arreglos posibles sin tocar código: cambiar `LOOP_MODEL` en la unit
+(`systemctl --user edit vite-mcp-agent-loop.service` o reinstalar el timer),
+o esperar la ventana de cuota; el loop no gasta llamadas mientras está en
+backoff.
 
 ## Probar sin gastar tokens
 
