@@ -37,7 +37,7 @@ exec 9>"$LOCK"
 flock -n 9 || { log "skip: another tick is running"; exit 0; }
 
 LAST=0
-[ -f "$STATE_FILE" ] && LAST="$(cat "$STATE_FILE" 2>/dev/null || echo 0)"
+[ -f "$STATE_FILE" ] && LAST="$(cat "$STATE_FILE")"
 case "$LAST" in (*[!0-9]*|'') LAST=0 ;; esac
 
 COMMENTS="$(gh api "repos/${REPO_SLUG}/issues/${PR_NUMBER}/comments?per_page=100" 2>>"$LOG")" || {
@@ -88,10 +88,10 @@ if [ "$TRIGGER_COUNT" -eq 0 ]; then
 fi
 
 if [ -f "$BACKOFF_UNTIL_FILE" ]; then
-  UNTIL="$(cat "$BACKOFF_UNTIL_FILE" 2>/dev/null || echo 0)"
+  UNTIL="$(cat "$BACKOFF_UNTIL_FILE")"
   case "$UNTIL" in (*[!0-9]*|'') UNTIL=0 ;; esac
   if [ "$NOW_EPOCH" -lt "$UNTIL" ]; then
-    log "backoff: $TRIGGER_COUNT pending comment(s) held until $(date -u -d "@$UNTIL" +%FT%TZ 2>/dev/null || echo epoch-$UNTIL) (marker held at $LAST)"
+    log "backoff: $TRIGGER_COUNT pending comment(s) held until $(date -u -d "@$UNTIL" +%FT%TZ || echo "epoch-$UNTIL") (marker held at $LAST)"
     exit 0
   fi
 fi
@@ -131,7 +131,7 @@ if [ "$rc" -eq 0 ]; then
   log "run finished rc=0 (marker advanced to $MAX_ID, backoff cleared)"
 else
   ATTEMPTS=0
-  [ -f "$BACKOFF_ATTEMPTS_FILE" ] && ATTEMPTS="$(cat "$BACKOFF_ATTEMPTS_FILE" 2>/dev/null || echo 0)"
+  [ -f "$BACKOFF_ATTEMPTS_FILE" ] && ATTEMPTS="$(cat "$BACKOFF_ATTEMPTS_FILE")"
   case "$ATTEMPTS" in (*[!0-9]*|'') ATTEMPTS=0 ;; esac
   ATTEMPTS=$((ATTEMPTS + 1))
   DELAY_MIN=$((5 * (1 << (ATTEMPTS - 1))))
