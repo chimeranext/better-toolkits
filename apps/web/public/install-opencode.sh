@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-multi-workspace posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
 
 mkdir -p "${MCP_DEST}"
 
@@ -91,7 +91,7 @@ servers.setdefault("linear-multi-workspace", {
 })
 servers.setdefault("slack-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/slack-chimeranext/server.js"],
+    "command": ["node", dest + "/slack-multi-workspace/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
 })
 servers.setdefault("posthog-multi-workspace", {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-slack-mcp.mjs — dogfood verification for the slack-chimeranext MCP
+ * verify-slack-mcp.mjs — dogfood verification for the slack-multi-workspace MCP
  * server. Drives the REAL server over stdio and proves:
  *   1. the server lists its core tools (conversation_list, message_post,
  *      user_list) via `tools/list`;

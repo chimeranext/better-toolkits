@@ -1,4 +1,4 @@
-/** slack-chimeranext tests — run with: node --test test/ (mocked fetch, no network, no real token) */
+/** slack-multi-workspace tests — run with: node --test test/ (mocked fetch, no network, no real token) */
 import { describe, it, beforeEach, afterEach } from "node:test";
 import { writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

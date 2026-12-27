@@ -28,7 +28,7 @@ DEST="${MCP_HEALTH_DEST:-$HOME/.local/share/better-toolkits/mcp}"
 if [ ! -d "$DEST" ]; then
     echo "check-mcp-status: installed MCP destination absent ($DEST) — skip spawn probes"
 else
-    for folder in google-workspace-apps linear-chimeranext notion-chimeranext posthog-chimeranext slack-chimeranext stitch-chimeranext; do
+    for folder in google-workspace-apps linear-chimeranext notion-chimeranext posthog-chimeranext slack-multi-workspace stitch-chimeranext; do
         srv="$DEST/$folder/server.js"
         if [ ! -f "$srv" ]; then
             echo "check-mcp-status: FAIL missing installed server $srv"

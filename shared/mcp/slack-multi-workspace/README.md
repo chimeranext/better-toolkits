@@ -1,4 +1,4 @@
-# slack-multi-workspace (slack-chimeranext) — custom Slack MCP (Web API, stateless)
+# slack-multi-workspace (slack-multi-workspace) — custom Slack MCP (Web API, stateless)
 
 Local stdio MCP server que habla directo con la Slack Web API pública
 (`https://slack.com/api/`) con auth Bearer. Sin dependencia de un MCP
@@ -40,7 +40,7 @@ ruta: `SLACK_TOKENS_FILE` / `AGENTS_SECRETS_ENV_FILE`.
     "servers": {
       "slack-multi-workspace": {
         "type": "local",
-        "command": ["node", "shared/mcp/slack-chimeranext/server.js"],
+        "command": ["node", "shared/mcp/slack-multi-workspace/server.js"],
         "environment": { "SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}" }
       }
     }
@@ -50,7 +50,7 @@ ruta: `SLACK_TOKENS_FILE` / `AGENTS_SECRETS_ENV_FILE`.
 
 El proceso server necesita `node` resoluble (misma regla que
 `chrome-devtools-mcp`). Verificar: `opencode mcp list` →
-`✓ slack-chimeranext connected`.
+`✓ slack-multi-workspace connected`.
 
 ## Tools
 

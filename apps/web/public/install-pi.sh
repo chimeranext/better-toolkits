@@ -9,7 +9,7 @@ PI_DIR="${PI_CODING_AGENT_DIR:-${HOME}/.pi/agent}"
 MCP_JSON="${PI_DIR}/mcp.json"
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps"
+MCP_SERVERS="notion-chimeranext linear-chimeranext slack-multi-workspace posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps"
 
 echo "[pi] agent dir: ${PI_DIR}"
 PI_BIN=$(command -v pi || true)
@@ -75,7 +75,7 @@ canonical = {
         "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
     },
     "slack-multi-workspace": {
-        "command": ["node", dest + "/slack-chimeranext/server.js"],
+        "command": ["node", dest + "/slack-multi-workspace/server.js"],
         "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
     },
     "posthog-multi-workspace": {

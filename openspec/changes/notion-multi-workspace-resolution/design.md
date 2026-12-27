@@ -17,7 +17,7 @@ The sibling servers already implement the target pattern twice:
   explicit -> `LINEAR_API_KEY` env -> TOML `default`, and throws
   `Unknown Linear workspace "x" (available: …)` without values.
   `gql(..., { workspace })` threads it; every tool exposes the param.
-- Slack (`shared/mcp/slack-chimeranext/server.js`): same shape with
+- Slack (`shared/mcp/slack-multi-workspace/server.js`): same shape with
   `~/.config/slack/tokens.toml` and `SLACK_TOKENS_FILE`.
 
 Notion integrations are scoped to one workspace each, so a second

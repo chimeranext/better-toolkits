@@ -1,6 +1,6 @@
 # slack-multi-workspace — protocolo de consumo
 
-Protocolo SSOT para **usar** el MCP local `slack-chimeranext` (stdio, Web API
+Protocolo SSOT para **usar** el MCP local `slack-multi-workspace` (stdio, Web API
 directa, auth Bearer por bot token). El server no hace OAuth por workspace:
 cada workspace aprovisiona su propio bot token una vez (fuera de banda) y el
 server lo resuelve por alias. El patrón es el mismo de los demás MCP
@@ -85,4 +85,4 @@ opencode mcp list   # ✓ slack-multi-workspace connected (proceso; no prueba au
 
 La prueba real es una tool: `conversation_list` sin workspace usa el `default`
 y devuelve canales si el token y scopes están bien. Tests del server (fetch
-mockeado, sin red ni token): `npm test` en `shared/mcp/slack-chimeranext/`.
+mockeado, sin red ni token): `npm test` en `shared/mcp/slack-multi-workspace/`.

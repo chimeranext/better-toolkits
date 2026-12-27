@@ -29,7 +29,7 @@ if (-not $doc.mcpServers) {
 $servers = @{
   "notion-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/notion-chimeranext/server.js");        env = @{ NOTION_API_KEY = "`${NOTION_API_KEY}" } }
   "linear-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/linear-chimeranext/server.js");        env = @{ LINEAR_API_KEY = "`${LINEAR_API_KEY}" } }
-  "slack-multi-workspace"   = @{ command = "node"; args = @("$mcpDest/slack-chimeranext/server.js");         env = @{ SLACK_BOT_TOKEN = "`${SLACK_BOT_TOKEN}" } }
+  "slack-multi-workspace"   = @{ command = "node"; args = @("$mcpDest/slack-multi-workspace/server.js");         env = @{ SLACK_BOT_TOKEN = "`${SLACK_BOT_TOKEN}" } }
   "posthog-multi-workspace" = @{ command = "node"; args = @("$mcpDest/posthog-chimeranext/server.js");       env = @{ POSTHOG_HOST = "`${POSTHOG_HOST}"; POSTHOG_PERSONAL_API_KEY = "`${POSTHOG_PERSONAL_API_KEY}"; POSTHOG_PROJECT_ID = "`${POSTHOG_PROJECT_ID}" } }
   "ads-multi-workspace"     = @{ command = "npx";  args = @("-y", "tsx", "$mcpDest/social-media-ads-mcp/src/server.ts"); env = @{} }
   "stitch-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/stitch-chimeranext/server.js");        env = @{ STITCH_GCP_PROJECT = "`${STITCH_GCP_PROJECT}"; STITCH_PROJECT_ID = "`${STITCH_PROJECT_ID}" } }
