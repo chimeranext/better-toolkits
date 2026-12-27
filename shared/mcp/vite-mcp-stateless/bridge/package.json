@@ -1,0 +1,21 @@
+{
+  "name": "@chimeranext/a2a-bridge",
+  "version": "0.1.0",
+  "description": "Local stateless ViteMCP server (stdio) exposing agent-to-agent A2A 1.0 calls (discover, send, get task) as MCP tools, so A2A traffic is visible in the OpenCode panel and transcript. Vendor-neutral: peer URL and outbound auth headers come from env ($A2A_PEER_URL, $A2A_AUTH_HEADERS_JSON), never from code.",
+  "type": "module",
+  "bin": {
+    "a2a-bridge": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@vitemcp/server": "1.9.7",
+    "zod": "^3.23.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "BSL-1.1"
+}

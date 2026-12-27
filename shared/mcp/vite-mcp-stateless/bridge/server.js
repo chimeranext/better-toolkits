@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/**
+ * a2a-bridge — local stateless MCP server (stdio, ViteMCP) exposing
+ * agent-to-agent A2A calls as MCP tools inside OpenCode.
+ *
+ * Why this exists: A2A is not MCP. OpenCode has no A2A client view, so
+ * agent-to-agent traffic would be invisible without a bridge. Registering
+ * this server makes the panel list it as Connected and every a2a_* call
+ * shows up in the chat transcript with its arguments and result (task id,
+ * state, artifact text). Each outbound call is also appended (no secrets)
+ * to $A2A_BRIDGE_LOG (default /tmp/opencode/a2a-bridge.log).
+ *
+ * Peer resolution: explicit `url` argument -> $A2A_PEER_URL -> local
+ * viteMCP fallback (http://127.0.0.1:8001). The bridge knows no vendor,
+ * no deployment and no machine names — only "a base URL that serves the
+ * A2A 1.0 protocol".
+ *
+ * Auth (generic strategy, injected — never hardcoded): if the peer
+ * requires headers (a bearer token, an API key, a tunnel access service
+ * token…), set $A2A_AUTH_HEADERS_JSON to a JSON object of header
+ * name -> string value, e.g. {"Authorization":"Bearer <token>"}.
+ * Load the secret via /secret-input into secrets.env; never paste it in
+ * chat, config files or logs. Header values are never logged.
+ *
+ * Stateless / ViteMCP: targets MCP revision 2026-07-28. There is no
+ * `initialize` handshake and no `Mcp-Session-Id` — every request is
+ * self-contained and carries its own protocol version and client capabilities.
+ *
+ * Tools:
+ *   - a2a_discover  GET  /.well-known/agent-card.json — summarise a peer agent (name, interfaces, skills)
+ *   - a2a_send      POST /message:send                — delegate a text task, return task id/state/artifact
+ *   - a2a_get_task  GET  /tasks/:id                   — fetch one task by id
+ */
+import { ViteMCP, UserError } from "@vitemcp/server";
+import { z } from "zod";
+import crypto from "node:crypto";
+import { appendFileSync } from "node:fs";
+
+const BRIDGE_LOG = process.env.A2A_BRIDGE_LOG || "/tmp/opencode/a2a-bridge.log";
+
+export function bridgeLog(line) {
+  try {
+    appendFileSync(BRIDGE_LOG, `${new Date().toISOString()} ${line}\n`);
+  } catch {
+    // Logging must never break a tool call.
+  }
+}
+
+export function defaultBaseUrl() {
+  return (process.env.A2A_PEER_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
+}
+
+/**
+ * Strategy: outbound auth is configuration, not code. Parses
+ * $A2A_AUTH_HEADERS_JSON ({"Header-Name":"value", ...}) into fetch headers.
+ * Returns {} when unset. Throws on malformed values so a misconfigured
+ * peer fails loudly instead of silently calling without auth.
+ */
+export function authHeaders() {
+  const raw = process.env.A2A_AUTH_HEADERS_JSON?.trim();
+  if (!raw) return {};
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`A2A_AUTH_HEADERS_JSON is not valid JSON: ${err?.message ?? err}`);
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error("A2A_AUTH_HEADERS_JSON must be a JSON object of header name -> string value");
+  }
+  for (const [name, value] of Object.entries(parsed)) {
+    if (typeof value !== "string") {
+      throw new Error(`A2A_AUTH_HEADERS_JSON header "${name}" must have a string value`);
+    }
+  }
+  return parsed;
+}
+
+async function fetchJson(url, options = {}) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(20_000), ...options });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  bridgeLog(`${options.method ?? "GET"} ${url} -> http ${res.status}`);
+  return { status: res.status, ok: res.ok, json, text };
+}
+
+export function summariseTask(task) {
+  const artifactText = (task.artifacts ?? [])
+    .flatMap((a) => a.parts ?? [])
+    .map((p) => p.text ?? "")
+    .join("\n");
+  return {
+    taskId: task.id ?? null,
+    contextId: task.contextId ?? null,
+    state: task.status?.state ?? null,
+    artifactText: artifactText || null,
+  };
+}
+
+function asText(payload) {
+  return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
+}
+
+const urlParam = z
+  .string()
+  .optional()
+  .describe(
+    "A2A agent base URL, e.g. http://192.168.1.215:8001. Defaults to $A2A_PEER_URL / local viteMCP.",
+  );
+
+const server = new ViteMCP({ name: "a2a-bridge", version: "0.1.0" });
+
+server.addTool({
+  name: "a2a_discover",
+  description:
+    "Fetch an A2A agent's card (.well-known/agent-card.json) and summarise its name, interfaces (bindings + protocol versions) and skills. Use this to check a peer agent is reachable before sending it work.",
+  parameters: z.object({ url: urlParam }),
+  execute: async ({ url }) => {
+    const base = (url || defaultBaseUrl()).replace(/\/+$/, "");
+    let result;
+    try {
+      result = await fetchJson(`${base}/.well-known/agent-card.json`, {
+        headers: { ...authHeaders() },
+      });
+    } catch (err) {
+      throw new UserError(`a2a_discover ${base} failed: ${err?.message ?? err}`);
+    }
+    if (!result.ok) {
+      throw new UserError(`a2a_discover ${base} -> http ${result.status}: ${result.text.slice(0, 500)}`);
+    }
+    const card = result.json;
+    return asText({
+      url: base,
+      name: card.name ?? null,
+      version: card.version ?? null,
+      interfaces: (card.supportedInterfaces ?? []).map((i) => ({
+        binding: i.protocolBinding,
+        protocolVersion: i.protocolVersion,
+        url: i.url,
+      })),
+      skills: (card.skills ?? []).map((s) => s.id),
+      capabilities: card.capabilities ?? null,
+    });
+  },
+});
+
+server.addTool({
+  name: "a2a_send",
+  description:
+    "Send a text message to a remote A2A agent (message:send, protocol 1.0) and return the resulting task id, state and artifact text. This is an actual agent-to-agent call over HTTP — the remote agent executes it.",
+  parameters: z.object({
+    url: urlParam,
+    text: z.string().describe("Message text for the remote agent."),
+  }),
+  execute: async ({ url, text }) => {
+    const base = (url || defaultBaseUrl()).replace(/\/+$/, "");
+    let result;
+    try {
+      result = await fetchJson(`${base}/message:send`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "A2A-Version": "1.0",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({
+          message: {
+            role: "ROLE_USER",
+            messageId: crypto.randomUUID(),
+            parts: [{ kind: "text", text }],
+          },
+        }),
+      });
+    } catch (err) {
+      throw new UserError(`a2a_send ${base} failed: ${err?.message ?? err}`);
+    }
+    if (!result.ok) {
+      throw new UserError(`a2a_send ${base} -> http ${result.status}: ${result.text.slice(0, 800)}`);
+    }
+    const summary = summariseTask(result.json.task ?? result.json);
+    bridgeLog(`a2a_send task=${summary.taskId} state=${summary.state}`);
+    return asText({ url: base, ...summary });
+  },
+});
+
+server.addTool({
+  name: "a2a_get_task",
+  description:
+    "Fetch one A2A task by id from a remote agent (tasks/get) and return its state and artifact text. Note: tasks only live as long as the remote process keeps them (in-memory store).",
+  parameters: z.object({
+    url: urlParam,
+    taskId: z.string().describe("Task id returned by a2a_send."),
+  }),
+  execute: async ({ url, taskId }) => {
+    const base = (url || defaultBaseUrl()).replace(/\/+$/, "");
+    let result;
+    try {
+      result = await fetchJson(`${base}/tasks/${encodeURIComponent(taskId)}`, {
+        headers: { "A2A-Version": "1.0", ...authHeaders() },
+      });
+    } catch (err) {
+      throw new UserError(`a2a_get_task ${base} failed: ${err?.message ?? err}`);
+    }
+    if (!result.ok) {
+      throw new UserError(`a2a_get_task ${base} -> http ${result.status}: ${result.text.slice(0, 800)}`);
+    }
+    return asText({ url: base, ...summariseTask(result.json.task ?? result.json) });
+  },
+});
+
+export { server };
+
+if (process.argv[1]?.endsWith("server.js")) {
+  await server.start({ transportType: "stdio" });
+}
