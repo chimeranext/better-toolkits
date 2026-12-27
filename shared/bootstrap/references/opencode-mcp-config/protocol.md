@@ -111,6 +111,35 @@ Linear, PostHog, Ads, Google), no solo para este provider:
   (`api.<provider>/apps/<APP_ID>/...`), seguir la redirección hasta la URL
   vigente y anotar el par entero antes de seguir.
 
+### Registro de instancia conocida (no redescubrir)
+
+Metadata **no secreta** de la app Slack MCP de esta organización. Asentarla acá
+es lo que evita re-configurar desde cero por máquina/consumer; el Client Secret
+nunca va al repo (vive como `SLACK_MCP_CLIENT_SECRET` stageado con
+`/secret-input`, §7):
+
+- **App** `opencode-slack-mcp` — App ID `A0C28J37Z5Y`, Client ID
+  `11593003328737.12076615271202` (Basic Information → App Credentials; NO
+  confundir Client ID con App ID, arriba).
+- **Workspace** ChimeraNext — team ID `T0BHF039NMP` (`chimeranext.slack.com`).
+  La sesión de la consola debe ser de este workspace.
+- **Consola**: clásica `https://api.slack.com/apps/A0C28J37Z5Y/oauth` →
+  redirige a `https://app.slack.com/app-settings/T0BHF039NMP/A0C28J37Z5Y/oauth`.
+- **Redirect URIs registradas**: las tres de §3.
+- **Entrada opencode**: plana bajo `mcp.slack` (§1, variante v2) con
+  `redirectUri` pineado. Anidarla bajo `mcp.servers.*` pierde el pin: el
+  callback sale con puerto aleatorio y Slack lo rechaza con
+  `redirect_uri did not match any configured URIs` (verificado).
+- **Scopes**: el manifest de §4 manda, pero la URL de autorización del server
+  (`scope=...`) es la fuente de verdad al autenticar: si pide un scope que la
+  app no tiene, Slack aborta con `Invalid permissions requested` **antes** del
+  consent (verificado con `pins:*`/`todos:*`, agregados al manifest en §4).
+  Agregar el scope exacto a User Token Scopes, Save, y reintentar el flujo.
+- **Verificación post-auth**: `auth.test` ok NO alcanza. Probar un método con
+  scope real (ej. `chat.postMessage`): si devuelve `missing_scope`, el campo
+  `provided` lista los scopes **efectivos** del token — comparar contra los
+  pedidos antes de declarar la auth sana.
+
 ### Servers locales multi-workspace (patrón TOML + env, sin flujo OAuth)
 
 Los servers locales del repo (`slack-chimeranext`, `notion-chimeranext`,
@@ -134,6 +163,7 @@ En la app → **OAuth & Permissions → Redirect URLs**, registrar **ambas** y
 ```
 http://127.0.0.1:19876/mcp/oauth/callback
 http://localhost:3118/callback
+http://127.0.0.1:19876/callback
 ```
 
 - HTTP, NO HTTPS (OpenCode escucha en HTTP plano; con `https` el callback muere).
@@ -157,7 +187,8 @@ Crear app **From manifest** (scopes de USER token, que es lo que usa el MCP):
   "oauth_config": {
     "redirect_urls": [
       "http://127.0.0.1:19876/mcp/oauth/callback",
-      "http://localhost:3118/callback"
+      "http://localhost:3118/callback",
+      "http://127.0.0.1:19876/callback"
     ],
     "scopes": {
       "user": [
@@ -173,6 +204,8 @@ Crear app **From manifest** (scopes de USER token, que es lo que usa el MCP):
         "emoji:read",
         "files:read", "files:write",
         "reactions:read", "reactions:write",
+        "pins:read", "pins:write",
+        "todos:read", "todos:write",
         "canvases:read", "canvases:write",
         "lists:read", "lists:write",
         "channels:write", "groups:write",
