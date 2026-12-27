@@ -56,6 +56,28 @@ a machine IP. Peer selection is explicit `url` argument, then
 `A2A_PEER_URL`, then a localhost fallback. Outbound auth is injected
 headers from `A2A_AUTH_HEADERS_JSON` only.
 
+### Requirement: opt-in agent wake on A2A message
+
+When `VITEMCP_AGENT_MODE=spawn` and a wake token is configured, an A2A
+message presenting that token in the `x-a2a-wake-token` header MUST spawn
+one headless agent run whose output becomes the task artifact. Messages
+without a valid token, from the same hostname (`metadata.originHostname`),
+while a spawn is in flight, or inside the cooldown MUST NOT spawn and MUST
+be answered deterministically. With the mode off (the default) the
+executor MUST never spawn.
+
+#### Scenario: authorized peer wakes the local agent
+
+- **Given** wake mode on, a token configured, and no spawn in flight or cooling down
+- **When** a peer sends `message:send` with a valid `x-a2a-wake-token` header and a foreign `originHostname`
+- **Then** exactly one headless run executes and its output is the completed task's artifact text
+
+#### Scenario: unauthorized or self-origin message does not spawn
+
+- **Given** wake mode on
+- **When** a message arrives without the token, with a wrong token, or with `originHostname` equal to this hostname
+- **Then** no run spawns, the task completes with the deterministic reply, and the refusal reason is recorded in the activity feed
+
 ### Requirement: no chat transport
 
 Agent-to-agent traffic MUST travel directly over HTTP on the LAN. No
