@@ -1,0 +1,343 @@
+namespace tuiapp
+
+@derive(Copy)
+enum Msg { Quit, Up, Down, PageUp, PageDown, Top, Bottom, ToggleSort }
+
+struct State {
+    entries: Vec<Entry>,
+    source: str,
+    scroll_y: u32,
+    sort_desc: bool,
+}
+
+
+struct Entry {
+    ts: str,
+    kind: str,
+    task_id: str,
+    context_id: str,
+    origin: str,
+    input: str,
+    reply: str,
+    reason: str,
+}
+
+fn empty_entry() -> Entry {
+    Entry {
+        ts: "",
+        kind: "",
+        task_id: "",
+        context_id: "",
+        origin: "",
+        input: "",
+        reply: "",
+        reason: "",
+    }
+}
+
+fn field_str(v: std.json.Value, key: str) -> str {
+    match (try { v.get(key)? }) {
+        .Ok(got) => match got.as_str_view() {
+            .Some(s) => {
+                let out: str = ""
+                out.push(s)
+                out
+            },
+            .None => "",
+        },
+        .Err(_) => "",
+    }
+}
+
+fn parse_entries(doc: std.json.Value) -> Vec<Entry> {
+    let items: std.json.Value = match (try { doc.get("activity")? }) {
+        .Ok(v) => v,
+        .Err(_) => match (try { doc.get("messages")? }) {
+            .Ok(v) => v,
+            .Err(_) => std.json.Value.Null,
+        },
+    }
+    let out: Vec<Entry> = Vec.new()
+    let n: u64 = items.len()
+    for i in 0..n {
+        match (try { items.at(i)? }) {
+            .Ok(it) => {
+                let e: Entry = Entry {
+                    ts: field_str(it, "ts"),
+                    kind: field_str(it, "kind"),
+                    task_id: field_str(it, "taskId"),
+                    context_id: field_str(it, "contextId"),
+                    origin: field_str(it, "origin"),
+                    input: field_str(it, "input"),
+                    reply: field_str(it, "reply"),
+                    reason: field_str(it, "reason"),
+                }
+                out.push(move e)
+            },
+            .Err(_) => (),
+        }
+    }
+    out
+}
+
+fn count_kind(entries: Vec<Entry>, kind: str) -> u64 {
+    let n: u64 = 0
+    let total: u64 = entries.len()
+    for i in 0..total {
+        match entries.get_cloned(i) {
+            .Some(e) => { if e.kind == kind { n += 1 } },
+            .None => (),
+        }
+    }
+    n
+}
+
+fn turn_box(mut v: tui.View<Msg>, direction: str, color: tui.Color, e: Entry, show_input: bool, show_reply: bool, show_reason: bool) {
+    v.col(tui.Box { border: .Rounded, border_color: color, padding: .x(1), width: .Fill, gap: 0 }) { mut v =>
+        let title: str = ""
+        title.push("── ")
+        title.push(direction)
+        title.push(" ──")
+        v.text_untrusted(title, .{ bold: true, foreground: color })
+
+        v.row(tui.Box { gap: 1 }) { mut v =>
+            v.text("ts:", .{ dim: true })
+            v.text_untrusted(e.ts, .{})
+        }
+        v.row(tui.Box { gap: 1 }) { mut v =>
+            v.text("taskId:", .{ dim: true })
+            v.text_untrusted(e.task_id, .{})
+        }
+        if e.context_id.len() > 0 {
+            v.row(tui.Box { gap: 1 }) { mut v =>
+                v.text("contextId:", .{ dim: true })
+                v.text_untrusted(e.context_id, .{})
+            }
+        }
+        if e.origin.len() > 0 {
+            v.row(tui.Box { gap: 1 }) { mut v =>
+                v.text("origin:", .{ dim: true })
+                v.text_untrusted(e.origin, .{})
+            }
+        }
+
+        if show_input {
+            if e.input.len() > 0 {
+                v.text("mensaje:", .{ dim: true })
+                v.text_untrusted(e.input, .{})
+            } else {
+                v.text("(sin mensaje)", .{ dim: true })
+            }
+        }
+        if show_reply {
+            if e.reply.len() > 0 {
+                v.text("mensaje:", .{ dim: true })
+                v.text_untrusted(e.reply, .{})
+            } else {
+                v.text("(sin mensaje)", .{ dim: true })
+            }
+        }
+        if show_reason {
+            if e.reason.len() > 0 {
+                v.text("reason:", .{ dim: true })
+                v.text_untrusted(e.reason, .{})
+            }
+        }
+    }
+}
+
+fn draw(state: State, mut v: tui.View<Msg>) {
+    v.col(tui.Box { padding: .all(1), gap: 1, width: .Fill, height: .Fill }) { mut v =>
+        v.text("A2A bridge — conversaciones / turnos", .{ bold: true })
+        v.text("Source (arg):", .{ dim: true })
+        v.text_untrusted(state.source, .{ dim: true })
+
+        let total: u64 = state.entries.len()
+        let done_n: u64 = count_kind(state.entries, "a2a.task.completed")
+        let spawn_n: u64 = count_kind(state.entries, "a2a.wake.spawned")
+        let refused_n: u64 = count_kind(state.entries, "a2a.wake.refused")
+        let summary: str = ""
+        summary.push("eventos=")
+        std.text.push_u64(mut summary, total)
+        summary.push("  completed=")
+        std.text.push_u64(mut summary, done_n)
+        summary.push("  wake.spawned=")
+        std.text.push_u64(mut summary, spawn_n)
+        summary.push("  wake.refused=")
+        std.text.push_u64(mut summary, refused_n)
+        v.text(summary, .{ bold: true })
+
+        let order_label: str = if state.sort_desc { "orden: DESC (nuevo->viejo, #1=nuevo)  [s invierte]" } else { "orden: ASC (viejo->nuevo)  [s invierte]" }
+        v.text("q quit  |  j/down k/up  PgDn/PgUp  g/G top/bottom  |  s sort", .{ dim: true })
+        v.text_untrusted(order_label, .{ dim: true })
+        v.text("Borde verde = INBOUND (entra) | Borde cian = OUTBOUND (sale)", .{ dim: true })
+
+        let inbound_color: tui.Color = tui.Color.hex(0x00D68Fu32)
+        let outbound_color: tui.Color = tui.Color.hex(0x5AD7FFu32)
+        let refused_color: tui.Color = tui.Color.hex(0xFF9F43u32)
+
+        v.scroll("messages", tui.Scroll { width: .Fill, height: .Fill, scrollbar: true, offset_y: state.scroll_y }) { mut v =>
+            for j in 0..total {
+                let i: u64 = if state.sort_desc { j } else { total - 1 - j }
+                let display_n: u64 = j + 1
+                let e: Entry = match state.entries.get_cloned(i) { .Some(v) => v, .None => empty_entry() }
+
+                let meta: str = ""
+                meta.push("#")
+                std.text.push_u64(mut meta, display_n)
+                meta.push("  (evento feed ")
+                std.text.push_u64(mut meta, i + 1)
+                meta.push(")  kind=")
+                meta.push(e.kind)
+                v.text_untrusted(meta, .{ dim: true })
+
+                if e.kind == "a2a.wake.spawned" {
+                    turn_box(mut v, "INBOUND  origin -> este servidor", inbound_color, e, true, false, false)
+                } else if e.kind == "a2a.task.completed" {
+                    let e2: Entry = match state.entries.get_cloned(i) { .Some(v) => v, .None => empty_entry() }
+                    turn_box(mut v, "INBOUND  origin -> este servidor", inbound_color, e, true, false, false)
+                    turn_box(mut v, "OUTBOUND  este servidor -> origin", outbound_color, e2, false, true, false)
+                } else if e.kind == "a2a.wake.refused" {
+                    turn_box(mut v, "INBOUND REFUSED  origin -> este servidor", refused_color, e, true, false, true)
+                } else {
+                    turn_box(mut v, "EVENTO", tui.Color.hex(0xAAAAAAu32), e, true, true, true)
+                }
+            }
+            if total == 0 {
+                v.text("(no messages)", .{ dim: true })
+            }
+        }
+    }
+}
+
+fn on_key(ev: terminal.Event) -> tui.Action {
+    if tui.matches_chord(tui.chord('q', 0), ev) { return .Quit }
+    if tui.matches_chord(tui.chord(terminal.KEY_ESCAPE, 0), ev) { return .Quit }
+    if tui.matches_chord(tui.chord(terminal.KEY_DOWN, 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord(terminal.KEY_UP, 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord(terminal.KEY_PAGE_DOWN, 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord(terminal.KEY_PAGE_UP, 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord('j', 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord('k', 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord('g', 0), ev) { return .Redraw }
+    if tui.matches_chord(tui.chord('G', 0), ev) { return .Redraw }
+    .None
+}
+
+fn read_source(source: str) -> str needs { std.sys.Host, std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero, std.Malformed } {
+    if source.starts_with("http://") || source.starts_with("https://") {
+        let cmd: std.sys.Command = std.sys.command("curl")
+        std.sys.arg(mut cmd, "-sS")
+        std.sys.arg(mut cmd, "--max-time")
+        std.sys.arg(mut cmd, "10")
+        std.sys.arg(mut cmd, source)
+        let out: std.sys.Output = std.sys.Process.run(cmd)?
+        return out.stdout
+    }
+    std.sys.Fs.read_text(source)?
+}
+
+pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.sys.Process } {
+    let args: Vec<str> = std.os.args()
+    let source: str = if args.len() > 0 { args[0].clone() } else { "http://192.168.1.215:8001/status.json" }
+
+    let text: str = try { read_source(source)? } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("a2a-inbox-tui: cannot read source: ${source} (${kind} ${path})")
+            return 1
+        },
+        std.sys.Nonzero { .. } => {
+            std.sys.Stdio.eprintln("a2a-inbox-tui: curl failed for source: ${source}")
+            return 1
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("a2a-inbox-tui: source is not valid UTF-8: ${source}")
+            return 1
+        },
+    }
+
+    let doc: std.json.Value = try { std.json.Value.parse(text)? } catch {
+        std.json.Bad { .. } => {
+            std.sys.Stdio.eprintln("a2a-inbox-tui: source is not valid JSON: ${source}")
+            return 1
+        },
+    }
+
+    let entries: Vec<Entry> = parse_entries(doc)
+    let state: State = State { entries, source: source.clone(), scroll_y: 0, sort_desc: true }
+
+    provide { terminal.HostSys, terminal.TermWakeCtlSys, terminal.TermWakeSys } {
+        let config = tui.RunConfig { title: "A2A inbox" }
+        let rt = tui.Runtime.new<Msg>(100, 30, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
+        let wake = terminal.WakeChannel.open()
+        defer terminal.WakeChannel.close(move wake)
+        let inbox = std.sync.Channel.new<Msg>(8)
+        defer std.sync.Channel.release(inbox)
+
+        let status = tui.run(
+            mut rt, mut state, config, wake, inbox,
+            { mut s, mut v => draw(s, mut v) },
+            { mut s, move msg =>
+                match msg {
+                    .Quit => .Quit,
+                    .Up => { if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }; .Redraw },
+                    .Down => { s.scroll_y = s.scroll_y + 1; .Redraw },
+                    .PageUp => { if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }; .Redraw },
+                    .PageDown => { s.scroll_y = s.scroll_y + 10; .Redraw },
+                    .Top => { s.scroll_y = 0; .Redraw },
+                    .Bottom => { s.scroll_y = 9999; .Redraw },
+                    .ToggleSort => { s.sort_desc = !s.sort_desc; s.scroll_y = 0; .Redraw },
+                }
+            },
+            { mut s, ev, _ =>
+                if tui.matches_chord(tui.chord('q', 0), ev) { return .Quit }
+                if tui.matches_chord(tui.chord(terminal.KEY_ESCAPE, 0), ev) { return .Quit }
+                if tui.matches_chord(tui.chord(terminal.KEY_DOWN, 0), ev) || tui.matches_chord(tui.chord('j', 0), ev) {
+                    s.scroll_y = s.scroll_y + 1
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord(terminal.KEY_UP, 0), ev) || tui.matches_chord(tui.chord('k', 0), ev) {
+                    if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord(terminal.KEY_PAGE_DOWN, 0), ev) {
+                    s.scroll_y = s.scroll_y + 10
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord(terminal.KEY_PAGE_UP, 0), ev) {
+                    if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord('g', 0), ev) {
+                    s.scroll_y = 0
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord('G', 0), ev) {
+                    s.scroll_y = 9999
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord('s', 0), ev) {
+                    s.sort_desc = !s.sort_desc
+                    s.scroll_y = 0
+                    return .Redraw
+                }
+                // Mouse wheel fallback (xterm: button 64=up, 65=down)
+                match ev {
+                    terminal.Event.Mouse { kind: _, button, col: _, row: _, mods: _, sub_x: _, sub_y: _ } => {
+                        if button == 64 {
+                            if s.scroll_y > 3 { s.scroll_y = s.scroll_y - 3 } else { s.scroll_y = 0 }
+                            return .Redraw
+                        }
+                        if button == 65 {
+                            s.scroll_y = s.scroll_y + 3
+                            return .Redraw
+                        }
+                        .None
+                    },
+                    _ => .None,
+                }
+            },
+        )
+        if status == 0 { 0 } else { 1 }
+    }
+}
