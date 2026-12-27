@@ -19,11 +19,7 @@ Agent B (this server, 0.0.0.0:8001 via Vite)
 
 - **Adapter (bridge):** wraps plain A2A HTTP calls as MCP tools, which is
   the only shape OpenCode can display and invoke natively.
-- **Strategy (outbound auth):** peer URL and auth headers are injected
-  configuration (`A2A_PEER_URL`, `A2A_AUTH_HEADERS_JSON`), never code.
-  Any header set works (bearer, API key, tunnel service token) without
-  naming a vendor. Malformed values fail loudly instead of degrading to
-  unauthenticated calls.
+- **Strategy (outbound auth):** peer URL is configuration (`A2A_PEER_URL`); outbound auth headers are derived from the `A2A_WAKE_TOKEN` secret (bare token), so no JSON value is stored in the secrets env.
 - **Stateless transport (MCP side):** fresh server+transport per request,
   `sessionIdGenerator: undefined`, JSON responses. Nothing is kept
   between calls.
@@ -43,8 +39,8 @@ A2A has no persistent connection, so liveness is observed, not assumed:
 ## Known limits
 
 - A2A tasks are in-memory only; a server restart loses them.
-- No authentication in the LAN PoC; injected headers are the extension
-  point if a peer ever requires them.
+- Outbound auth is the `x-a2a-wake-token` header built from the
+  `A2A_WAKE_TOKEN` secret; no JSON value is stored in the secrets env.
 - The HTTP server is hosted by a Vite plugin for now. Consolidating it
   onto a single `@vitemcp/server` httpStream process with custom routes
   is a follow-up, not part of this change.

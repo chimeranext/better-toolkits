@@ -53,8 +53,9 @@ log every outbound call (URL, status, task id) without header values.
 
 Neither the server nor the bridge MUST hardcode a vendor, a hostname or
 a machine IP. Peer selection is explicit `url` argument, then
-`A2A_PEER_URL`, then a localhost fallback. Outbound auth is injected
-headers from `A2A_AUTH_HEADERS_JSON` only.
+`A2A_PEER_URL`, then a localhost fallback. Outbound auth is derived
+from the `A2A_WAKE_TOKEN` secret (bare token); the secrets env must not
+store JSON values.
 
 ### Requirement: opt-in agent wake on A2A message
 
