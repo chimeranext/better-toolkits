@@ -168,7 +168,7 @@ fn draw(state: State, mut v: tui.View<Msg>) {
         v.text(summary, .{ bold: true })
 
         let order_label: str = if state.sort_desc { "orden: DESC (nuevo->viejo, #1=nuevo)  [s invierte]" } else { "orden: ASC (viejo->nuevo)  [s invierte]" }
-        v.text("q quit  |  j/down k/up  PgDn/PgUp  g/G top/bottom  |  s sort", .{ dim: true })
+        v.text("q quit  |  j/down k/up  PgDn/PgUp  g/G top/bottom  |  s sort  |  c limpiar vista", .{ dim: true })
         v.text_untrusted(order_label, .{ dim: true })
         v.text("Borde verde = INBOUND (entra) | Borde cian = OUTBOUND (sale)", .{ dim: true })
 
@@ -318,6 +318,11 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
                 }
                 if tui.matches_chord(tui.chord('s', 0), ev) {
                     s.sort_desc = !s.sort_desc
+                    s.scroll_y = 0
+                    return .Redraw
+                }
+                if tui.matches_chord(tui.chord('c', 0), ev) {
+                    s.entries = Vec.new()
                     s.scroll_y = 0
                     return .Redraw
                 }

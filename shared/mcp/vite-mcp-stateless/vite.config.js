@@ -600,6 +600,13 @@ function viteMcpStatelessPlugin() {
           return;
         }
 
+        // Clear the in-memory A2A activity feed (dashboard/TUI "start clean").
+        if (pathname === "/activity/clear" && req.method === "POST") {
+          a2aActivity.length = 0;
+          sendJson(res, 200, { ok: true, cleared: true, activity: [] });
+          return;
+        }
+
         if (pathname === "/mcp") {
           handleMcpRequest(req, res).catch((err) => {
             if (!res.headersSent) {
