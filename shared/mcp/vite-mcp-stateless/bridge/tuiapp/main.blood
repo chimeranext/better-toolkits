@@ -8,6 +8,7 @@ struct State {
     source: str,
     scroll_y: u32,
     sort_desc: bool,
+    clear_requested: bool,
 }
 
 
@@ -54,7 +55,10 @@ fn parse_entries(doc: std.json.Value) -> Vec<Entry> {
         .Ok(v) => v,
         .Err(_) => match (try { doc.get("messages")? }) {
             .Ok(v) => v,
-            .Err(_) => std.json.Value.Null,
+            .Err(_) => {
+                // duckdb -json returns a top-level array
+                if doc.is_array() { doc } else { std.json.Value.Null }
+            },
         },
     }
     let out: Vec<Entry> = Vec.new()
@@ -234,7 +238,30 @@ fn read_source(source: str) -> str needs { std.sys.Host, std.sys.Process } fails
         let out: std.sys.Output = std.sys.Process.run(cmd)?
         return out.stdout
     }
+    if source.ends_with(".duckdb") {
+        let cmd: std.sys.Command = std.sys.command("duckdb")
+        std.sys.arg(mut cmd, "-no-agent")
+        std.sys.arg(mut cmd, "-json")
+        std.sys.arg(mut cmd, "-c")
+        std.sys.arg(mut cmd, "SELECT ts, kind, task_id AS taskId, context_id AS contextId, origin, input, reply, reason FROM activity ORDER BY ts DESC")
+        std.sys.arg(mut cmd, source)
+        let out: std.sys.Output = std.sys.Process.run(cmd)?
+        return out.stdout
+    }
     std.sys.Fs.read_text(source)?
+}
+
+fn clear_source(source: str) -> () needs { std.sys.Host, std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero, std.Malformed } {
+    if source.ends_with(".duckdb") {
+        let cmd: std.sys.Command = std.sys.command("duckdb")
+        std.sys.arg(mut cmd, "-no-agent")
+        std.sys.arg(mut cmd, "-c")
+        std.sys.arg(mut cmd, "DELETE FROM activity")
+        std.sys.arg(mut cmd, source)
+        let _out: std.sys.Output = std.sys.Process.run(cmd)?
+        return ()
+    }
+    ()
 }
 
 pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.sys.Process } {
@@ -264,85 +291,131 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
     }
 
     let entries: Vec<Entry> = parse_entries(doc)
-    let state: State = State { entries, source: source.clone(), scroll_y: 0, sort_desc: true }
+    let state: State = State { entries, source: source.clone(), scroll_y: 0, sort_desc: true, clear_requested: false }
 
-    provide { terminal.HostSys, terminal.TermWakeCtlSys, terminal.TermWakeSys } {
-        let config = tui.RunConfig { title: "A2A inbox" }
-        let rt = tui.Runtime.new<Msg>(100, 30, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
-        let wake = terminal.WakeChannel.open()
-        defer terminal.WakeChannel.close(move wake)
-        let inbox = std.sync.Channel.new<Msg>(8)
-        defer std.sync.Channel.release(inbox)
+    let done: bool = false
+    while !done {
+        provide { terminal.HostSys, terminal.TermWakeCtlSys, terminal.TermWakeSys } {
+            let config = tui.RunConfig { title: "A2A inbox" }
+            let rt = tui.Runtime.new<Msg>(100, 30, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
+            let wake = terminal.WakeChannel.open()
+            defer terminal.WakeChannel.close(move wake)
+            let inbox = std.sync.Channel.new<Msg>(8)
+            defer std.sync.Channel.release(inbox)
 
-        let status = tui.run(
-            mut rt, mut state, config, wake, inbox,
-            { mut s, mut v => draw(s, mut v) },
-            { mut s, move msg =>
-                match msg {
-                    .Quit => .Quit,
-                    .Up => { if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }; .Redraw },
-                    .Down => { s.scroll_y = s.scroll_y + 1; .Redraw },
-                    .PageUp => { if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }; .Redraw },
-                    .PageDown => { s.scroll_y = s.scroll_y + 10; .Redraw },
-                    .Top => { s.scroll_y = 0; .Redraw },
-                    .Bottom => { s.scroll_y = 9999; .Redraw },
-                    .ToggleSort => { s.sort_desc = !s.sort_desc; s.scroll_y = 0; .Redraw },
-                }
-            },
-            { mut s, ev, _ =>
-                if tui.matches_chord(tui.chord('q', 0), ev) { return .Quit }
-                if tui.matches_chord(tui.chord(terminal.KEY_ESCAPE, 0), ev) { return .Quit }
-                if tui.matches_chord(tui.chord(terminal.KEY_DOWN, 0), ev) || tui.matches_chord(tui.chord('j', 0), ev) {
-                    s.scroll_y = s.scroll_y + 1
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord(terminal.KEY_UP, 0), ev) || tui.matches_chord(tui.chord('k', 0), ev) {
-                    if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord(terminal.KEY_PAGE_DOWN, 0), ev) {
-                    s.scroll_y = s.scroll_y + 10
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord(terminal.KEY_PAGE_UP, 0), ev) {
-                    if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord('g', 0), ev) {
-                    s.scroll_y = 0
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord('G', 0), ev) {
-                    s.scroll_y = 9999
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord('s', 0), ev) {
-                    s.sort_desc = !s.sort_desc
-                    s.scroll_y = 0
-                    return .Redraw
-                }
-                if tui.matches_chord(tui.chord('c', 0), ev) {
-                    s.entries = Vec.new()
-                    s.scroll_y = 0
-                    return .Redraw
-                }
-                // Mouse wheel fallback (xterm: button 64=up, 65=down)
-                match ev {
-                    terminal.Event.Mouse { kind: _, button, col: _, row: _, mods: _, sub_x: _, sub_y: _ } => {
-                        if button == 64 {
-                            if s.scroll_y > 3 { s.scroll_y = s.scroll_y - 3 } else { s.scroll_y = 0 }
-                            return .Redraw
-                        }
-                        if button == 65 {
-                            s.scroll_y = s.scroll_y + 3
-                            return .Redraw
-                        }
-                        .None
-                    },
-                    _ => .None,
-                }
-            },
-        )
-        if status == 0 { 0 } else { 1 }
+            let _status = tui.run(
+                mut rt, mut state, config, wake, inbox,
+                { mut s, mut v => draw(s, mut v) },
+                { mut s, move msg =>
+                    match msg {
+                        .Quit => .Quit,
+                        .Up => { if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }; .Redraw },
+                        .Down => { s.scroll_y = s.scroll_y + 1; .Redraw },
+                        .PageUp => { if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }; .Redraw },
+                        .PageDown => { s.scroll_y = s.scroll_y + 10; .Redraw },
+                        .Top => { s.scroll_y = 0; .Redraw },
+                        .Bottom => { s.scroll_y = 9999; .Redraw },
+                        .ToggleSort => { s.sort_desc = !s.sort_desc; s.scroll_y = 0; .Redraw },
+                    }
+                },
+                { mut s, ev, _ =>
+                    if tui.matches_chord(tui.chord('q', 0), ev) { return .Quit }
+                    if tui.matches_chord(tui.chord(terminal.KEY_ESCAPE, 0), ev) { return .Quit }
+                    if tui.matches_chord(tui.chord(terminal.KEY_DOWN, 0), ev) || tui.matches_chord(tui.chord('j', 0), ev) {
+                        s.scroll_y = s.scroll_y + 1
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord(terminal.KEY_UP, 0), ev) || tui.matches_chord(tui.chord('k', 0), ev) {
+                        if s.scroll_y > 0 { s.scroll_y = s.scroll_y - 1 }
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord(terminal.KEY_PAGE_DOWN, 0), ev) {
+                        s.scroll_y = s.scroll_y + 10
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord(terminal.KEY_PAGE_UP, 0), ev) {
+                        if s.scroll_y > 10 { s.scroll_y = s.scroll_y - 10 } else { s.scroll_y = 0 }
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord('g', 0), ev) {
+                        s.scroll_y = 0
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord('G', 0), ev) {
+                        s.scroll_y = 9999
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord('s', 0), ev) {
+                        s.sort_desc = !s.sort_desc
+                        s.scroll_y = 0
+                        return .Redraw
+                    }
+                    if tui.matches_chord(tui.chord('c', 0), ev) {
+                        s.entries = Vec.new()
+                        s.scroll_y = 0
+                        s.clear_requested = true
+                        return .Quit
+                    }
+                    // Mouse wheel fallback (xterm: button 64=up, 65=down)
+                    match ev {
+                        terminal.Event.Mouse { kind: _, button, col: _, row: _, mods: _, sub_x: _, sub_y: _ } => {
+                            if button == 64 {
+                                if s.scroll_y > 3 { s.scroll_y = s.scroll_y - 3 } else { s.scroll_y = 0 }
+                                return .Redraw
+                            }
+                            if button == 65 {
+                                s.scroll_y = s.scroll_y + 3
+                                return .Redraw
+                            }
+                            .None
+                        },
+                        _ => .None,
+                    }
+                },
+            )
+        }
+
+        if state.clear_requested {
+            state.clear_requested = false
+            try { clear_source(source.clone())? } catch {
+                std.sys.IoError { kind, path } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: clear failed (${kind} ${path})")
+                    return 1
+                },
+                std.sys.Nonzero { .. } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: clear command failed for: ${source}")
+                    return 1
+                },
+                std.Malformed { .. } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: clear failed (malformed): ${source}")
+                    return 1
+                },
+            }
+            let text2: str = try { read_source(source.clone())? } catch {
+                std.sys.IoError { kind, path } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: reload failed (${kind} ${path})")
+                    return 1
+                },
+                std.sys.Nonzero { .. } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: reload command failed for: ${source}")
+                    return 1
+                },
+                std.Malformed { .. } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: reload malformed: ${source}")
+                    return 1
+                },
+            }
+            let doc2: std.json.Value = try { std.json.Value.parse(text2)? } catch {
+                std.json.Bad { .. } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: reload returned invalid JSON")
+                    return 1
+                },
+            }
+            state.entries = parse_entries(doc2)
+            state.scroll_y = 0
+        } else {
+            done = true
+        }
     }
+    0
 }
