@@ -69,7 +69,7 @@ reads the `mcpServers` object in `~/.pi/agent/mcp.json`:
     },
     "linear-multi-workspace": {
       "command": "node",
-      "args": ["/abs/path/to/better-toolkits/shared/mcp/linear-chimeranext/server.js"],
+      "args": ["/abs/path/to/better-toolkits/shared/mcp/linear-multi-workspace/server.js"],
       "env": {
         "LINEAR_API_KEY": "${LINEAR_API_KEY}"
       }

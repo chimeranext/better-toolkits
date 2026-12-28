@@ -44,8 +44,8 @@ instances or Stitch projects cannot be selected per call.
 
 ## Impact
 
-- Code: `shared/mcp/posthog-chimeranext/`,
-  `shared/mcp/stitch-chimeranext/`, credential SSOT docs.
+- Code: `shared/mcp/posthog-multi-workspace/`,
+  `shared/mcp/stitch-multi-workspace/`, credential SSOT docs.
 - Runtime: existing env-only installs keep working (env fallback).
   Multi-instance setups gain a TOML file written by the user.
 - Stacked on PR #224 (`feat/notion-multi-workspace`) because both

@@ -6,18 +6,18 @@ Jidoka record (2026-12-15): the credential SSOT called PostHog and
 Stitch "env-only by design". Owner review rejected that framing:
 env-only is an unmigrated leftover, inconsistent with the established
 pattern. Anomaly boundary: credential resolution in
-`posthog-chimeranext` and `stitch-chimeranext`. Root-cause hypothesis:
+`posthog-multi-workspace` and `stitch-multi-workspace`. Root-cause hypothesis:
 both servers predate the TOML pattern (Linear/Slack) and were never
 migrated when the pattern became canonical.
 
 Current state:
 
-- PostHog (`shared/mcp/posthog-chimeranext/server.js`): `host()`
+- PostHog (`shared/mcp/posthog-multi-workspace/server.js`): `host()`
   reads `POSTHOG_HOST` or `http://localhost:8000`; `requireKey()`
   reads `POSTHOG_PERSONAL_API_KEY`; `projectId()` reads
   `POSTHOG_PROJECT_ID` or `"1"`. `posthogApi()` composes all three
   per call. No workspace concept; no file.
-- Stitch (`shared/mcp/stitch-chimeranext/server.js`): the access
+- Stitch (`shared/mcp/stitch-multi-workspace/server.js`): the access
   token is minted per call by shelling out to
   `gcloud auth print-access-token` (no stored secret).
   `callStitch()` requires `STITCH_GCP_PROJECT` for the

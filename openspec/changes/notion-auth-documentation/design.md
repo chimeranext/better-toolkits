@@ -27,7 +27,7 @@ observed at creation time.
 
 ### D2: Three documentation homes, one primary
 
-- Primary: `shared/mcp/notion-chimeranext/README.md` auth section —
+- Primary: `shared/mcp/notion-multi-workspace/README.md` auth section —
   full comparison, steps, and source URL list. This is where a
   creator lands.
 - SSOT summary: `shared/bootstrap/agents/better.md` credential

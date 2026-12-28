@@ -17,7 +17,7 @@ if (Get-Command npx -ErrorAction SilentlyContinue) {
   if ($LASTEXITCODE -ne 0) { Write-Output "[pi] WARN: skills install failed. Run: npx skills add chimeranext/better-toolkits --all -g" }
 }
 
-$mcpDest = Join-Path $HOME ".local/share/better-toolkits/mcp"
+$mcpDest = Join-Path $HOME ".agents/mcp"
 if (Test-Path $mcpJson) {
   $doc = Get-Content $mcpJson -Raw | ConvertFrom-Json
 } else {
@@ -27,12 +27,12 @@ if (-not $doc.mcpServers) {
   $doc | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) -Force
 }
 $servers = @{
-  "notion-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/notion-chimeranext/server.js");        env = @{ NOTION_API_KEY = "`${NOTION_API_KEY}" } }
-  "linear-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/linear-chimeranext/server.js");        env = @{ LINEAR_API_KEY = "`${LINEAR_API_KEY}" } }
-  "slack-multi-workspace"   = @{ command = "node"; args = @("$mcpDest/slack-chimeranext/server.js");         env = @{ SLACK_BOT_TOKEN = "`${SLACK_BOT_TOKEN}" } }
-  "posthog-multi-workspace" = @{ command = "node"; args = @("$mcpDest/posthog-chimeranext/server.js");       env = @{ POSTHOG_HOST = "`${POSTHOG_HOST}"; POSTHOG_PERSONAL_API_KEY = "`${POSTHOG_PERSONAL_API_KEY}"; POSTHOG_PROJECT_ID = "`${POSTHOG_PROJECT_ID}" } }
+  "notion-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/notion-multi-workspace/server.js");        env = @{ NOTION_API_KEY = "`${NOTION_API_KEY}" } }
+  "linear-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/linear-multi-workspace/server.js");        env = @{ LINEAR_API_KEY = "`${LINEAR_API_KEY}" } }
+  "slack-multi-workspace"   = @{ command = "node"; args = @("$mcpDest/slack-multi-workspace/server.js");         env = @{ SLACK_BOT_TOKEN = "`${SLACK_BOT_TOKEN}" } }
+  "posthog-multi-workspace" = @{ command = "node"; args = @("$mcpDest/posthog-multi-workspace/server.js");       env = @{ POSTHOG_HOST = "`${POSTHOG_HOST}"; POSTHOG_PERSONAL_API_KEY = "`${POSTHOG_PERSONAL_API_KEY}"; POSTHOG_PROJECT_ID = "`${POSTHOG_PROJECT_ID}" } }
   "ads-multi-workspace"     = @{ command = "npx";  args = @("-y", "tsx", "$mcpDest/social-media-ads-mcp/src/server.ts"); env = @{} }
-  "stitch-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/stitch-chimeranext/server.js");        env = @{ STITCH_GCP_PROJECT = "`${STITCH_GCP_PROJECT}"; STITCH_PROJECT_ID = "`${STITCH_PROJECT_ID}" } }
+  "stitch-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/stitch-multi-workspace/server.js");        env = @{ STITCH_GCP_PROJECT = "`${STITCH_GCP_PROJECT}"; STITCH_PROJECT_ID = "`${STITCH_PROJECT_ID}" } }
   "google-multi-workspace"  = @{ command = "node"; args = @("$mcpDest/google-workspace-apps/server.js");      env = @{} }
 }
 foreach ($name in $servers.Keys) {
