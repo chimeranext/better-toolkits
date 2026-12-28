@@ -32,7 +32,7 @@ ORDERED_BOTH_NULL = re.compile(
 
 BARE_STDOUT_NULL = re.compile(r"(^|[^0-9&>])1?>>?\s*/dev/null\b")
 
-BARE_FOLD = re.compile(r"2\s*>&\s*1")
+BARE_FOLD = re.compile(r"(^|[^0-9])2\s*>&\s*1")
 HAS_FILE_SINK = re.compile(
     r"""(?:^|[\s;|&])(?:>>?|>\|)\s*(?!['"]?/dev/null)['"]?(?:\./|\.\./|/|\$|[A-Za-z0-9_./-])\S*"""
 )
@@ -41,10 +41,10 @@ HAS_TEE_FILE = re.compile(
 )
 # Intentional inspection pipe: allow fold when piped to a viewer/filter.
 HAS_PIPE_VIEWER = re.compile(
-    r"2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|less|more|cat|tee|jq|python3?|node|ruby|perl)\b"
+    r"(^|[^0-9])2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|less|more|cat|tee|jq|python3?|node|ruby|perl)\b"
 )
 HAS_STDERR_FILE = re.compile(
-    r"2\s*>>?\s*(?!&|/dev/null)(\./|\.\./|/|[A-Za-z0-9_./-])\S*"
+    r"(^|[^0-9])2\s*>>?\s*(?!&|/dev/null)(\./|\.\./|/|[A-Za-z0-9_./-])\S*"
 )
 
 EXECUTOR = re.compile(
