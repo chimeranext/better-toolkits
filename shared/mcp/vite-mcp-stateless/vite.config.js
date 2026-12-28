@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import { promisify } from "node:util";
@@ -87,9 +87,61 @@ const ACCESS_LOG_PATH = process.env.VITEMCP_ACCESS_LOG || "/tmp/opencode/a2a-acc
 // Deliberately separate from the persisted access log: on restart the
 // feed resets, the access log file does not.
 const a2aActivity = [];
+const A2A_DUCKDB_PATH = process.env.A2A_DUCKDB_PATH || `${os.homedir()}/.agents/a2a-inbox.duckdb`;
+const A2A_DUCKDB_BIN = process.env.A2A_DUCKDB_BIN || "duckdb";
+let duckdbReady = false;
+
+function duckdbSql(sql) {
+  execFileSync(A2A_DUCKDB_BIN, ["-no-agent", A2A_DUCKDB_PATH, "-c", sql], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function ensureDuckdb() {
+  if (duckdbReady) return;
+  try {
+    fs.mkdirSync(os.path.dirname(A2A_DUCKDB_PATH), { recursive: true });
+    duckdbSql(`CREATE TABLE IF NOT EXISTS activity (
+      ts VARCHAR, kind VARCHAR, task_id VARCHAR, context_id VARCHAR,
+      origin VARCHAR, input VARCHAR, reply VARCHAR, reason VARCHAR
+    )`);
+    duckdbReady = true;
+  } catch (err) {
+    console.error("[a2a duckdb]", err?.message ?? err);
+  }
+}
+
+function escapeSql(value) {
+  return String(value ?? "").replace(/'/g, "''");
+}
+
+function recordActivityDuckdb(event) {
+  try {
+    ensureDuckdb();
+    if (!duckdbReady) return;
+    const e = event || {};
+    duckdbSql(`INSERT INTO activity (ts, kind, task_id, context_id, origin, input, reply, reason) VALUES (
+      '${escapeSql(e.ts)}',
+      '${escapeSql(e.kind)}',
+      '${escapeSql(e.taskId)}',
+      '${escapeSql(e.contextId)}',
+      '${escapeSql(e.origin)}',
+      '${escapeSql(e.input)}',
+      '${escapeSql(e.reply)}',
+      '${escapeSql(e.reason)}'
+    )`);
+  } catch (err) {
+    console.error("[a2a duckdb]", err?.message ?? err);
+  }
+}
+
 function recordActivity(kind, details = {}) {
-  a2aActivity.push({ ts: new Date().toISOString(), kind, ...details });
+  const event = { ts: new Date().toISOString(), kind, ...details };
+  a2aActivity.push(event);
   if (a2aActivity.length > 50) a2aActivity.shift();
+  // Single-writer EventSink: Node process appends to DuckDB.
+  recordActivityDuckdb(event);
 }
 function preview(text, max = 160) {
   const s = String(text ?? "").replace(/\s+/g, " ").trim();
@@ -603,6 +655,7 @@ function viteMcpStatelessPlugin() {
         // Clear the in-memory A2A activity feed (dashboard/TUI "start clean").
         if (pathname === "/activity/clear" && req.method === "POST") {
           a2aActivity.length = 0;
+          try { ensureDuckdb(); if (duckdbReady) duckdbSql("DELETE FROM activity"); } catch (err) { console.error("[a2a duckdb clear]", err?.message ?? err); }
           sendJson(res, 200, { ok: true, cleared: true, activity: [] });
           return;
         }

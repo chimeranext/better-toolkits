@@ -14,7 +14,7 @@
 - [x] Add `POST /activity/clear` endpoint in viteMCP (source; requires running server reload)
 - [x] Document Blood code conventions (`shared/references/conventions/language/blood.md`)
 - [x] Correct OpenSpec living spec + change design/proposal for hexagonal target and DuckDB event store
-- [ ] Persist A2A activity events to DuckDB (`.duckdb`) with single-writer adapter
+- [x] Persist A2A activity events to DuckDB (`.duckdb`) with single-writer adapter (viteMCP Node POC; a2a-rs target)
 - [x] Make TUI read from DuckDB event table (transcript/turns)
 - [x] Make TUI clear DuckDB event table (real cache clear)
 - [ ] Migrate A2A protocol authority to a2a-rs (target) and keep viteMCP/TUI read-only

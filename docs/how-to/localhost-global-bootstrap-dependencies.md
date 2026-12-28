@@ -11,6 +11,8 @@ Este documento describe el proceso de instalación global de las dependencias ne
 | OpenTofu | v1.13.13 | /usr/local/bin/tofu | Infrastructure as Code (Terraform fork) |
 | helm | v3.14.0 | /usr/local/bin/helm | Gestor de paquetes para Kubernetes |
 | Docker/Kiri | 28.0.0+ | /usr/bin/kiri | Runtime de contenedores |
+| DuckDB CLI | v2.0.1+ | /usr/local/bin/duckdb (o ~/.local/bin/duckdb) | Base columnar local para eventos/transcripts (SQL) |
+| Rust + cargo | stable | ~/.cargo/bin/* | Cliente Rust de DuckDB (crate `duckdb`) y tooling |
 
 ## Verificación Inicial
 
@@ -152,6 +154,75 @@ pkexec cp /tmp/linux-amd64/helmplug /usr/local/bin/helmplug 2>/dev/null || true
 ```bash
 helm version
 ```
+
+## Paso 6: Instalar DuckDB (CLI + cliente Rust)
+
+DuckDB se usa como store columnar local (archivo `.duckdb`) para eventos/transcripts A2A y consultas SQL por columna.
+
+### Instalar DuckDB CLI (Linux amd64)
+
+```bash
+# Descargar CLI (ajustar versión/arch según release)
+curl -L --fail -o /tmp/duckdb-cli-linux-amd64.tar.gz \
+  https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz
+
+tar -xzf /tmp/duckdb-cli-linux-amd64.tar.gz -C /tmp
+mkdir -p ~/.local/bin
+install -m 0755 /tmp/duckdb ~/.local/bin/duckdb
+
+# Verificar
+~/.local/bin/duckdb -no-agent --version
+```
+
+> Nota: en entornos agent/CI puede aparecer el modo agent; usar `-no-agent` para salida limpia.
+
+### Instalar Rust (toolchain para cliente Rust de DuckDB)
+
+```bash
+# rustup (recomendado)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+
+rustc --version
+cargo --version
+```
+
+### Agregar cliente DuckDB en un proyecto Rust
+
+```bash
+# En el crate Rust (por ejemplo adapter EventSink de a2a-rs)
+cargo add duckdb
+```
+
+`Cargo.toml` (referencia):
+
+```toml
+[dependencies]
+duckdb = "1" # ajustar a la versión compatible con el DuckDB local
+```
+
+Ejemplo mínimo (Rust) de escritura/lectura:
+
+```rust
+use duckdb::{params, Connection};
+
+fn main() -> duckdb::Result<()> {
+    let conn = Connection::open("a2a-inbox.duckdb")?;
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS activity (ts TEXT, kind TEXT, task_id TEXT, input TEXT, reply TEXT)",
+        [],
+    )?;
+    conn.execute(
+        "INSERT INTO activity (ts, kind, task_id, input, reply) VALUES (?, ?, ?, ?, ?)",
+        params!["2026-01-01T00:00:00Z", "a2a.task.completed", "task-1", "hola", "ack"],
+    )?;
+    let n: i64 = conn.query_row("SELECT count(*) FROM activity", [], |r| r.get(0))?;
+    println!("rows={n}");
+    Ok(())
+}
+```
+
+> Nota: el crate `duckdb` puede compilar/ligar DuckDB (bundled) según features; revisar docs oficiales para `bundled` vs sistema.
 
 ## Verificación Final
 
