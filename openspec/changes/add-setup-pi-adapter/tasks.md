@@ -14,9 +14,15 @@
       with preflight, configuration destinations, canonical MCP registration, shared
       skills, model/provider environment names, hooks boundary, protected paths,
       read-only verification, and non-goals.
-- [x] 2.2 Verify the adapter names `~/.pi/agent/settings.json`,
-      `~/.pi/agent/mcp.json`, `~/.agents/skills`, `~/.pi/agent/skills`,
-      `~/.agents/llm-providers.toml`, and protected runtime paths.
+- [x] 2.2 Add `shared/bootstrap/scripts/setup-pi.sh` (and `setup-pi.ps1` wrapper) that
+      reads `~/.agents/llm-providers.toml` + `~/.agents/secrets.env` and writes
+      `~/.pi/agent/auth.json` + `~/.pi/agent/settings.json` (no secret output).
+- [x] 2.3 Update `setup-pi.md` to invoke the script and align "Do not touch" with the
+      official Pi auth model (auth.json is secret, script-managed, mode 0600).
+- [x] 2.4 Extend the script and docs: `auth.json` entries for every resolvable
+      provider. Add deterministic `models.json` for custom providers with `base_url`
+      and ranking models. Remove `enabledModels` so Ctrl+P cycles across providers
+      (3-value model identity).
 
 ## 3. Update the protocol index
 
@@ -41,5 +47,5 @@
 - [x] 4.6 Write `openspec/changes/add-setup-pi-adapter/evidence/evidence-setup-pi.md`
       with files, commands, results, sources, and honest pending items.
 - [x] 4.7 Commit in logical groups with Conventional Commits including
-      `add-setup-pi-adapter`, then delete `subordinate-setup-pi.md` before the last
-      commit. Do not push.
+      `add-setup-pi-adapter`, then remove `subordinate-setup-pi.md` before the last
+      commit. Push each intermediate commit to the draft PR branch.
