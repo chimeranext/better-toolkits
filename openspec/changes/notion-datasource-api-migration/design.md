@@ -2,7 +2,7 @@
 
 ## Context
 
-Current state (`shared/mcp/notion-chimeranext/server.js`):
+Current state (`shared/mcp/notion-multi-workspace/server.js`):
 
 - `VERSION = "2022-06-28"` is sent as the `Notion-Version` header on
   every call (`api()`).

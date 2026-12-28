@@ -393,12 +393,12 @@ replica (generated/merged by `setup install`), not the source of truth.
 
 | Server | Type | Config | Auth |
 |---|---|---|---|
-| `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY` via `{env:}` |
-| `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
+| `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-multi-workspace/server.js` | `LINEAR_API_KEY` via `{env:}` |
+| `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-multi-workspace/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
 | `google-multi-workspace` | local (ViteMCP) | `node shared/mcp/google-workspace-apps/server.js` | local rclone/OAuth config (no secret in JSON) |
-| `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY` via `{env:}` |
-| `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
-| `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
+| `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-multi-workspace/server.js` | `NOTION_API_KEY` via `{env:}` |
+| `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-multi-workspace/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
+| `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-multi-workspace/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
 | `ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
 | `devtools-e2e-browser` | local (ViteMCP) | `node shared/mcp/devtools-e2e-browser/server.js` + `BROWSER_CDP_URL` via `{env:}` | none (headed Chrome CDP singleton) |
 | `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |

@@ -478,7 +478,7 @@ vitemcp pattern (protocol revision 2024-11-05 / 2026-07-28, no `Mcp-Session-Id`)
 
 | Server | Toolkit | Transport | Protocol | What it exposes |
 | --- | --- | --- | --- | --- |
-| `notion-chimeranext` | `shared/mcp/notion-chimeranext` | stdio (Node) | stateless vitemcp | `fetch_tree`, `query_database` — recursive Notion crawl with verbatim bookmark URLs |
+| `notion-multi-workspace` | `shared/mcp/notion-multi-workspace` | stdio (Node) | stateless vitemcp | `fetch_tree`, `query_database` — recursive Notion crawl with verbatim bookmark URLs |
 | `ads-multi-network` | `media-buyer-toolkit/mcp/ads-multi-network` | stdio (Node/tsx) | stateless vitemcp | 20 paid-media operations (Meta/TikTok/LinkedIn/Google/YouTube/Spotify) with guardrails |
 | `docs-to-glb` | `shared/mcp/docs-to-glb` | stdio (Rust) | stateless vitemcp | 3D model / rv-ODT operations scaffold |
 

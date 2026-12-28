@@ -46,8 +46,8 @@ fi
 # Each server ships as an asset on the site; we copy it to a fixed global path
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
-MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
+MCP_DEST="${HOME}/.agents/mcp"
+MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps devtools-e2e-browser"
 
 mkdir -p "${MCP_DEST}"
 
@@ -81,22 +81,22 @@ with open(path, encoding="utf-8") as fh:
 servers = doc.setdefault("mcp", {}).setdefault("servers", {})
 servers.setdefault("notion-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/notion-chimeranext/server.js"],
+    "command": ["node", dest + "/notion-multi-workspace/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
 servers.setdefault("linear-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/linear-chimeranext/server.js"],
+    "command": ["node", dest + "/linear-multi-workspace/server.js"],
     "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
 })
 servers.setdefault("slack-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/slack-chimeranext/server.js"],
+    "command": ["node", dest + "/slack-multi-workspace/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
 })
 servers.setdefault("posthog-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/posthog-chimeranext/server.js"],
+    "command": ["node", dest + "/posthog-multi-workspace/server.js"],
     "environment": {
         "POSTHOG_HOST": "{env:POSTHOG_HOST}",
         "POSTHOG_PERSONAL_API_KEY": "{env:POSTHOG_PERSONAL_API_KEY}",
@@ -109,7 +109,7 @@ servers.setdefault("ads-multi-workspace", {
 })
 servers.setdefault("stitch-multi-workspace", {
     "type": "local", "pool": true,
-    "command": ["node", dest + "/stitch-chimeranext/server.js"],
+    "command": ["node", dest + "/stitch-multi-workspace/server.js"],
     "environment": {
         "STITCH_GCP_PROJECT": "{env:STITCH_GCP_PROJECT}",
         "STITCH_PROJECT_ID": "{env:STITCH_PROJECT_ID}",
