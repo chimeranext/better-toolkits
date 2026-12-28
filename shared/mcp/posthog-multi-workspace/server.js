@@ -89,6 +89,7 @@ export function resolvePosthogConfig(workspace) {
     defaultWorkspace: alias,
     slotPrefix: "POSTHOG_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_POSTHOG_%{SLOT}%_API_KEY",
+    slotAliasMap: creds,
     secretsFile,
     context: "PostHog",
   });

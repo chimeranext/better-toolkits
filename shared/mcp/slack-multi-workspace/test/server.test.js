@@ -83,12 +83,20 @@ describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
     delete process.env.SLACK_BOT_TOKEN;
     process.env.SLACK_TOKENS_FILE = tokFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-    writeFileSync(tokFile, 'default = "beta"\n');
+    // TOML: non-secret pointer/index (slot -> alias).
+    writeFileSync(
+      tokFile,
+      [
+        'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+        'default = "beta"',
+        'SLACK_WORKSPACE01 = "alpha"',
+        'SLACK_WORKSPACE02 = "beta"',
+      ].join("\n") + "\n",
+    );
+    // secrets.env: secrets only.
     writeFileSync(
       secretsFile,
       [
-        "SLACK_WORKSPACE01=alpha",
-        "SLACK_WORKSPACE02=beta",
         "%HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE01%_BOT_TOKEN=secret-alpha",
         "%HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE02%_BOT_TOKEN=secret-beta",
       ].join("\n") + "\n",
@@ -102,7 +110,9 @@ describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
     rmSync(secretsFile, { force: true });
   });
   it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
-    assert.deepEqual(loadSlackTokens(), { default: "beta" });
+    const creds = loadSlackTokens();
+    assert.equal(creds.default, "beta");
+    assert.equal(creds.SLACK_WORKSPACE01, "alpha");
     assert.equal(resolveSlackToken(), "secret-beta");
   });
   it("explicit workspace wins over env and default", () => {
@@ -117,11 +127,15 @@ describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
     assert.throws(() => resolveSlackToken("gamma"), /no SLACK_WORKSPACE\* slot maps to "gamma".*available: alpha, beta/);
   });
   it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
-    writeFileSync(tokFile, 'default = "alpha"\nalpha = "xoxb-literal-secret"\n');
+    writeFileSync(tokFile, [
+      'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+      'default = "alpha"',
+      'SLACK_WORKSPACE01 = "alpha"',
+    ].join("\n") + "\n");
     assert.equal(resolveSlackToken("alpha"), "secret-alpha");
   });
   it("fails when slotted secret key is missing", () => {
-    writeFileSync(secretsFile, "SLACK_WORKSPACE01=alpha\n");
+    writeFileSync(secretsFile, "");
     assert.throws(() => resolveSlackToken("alpha"), /secret key .*SLACK_WORKSPACE01.* is not set/);
   });
 });

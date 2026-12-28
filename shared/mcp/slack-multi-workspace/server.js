@@ -69,6 +69,7 @@ export function resolveSlackToken(workspace) {
   return resolveSlottedWorkspaceSecret({
     workspace,
     defaultWorkspace,
+    slotAliasMap: tokens,
     slotPrefix: "SLACK_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_SLACK_%{SLOT}%_BOT_TOKEN",
     secretsFile,

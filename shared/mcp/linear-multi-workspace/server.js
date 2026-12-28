@@ -82,6 +82,7 @@ export function resolveLinearKey(workspace) {
   return resolveSlottedWorkspaceSecret({
     workspace,
     defaultWorkspace,
+    slotAliasMap: creds,
     slotPrefix: "LINEAR_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_LINEAR_%{SLOT}%_API_KEY",
     secretsFile,

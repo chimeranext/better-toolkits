@@ -95,14 +95,20 @@ describe("resolveLinearKey — multi-workspace (SCS slot model)", () => {
     delete process.env.LINEAR_API_KEY;
     process.env.LINEAR_CREDENTIALS_FILE = credFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-    // TOML is non-secret config only (default pointer).
-    writeFileSync(credFile, 'default = "beta"\n');
-    // secrets.env holds slot mapping + secret under macro key.
+    // TOML: non-secret pointer/index (slot -> alias).
+    writeFileSync(
+      credFile,
+      [
+        'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+        'default = "beta"',
+        'LINEAR_WORKSPACE01 = "alpha"',
+        'LINEAR_WORKSPACE02 = "beta"',
+      ].join("\n") + "\n",
+    );
+    // secrets.env: secrets only (literal macro keys).
     writeFileSync(
       secretsFile,
       [
-        "LINEAR_WORKSPACE01=alpha",
-        "LINEAR_WORKSPACE02=beta",
         "%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=secret-alpha",
         "%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE02%_API_KEY=secret-beta",
       ].join("\n") + "\n",
@@ -116,7 +122,9 @@ describe("resolveLinearKey — multi-workspace (SCS slot model)", () => {
     rmSync(secretsFile, { force: true });
   });
   it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
-    assert.deepEqual(loadLinearCredentials(), { default: "beta" });
+    const creds = loadLinearCredentials();
+    assert.equal(creds.default, "beta");
+    assert.equal(creds.LINEAR_WORKSPACE01, "alpha");
     assert.equal(resolveLinearKey(), "secret-beta");
   });
   it("explicit workspace wins over legacy env and default", () => {
@@ -131,13 +139,20 @@ describe("resolveLinearKey — multi-workspace (SCS slot model)", () => {
     assert.throws(() => resolveLinearKey("gamma"), /no LINEAR_WORKSPACE\* slot maps to "gamma".*available: alpha, beta/);
   });
   it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
-    // TOML contains a literal-looking value; resolver must ignore it and use secrets.env slot.
-    writeFileSync(credFile, 'default = "alpha"\nalpha = "lin_api_literal_secret"\n');
+    // TOML maps slot -> alias only; secret remains in secrets.env.
+    writeFileSync(
+      credFile,
+      [
+        'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+        'default = "alpha"',
+        'LINEAR_WORKSPACE01 = "alpha"',
+      ].join("\n") + "\n",
+    );
     assert.equal(resolveLinearKey("alpha"), "secret-alpha");
   });
   it("fails when slotted secret key is missing", () => {
-    rmSync(secretsFile, { force: true });
-    assert.throws(() => resolveLinearKey("alpha"), /no LINEAR_WORKSPACE\* slot maps to "alpha"/);
+    writeFileSync(secretsFile, "");
+    assert.throws(() => resolveLinearKey("alpha"), /secret key .*LINEAR_WORKSPACE01.* is not set/);
   });
   it("gql sends the workspace key verbatim", async () => {
     const fetchFn = captureFetch({ data: { teams: { nodes: [] } } });

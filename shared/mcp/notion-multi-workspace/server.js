@@ -75,6 +75,7 @@ export function resolveNotionKey(workspace) {
   return resolveSlottedWorkspaceSecret({
     workspace,
     defaultWorkspace,
+    slotAliasMap: creds,
     slotPrefix: "NOTION_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_NOTION_%{SLOT}%_API_KEY",
     secretsFile,

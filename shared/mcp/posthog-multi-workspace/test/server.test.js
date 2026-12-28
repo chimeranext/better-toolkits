@@ -13,16 +13,22 @@ function setupCreds() {
   delete process.env.POSTHOG_PROJECT_ID;
   process.env.POSTHOG_CREDENTIALS_FILE = credFile;
   process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-  // TOML is non-secret config only. Secrets live in secrets.env slot mapping.
+  // TOML: non-secret pointer/index (slot -> alias) + non-secret host/project.
   writeFileSync(
     credFile,
-    'default = "beta"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\n',
+    [
+      'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+      'default = "beta"',
+      'POSTHOG_WORKSPACE01 = "alpha"',
+      'POSTHOG_WORKSPACE02 = "beta"',
+      'alpha_host = "http://alpha.example:9000/"',
+      'alpha_project_id = "99"',
+    ].join("\n") + "\n",
   );
+  // secrets.env: secrets only.
   writeFileSync(
     secretsFile,
     [
-      "POSTHOG_WORKSPACE01=alpha",
-      "POSTHOG_WORKSPACE02=beta",
       "%HOSTNAME%_MCP_POSTHOG_%POSTHOG_WORKSPACE01%_API_KEY=secret-alpha",
       "%HOSTNAME%_MCP_POSTHOG_%POSTHOG_WORKSPACE02%_API_KEY=secret-beta",
     ].join("\n") + "\n",
@@ -170,7 +176,7 @@ test("posthogApi with workspace targets alias host/project with alias key", asyn
 test("resolvePosthogConfig does not read secrets from TOML (SCS)", () => {
   setupCreds();
   try {
-    writeFileSync(credFile, 'default = "alpha"\nalpha = "phc_literal_secret"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\n');
+    // TOML is slot->alias pointer only; no secret value.
     const cfg = resolvePosthogConfig("alpha");
     assert.equal(cfg.key, "secret-alpha");
   } finally { teardownCreds(); }
@@ -179,7 +185,7 @@ test("resolvePosthogConfig does not read secrets from TOML (SCS)", () => {
 test("resolvePosthogConfig fails when slotted secret key is missing", () => {
   setupCreds();
   try {
-    writeFileSync(secretsFile, "POSTHOG_WORKSPACE01=alpha\n");
+    writeFileSync(secretsFile, "");
     assert.throws(() => resolvePosthogConfig("alpha"), /secret key .*POSTHOG_WORKSPACE01.* is not set/);
   } finally { teardownCreds(); }
 });

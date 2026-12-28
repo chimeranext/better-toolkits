@@ -83,22 +83,26 @@ export function readSecretFromFileKey(name, { secretsFile = secretsEnvFile() } =
 /**
  * Resolve a workspace secret by slot mapping (SCS macro/slot convention).
  *
- * secrets.env (secrets + non-secret slot mapping):
- *   LINEAR_WORKSPACE01=habitanexus
+ * TOML (non-secret pointer/index, slot -> alias):
+ *   secrets_env = "~/.agents/secrets.env"
+ *   default = "habitanexus"
+ *   LINEAR_WORKSPACE01 = "habitanexus"
+ *
+ * secrets.env (secrets only; macro key is literal, {SLOT} substituted):
  *   %HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=<secret>
  *
- * TOML holds only non-secret config (e.g. default alias). Never a secret.
- *
  * Resolution:
- *   1. alias = explicit workspace OR defaultWorkspace
- *   2. find slot where secrets[slotPrefix + N] == alias
- *   3. read secrets[keyTemplate with {SLOT}=slot]
+ *   1. alias = explicit workspace OR defaultWorkspace (from TOML)
+ *   2. slot = key in slotAliasMap where slotAliasMap[slot] == alias (slot -> alias)
+ *   3. secretKey = keyTemplate.replace("{SLOT}", slot)
+ *   4. read secret value from secrets.env[secretKey]
  */
 export function resolveSlottedWorkspaceSecret({
   workspace,
   defaultWorkspace,
   slotPrefix,
   keyTemplate,
+  slotAliasMap = {},
   secretsFile = secretsEnvFile(),
   context = "workspace",
 }) {
@@ -108,23 +112,23 @@ export function resolveSlottedWorkspaceSecret({
       `${context}: no workspace alias (pass workspace param or set default in TOML)`,
     );
   }
-  const secrets = parseSecretsEnv(secretsFile);
-  const slot = Object.keys(secrets).find((k) => {
+  const slot = Object.keys(slotAliasMap).find((k) => {
     if (!k.startsWith(slotPrefix)) return false;
     const suffix = k.slice(slotPrefix.length);
-    return /^[0-9]+$/.test(suffix) && secrets[k]?.trim() === alias;
+    return /^[0-9]+$/.test(suffix) && String(slotAliasMap[k]).trim() === alias;
   });
   if (!slot) {
-    const known = Object.keys(secrets)
+    const known = Object.keys(slotAliasMap)
       .filter((k) => k.startsWith(slotPrefix) && /^[0-9]+$/.test(k.slice(slotPrefix.length)))
-      .map((k) => secrets[k]?.trim())
+      .map((k) => String(slotAliasMap[k]).trim())
       .filter(Boolean);
     throw new Error(
-      `${context}: no ${slotPrefix}* slot maps to "${alias}" in ${secretsFile}` +
+      `${context}: no ${slotPrefix}* slot maps to "${alias}" in TOML` +
         (known.length ? ` (available: ${known.join(", ")})` : ""),
     );
   }
   const secretKey = keyTemplate.replace("{SLOT}", slot);
+  const secrets = parseSecretsEnv(secretsFile);
   const value = secrets[secretKey];
   if (typeof value !== "string" || value.trim() === "") {
     throw new Error(

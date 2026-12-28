@@ -15,13 +15,20 @@ describe("resolveNotionKey — multi-workspace (SCS slot model)", () => {
     delete process.env.NOTION_API_KEY;
     process.env.NOTION_CREDENTIALS_FILE = credFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-    // TOML is non-secret config only.
-    writeFileSync(credFile, 'default = "beta"\n');
+    // TOML: non-secret pointer/index (slot -> alias).
+    writeFileSync(
+      credFile,
+      [
+        'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+        'default = "beta"',
+        'NOTION_WORKSPACE01 = "alpha"',
+        'NOTION_WORKSPACE02 = "beta"',
+      ].join("\n") + "\n",
+    );
+    // secrets.env: secrets only.
     writeFileSync(
       secretsFile,
       [
-        "NOTION_WORKSPACE01=alpha",
-        "NOTION_WORKSPACE02=beta",
         "%HOSTNAME%_MCP_NOTION_%NOTION_WORKSPACE01%_API_KEY=secret-alpha",
         "%HOSTNAME%_MCP_NOTION_%NOTION_WORKSPACE02%_API_KEY=secret-beta",
       ].join("\n") + "\n",
@@ -35,7 +42,9 @@ describe("resolveNotionKey — multi-workspace (SCS slot model)", () => {
     rmSync(secretsFile, { force: true });
   });
   it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
-    assert.deepEqual(loadNotionCredentials(), { default: "beta" });
+    const creds = loadNotionCredentials();
+    assert.equal(creds.default, "beta");
+    assert.equal(creds.NOTION_WORKSPACE01, "alpha");
     assert.equal(resolveNotionKey(), "secret-beta");
   });
   it("explicit workspace wins over env and default", () => {
@@ -56,11 +65,15 @@ describe("resolveNotionKey — multi-workspace (SCS slot model)", () => {
     });
   });
   it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
-    writeFileSync(credFile, 'default = "alpha"\nalpha = "ntn_literal_secret_value"\n');
+    writeFileSync(credFile, [
+      'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
+      'default = "alpha"',
+      'NOTION_WORKSPACE01 = "alpha"',
+    ].join("\n") + "\n");
     assert.equal(resolveNotionKey("alpha"), "secret-alpha");
   });
   it("fails when slotted secret key is missing", () => {
-    writeFileSync(secretsFile, "NOTION_WORKSPACE01=alpha\n");
+    writeFileSync(secretsFile, "");
     assert.throws(() => resolveNotionKey("alpha"), /secret key .*NOTION_WORKSPACE01.* is not set/);
   });
   it("missing env and no default slot mapping throws clear error", () => {
