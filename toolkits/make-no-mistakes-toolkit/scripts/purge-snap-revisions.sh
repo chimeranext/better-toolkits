@@ -43,9 +43,7 @@ if SNAP_BIN="$(command -v snap)" && [ -n "$SNAP_BIN" ]; then
 fi
 
 CACHE_KB=0
-CACHE_STATE="absent"
 if [ -d /var/lib/snapd/cache ]; then
-    CACHE_STATE="present"
     CACHE_KB_RAW=""
     # Prefer pkexec when unprivileged: the cache is root-owned, so a direct du
     # both fails and prints a permission error we do not want in the plan.

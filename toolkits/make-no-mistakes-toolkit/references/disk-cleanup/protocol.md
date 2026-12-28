@@ -97,8 +97,10 @@ decide which to reach for, and the answer is always the one that also does docke
    Report free space, image count, volume count, and the worktree inventory. Do not
    propose an action before this has run.
 
-2. **Dry run the stages you intend.** Every subcommand defaults to dry run. Show the
-   user what each would touch.
+2. **Dry run the stages you intend when you can.** Stages 1-4 apply by default
+   (this is an emergency command); pass `--list-only` to preview any of them.
+   Stage 6 (`orphan-docker-root`) is the exception: it dry-runs by default and
+   deletes only on `--apply`.
 
 3. **Deterministic to stage 4 — apply by default, no prompt.** This is an emergency
    command. Stages 1-4 apply unless `--list-only` is passed. Stage 4 removes

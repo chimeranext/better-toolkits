@@ -88,8 +88,18 @@ live_docker_root=""
 podman_store=""
 
 if [ ! -e "$TARGET" ]; then
-    plan_reachable=0
-    plan_reasons+=("target does not exist: $TARGET")
+    # A dry run on an absent target is a successful no-op (nothing to preview
+    # or delete); only --apply should treat absence as worth reporting.
+    if [ "$APPLY" -eq 1 ]; then
+        plan_reachable=0
+        plan_reasons+=("target does not exist: $TARGET")
+    else
+        echo "=== purge-orphan-docker-root ==="
+        echo "Target:        $TARGET"
+        echo "Size (apparent): absent"
+        echo "RESULT: nothing to do — target does not exist (dry run, no changes)."
+        exit 0
+    fi
 fi
 
 # Target must not be the live docker root.

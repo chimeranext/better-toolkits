@@ -81,10 +81,14 @@ run_target --path /var
 assert_rc 'refuses /var as unsafe target (non-zero)' 1
 assert_contains 'explains the unsafe target' 'refusing unsafe target'
 
-# ── A nonexistent target is refused, not treated as clean ────────────────────
+# ── A nonexistent target: dry run is a clean no-op; apply refuses ───────────
 run_target --path "$TMP/does-not-exist"
-assert_rc 'nonexistent target exits non-zero' 1
-assert_contains 'nonexistent target says why' 'target does not exist'
+assert_rc 'nonexistent target: dry run is a no-op exit 0' 0
+assert_contains 'nonexistent target dry run says nothing to do' 'nothing to do'
+
+run_target --path "$TMP/does-not-exist" --apply
+assert_rc 'nonexistent target: apply exits non-zero' 1
+assert_contains 'nonexistent target apply says why' 'target does not exist'
 
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

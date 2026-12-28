@@ -107,15 +107,15 @@ assert_contains     'missing delegate still prints the summary' 'Summary'
 # delta is zero by construction, so a report keyed only on that delta announces
 # `already clean` two lines under the classifier's own recoverable figure. That
 # shipped once and is the reason this case exists.
-run_in "$DELEGATE_PRESENT" node-modules --repo-path "$SCRIPT_DIR"
+run_in "$DELEGATE_PRESENT" node-modules --list-only --repo-path "$SCRIPT_DIR"
 assert_contains     'present delegate in dry run says it is a dry run' 'dry run'
 assert_not_contains 'present delegate in dry run does NOT claim already clean' 'already clean'
 assert_not_contains 'present delegate is not reported UNAVAILABLE' 'UNAVAILABLE'
 assert_contains     "present delegate's recoverable figure survives" '276 MB recoverable'
 
-# ── Dry run is the default ───────────────────────────────────────────────────
-run_target worktrees --repo-path "$SCRIPT_DIR"
-assert_contains 'defaults to dry run' 'Dry run'
+# ── Dry run must be requested explicitly for stages 1-4 (they apply by default) ─
+run_target worktrees --list-only --repo-path "$SCRIPT_DIR"
+assert_contains 'list-only passes the dry-run marker through' 'dry run'
 
 # ── Bad input is refused rather than guessed at ──────────────────────────────
 run_target all --target notanumber
@@ -171,8 +171,15 @@ run_stage6_capture() {
 run_stage6_capture
 assert_rc       'stage 6 with no flags exits 0 (dry run, not a refusal)' 0
 assert_contains 'stage 6 prints its delegation header' 'Stage 6'
-assert_contains 'stage 6 default is a dry run' 'DRY RUN — nothing was removed'
+# A dry run must never claim a deletion, whether the target exists (PLAN+DRY
+# RUN) or is already gone (nothing to do). Accept either wording but forbid
+# any claim that something was removed.
 assert_not_contains 'stage 6 default does not claim to have deleted' 'Removed '
+if printf '%s' "$OUT" | grep -qE 'DRY RUN|nothing to do'; then
+    ok 'stage 6 dry run states it did not delete'
+else
+    bad 'stage 6 dry run did not report a dry-run/no-op state'
+fi
 
 # Explicit --apply must reach the purger's apply path (which, unprivileged, must
 # refuse rather than delete — never a silent success).
@@ -181,8 +188,11 @@ assert_not_contains 'stage 6 default does not claim to have deleted' 'Removed '
 # assertion is skipped when running as root to avoid deleting in a test.
 if [ "$(id -u)" -ne 0 ]; then
     run_target orphan-docker-root --apply --repo-path "$SCRIPT_DIR"
-    assert_rc        'stage 6 --apply refuses unprivileged (non-zero)' 1
-    assert_contains  'stage 6 --apply refusal is explicit' 'REFUSING to apply'
+    assert_rc        'stage 6 --apply refuses non-zero (never silent success)' 1
+    # Whatever the reason (absent target, or unprivileged open-file check), it
+    # must refuse explicitly and must not report a deletion.
+    assert_contains  'stage 6 --apply refusal is explicit' 'REFUSING'
+    assert_not_contains 'stage 6 --apply does not claim deletion' 'Removed '
 else
     printf '  skip stage 6 --apply refusal assertion (running as root)\n'
 fi
