@@ -48,6 +48,39 @@ Concrete application for auth:
   in `.env`; reading pre-built header JSON from env; `auth_headers_env`
   indirection to a secret blob.
 
+## MCP multi-workspace credential slot model (default)
+
+This is the DEFAULT contract for multi-workspace MCP credential resolution.
+
+- **TOML (non-secret pointer/index, slot -> alias).** TOML declares the
+  secrets store path, the default alias, and the slot-to-alias mapping.
+  TOML MUST NOT contain secret values.
+  ```toml
+  secrets_env = "~/.agents/secrets.env"
+  default = "habitanexus"
+
+  LINEAR_WORKSPACE01 = "habitanexus"
+  # LINEAR_WORKSPACE02 = "other"
+  ```
+- **secrets.env (secrets only).** The secret is stored under a literal macro
+  key that includes the slot name. `secrets.env` MUST NOT store the
+  slot->alias mapping (that mapping lives in TOML).
+  ```env
+  %HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=<secret>
+  ```
+- **Resolution (runtime):**
+  1. Read TOML (non-secret): `secrets_env`, `default`, and `SLOT_PREFIX* = alias`.
+  2. Select alias: explicit `workspace` param, else TOML `default`.
+  3. Find slot key in TOML where value == alias (slot -> alias).
+  4. Build secret key: `keyTemplate.replace("{SLOT}", slot)` (literal macro key).
+  5. Read secret value from `secrets.env` at `secrets_env` path.
+- **Forbidden:** literal secret values in TOML; storing alias->slot or
+  slot->alias mapping in `secrets.env`; assuming `~/.agents/secrets.env`
+  path without a TOML `secrets_env` pointer (env override
+  `AGENTS_SECRETS_ENV_FILE` is allowed).
+- **Legacy env override:** a direct provider env var (e.g. `LINEAR_API_KEY`)
+  MAY be accepted only when no explicit workspace is requested.
+
 ## Rationale
 
 - A pre-built secret blob in `.env` couples format and secret, makes
