@@ -30,12 +30,10 @@ if (-not (Test-Path $a2aBridgeConfig)) {
 # a2a-bridge config (non-secret). Secrets stay in ~/.agents/secrets.env.
 # Peer A2A base URL (the other machine).
 peer_url = "http://127.0.0.1:8001"
-# Secret key name in secrets.env (non-secret pointer). Runtime reads the
-# secret and derives the auth header. Never store the secret here.
-auth_secret_key = "%HOSTNAME%_MCP_A2A_WAKE_TOKEN"
-# Non-secret header format. {secret} is replaced at runtime.
+# Non-secret header format. {token} is replaced at runtime with the value
+# read from secrets.env key %HOSTNAME%_MCP_A2A_WAKE_TOKEN.
 auth_header_name = "X-A2A-Wake-Token"
-auth_header_format = "{secret}"
+auth_header_value_template = "{token}"
 "@ | Set-Content -Path $a2aBridgeConfig -Encoding UTF8
   Write-Output "[opencode] a2a-bridge config template written to $a2aBridgeConfig"
 } else {
