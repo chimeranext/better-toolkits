@@ -1,6 +1,6 @@
 # Design
 
-## Topology (proof of concept)
+## Current topology (proof of concept)
 
 ```text
 Agent A (OpenCode, peer machine on the LAN)
@@ -12,35 +12,52 @@ Agent B (this server, 0.0.0.0:8001 via Vite)
   ├─ GET  /.well-known/agent-card.json
   ├─ POST /message:send, /message:stream, GET /tasks/:id   (HTTP+JSON binding)
   ├─ POST /  (JSON-RPC binding: SendMessage, …)
-  └─ GET  / (dashboard) + /status.json (activity feed from access log)
+  ├─ GET  / (dashboard) + /status.json (activity feed)
+  └─ POST /activity/clear           clear in-memory activity feed
 ```
+
+## Corrected target architecture (hexagonal)
+
+```text
+OpenCode -> a2a-bridge (MCP stdio, adapter in/client)
+         -> a2a-rs server (Rust, A2A authority adapter in)
+            -> Core (A2A use cases: task/turn/policy)
+               -> TaskStore port
+               -> EventSink port -> DuckDB adapter (.duckdb, 1 writer)
+               -> AgentExecutor port
+DuckDB (.duckdb) -> viteMCP / Blood TUI (read-only visualization adapter)
+```
+
+Rules:
+- a2a-rs is the A2A protocol authority (agent card, send/task/stream, auth).
+- a2a-bridge is an MCP->A2A adapter for OpenCode (no protocol authority).
+- Event store is the boundary between execution and visualization.
+- viteMCP/TUI are read-only visualizers (no A2A send/task authority).
+- One A2A authority per route (do not run two active A2A engines for same path).
+
+## Event store decision
+
+- Volume: can grow to thousands of messages/minute; need SQL query by column/transcript.
+- Decision: use a DuckDB table (`.duckdb`) as the event/transcript store (columnar, SQL).
+- Write model: single writer (Rust/a2a-rs process) appends events; readers query read-only.
+- NDJSON is an acceptable ingest/debug format, but not required when DuckDB is the store.
+- Parquet raw is batch-oriented (row groups); not the primary real-time ingest log.
 
 ## Patterns
 
-- **Adapter (bridge):** wraps plain A2A HTTP calls as MCP tools, which is
-  the only shape OpenCode can display and invoke natively.
-- **Strategy (outbound auth):** peer URL is configuration (`A2A_PEER_URL`); outbound auth headers are derived from the `A2A_WAKE_TOKEN` secret (bare token), so no JSON value is stored in the secrets env.
-- **Stateless transport (MCP side):** fresh server+transport per request,
-  `sessionIdGenerator: undefined`, JSON responses. Nothing is kept
-  between calls.
-- **SDK-owned A2A semantics:** the official `@a2a-js/sdk` handlers own
-  version negotiation, task lifecycle, SSE streaming and error shapes.
-  The executor only publishes task → working → artifact → completed.
+- **Adapter (bridge):** wraps plain A2A HTTP calls as MCP tools.
+- **Ports & adapters (target):** core domain separated from transport (a2a-rs), storage (DuckDB), and visualization (viteMCP/TUI).
+- **Strategy (outbound auth):** header name + `{token}` template from TOML; token read from secrets.env by fixed hostname-keyed name `%HOSTNAME%_MCP_A2A_WAKE_TOKEN`.
+- **Stateless transport (MCP side):** fresh server+transport per request.
 
 ## Awareness
 
-A2A has no persistent connection, so liveness is observed, not assumed:
+- Server activity feed (`/status.json`) and dashboard.
+- Blood TUI (`bridge/tuiapp`) reads source (URL/file arg) and renders inbound/outbound turns.
+- a2a-bridge logs tool calls; header values never logged.
 
-- server access log (`<iso> <remoteAddress> <method> <path>`) plus the
-  `/status.json` feed behind the dashboard at `/`;
-- client side: `a2a-bridge` panel entry, tool-call transcript entries and
-  `/tmp/opencode/a2a-bridge.log` (header values never logged).
+## Known limits / migration
 
-## Known limits
-
-- A2A tasks are in-memory only; a server restart loses them.
-- Outbound auth is the `x-a2a-wake-token` header built from the
-  `A2A_WAKE_TOKEN` secret; no JSON value is stored in the secrets env.
-- The HTTP server is hosted by a Vite plugin for now. Consolidating it
-  onto a single `@vitemcp/server` httpStream process with custom routes
-  is a follow-up, not part of this change.
+- Current POC still serves A2A from viteMCP Node (`@a2a-js/sdk`) and keeps activity in-memory.
+- Target migration: move A2A authority to a2a-rs, persist events in DuckDB, make viteMCP/TUI read-only.
+- `POST /activity/clear` exists in source but requires running server reload/restart to take effect.
