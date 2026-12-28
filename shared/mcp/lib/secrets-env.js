@@ -15,6 +15,19 @@ export function secretsEnvFile() {
   );
 }
 
+/** Resolve secrets env file: explicit env override -> TOML non-secret pointer -> default. */
+export function resolveSecretsFileFromConfig(creds = {}, defaultFile = secretsEnvFile()) {
+  const fromEnv = process.env.AGENTS_SECRETS_ENV_FILE;
+  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
+  const fromToml = creds.secrets_env || creds.secrets_file;
+  if (typeof fromToml === "string" && fromToml.trim()) {
+    const v = fromToml.trim();
+    if (v.startsWith("~/")) return join(homedir(), v.slice(2));
+    return v;
+  }
+  return defaultFile;
+}
+
 /**
  * Parse a dotenv-style secrets file (`export NAME=value` / `NAME=value`).
  * Does not execute shell. Returns NAME -> value.

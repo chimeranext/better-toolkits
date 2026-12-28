@@ -33,6 +33,7 @@ import { join } from "node:path";
 import {
   loadFlatConfig,
   readSecretFromEnv,
+  resolveSecretsFileFromConfig,
   resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
@@ -66,6 +67,7 @@ export function resolveNotionKey(workspace) {
   const direct = readSecretFromEnv("NOTION_API_KEY");
   if (direct && !workspace) return direct;
   const creds = loadNotionCredentials();
+  const secretsFile = resolveSecretsFileFromConfig(creds);
   const defaultWorkspace =
     typeof creds.default === "string" && creds.default.trim()
       ? creds.default.trim()
@@ -75,7 +77,7 @@ export function resolveNotionKey(workspace) {
     defaultWorkspace,
     slotPrefix: "NOTION_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_NOTION_%{SLOT}%_API_KEY",
-    secretsFile: secretsEnvFile(),
+    secretsFile,
     context: "Notion",
   });
 }

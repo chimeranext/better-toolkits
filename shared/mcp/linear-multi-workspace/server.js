@@ -29,6 +29,7 @@ import { join } from "node:path";
 import {
   loadFlatConfig,
   readSecretFromEnv,
+  resolveSecretsFileFromConfig,
   resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
@@ -73,6 +74,7 @@ export function resolveLinearKey(workspace) {
   const direct = readSecretFromEnv("LINEAR_API_KEY");
   if (direct && !workspace) return direct;
   const creds = loadLinearCredentials();
+  const secretsFile = resolveSecretsFileFromConfig(creds);
   const defaultWorkspace =
     typeof creds.default === "string" && creds.default.trim()
       ? creds.default.trim()
@@ -82,7 +84,7 @@ export function resolveLinearKey(workspace) {
     defaultWorkspace,
     slotPrefix: "LINEAR_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_LINEAR_%{SLOT}%_API_KEY",
-    secretsFile: secretsEnvFile(),
+    secretsFile,
     context: "Linear",
   });
 }

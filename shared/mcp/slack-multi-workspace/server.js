@@ -29,6 +29,7 @@ import { join } from "node:path";
 import {
   loadFlatConfig,
   readSecretFromEnv,
+  resolveSecretsFileFromConfig,
   resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
@@ -60,6 +61,7 @@ export function resolveSlackToken(workspace) {
   const direct = readSecretFromEnv("SLACK_BOT_TOKEN");
   if (direct && !workspace) return direct;
   const tokens = loadSlackTokens();
+  const secretsFile = resolveSecretsFileFromConfig(tokens);
   const defaultWorkspace =
     typeof tokens.default === "string" && tokens.default.trim()
       ? tokens.default.trim()
@@ -69,7 +71,7 @@ export function resolveSlackToken(workspace) {
     defaultWorkspace,
     slotPrefix: "SLACK_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_SLACK_%{SLOT}%_BOT_TOKEN",
-    secretsFile: secretsEnvFile(),
+    secretsFile,
     context: "Slack",
   });
 }

@@ -27,6 +27,7 @@ import { join } from "node:path";
 import {
   loadFlatConfig,
   readSecretFromEnv,
+  resolveSecretsFileFromConfig,
   resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
@@ -69,7 +70,8 @@ function knownWorkspaceNames(creds) {
 /** Resolve {key, host, projectId} for one workspace (SCS/slot model). */
 export function resolvePosthogConfig(workspace) {
   const creds = loadPosthogCredentials();
-  const envKey = readSecretFromEnv("POSTHOG_PERSONAL_API_KEY");
+  const secretsFile = resolveSecretsFileFromConfig(creds);
+  const envKey = readSecretFromEnv("POSTHOG_PERSONAL_API_KEY", { secretsFile });
   const envHost = cleanHost(process.env.POSTHOG_HOST);
   const envProject = process.env.POSTHOG_PROJECT_ID?.trim();
   const alias = (workspace || (typeof creds.default === "string" ? creds.default.trim() : "")).trim();
@@ -87,7 +89,7 @@ export function resolvePosthogConfig(workspace) {
     defaultWorkspace: alias,
     slotPrefix: "POSTHOG_WORKSPACE",
     keyTemplate: "%HOSTNAME%_MCP_POSTHOG_%{SLOT}%_API_KEY",
-    secretsFile: secretsEnvFile(),
+    secretsFile,
     context: "PostHog",
   });
   return {
