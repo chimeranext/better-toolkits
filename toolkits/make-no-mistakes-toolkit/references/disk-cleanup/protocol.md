@@ -50,6 +50,7 @@ expensive to lose precisely because nothing regenerates them.
 | 3 | `worktrees` | 8 of 69 removed, 61 kept | **real** | **Delegated.** Refuses anything with uncommitted or unpushed work, and treats `unverifiable` as a refusal. Branch refs are never deleted. |
 | 4 | `docker-volumes` | (emergency) | reconstructible | **In emergency (`--apply`): removed.** Dev/cache/data volumes are reconstructible; the classifier does not need them. `measure` still lists them so the human sees what would go. |
 | 5 | `build-artifacts` | regenerable (node_modules/target/dist/build/.cache) | none — regenerable | **Requires elevation + explicit authorization.** Under `--apply` it runs with root (pkexec/sudo). Before elevating it plays an audible notification (like the opencode-notifier) and asks via a GUI dialog (zenity/kdialog/osascript) with an explicit human-readable label explaining exactly which dirs will be removed and why; if the user declines, the stage is skipped without removing anything. |
+| 6 | `orphan-docker-root` | an orphan `/var/lib/docker` that no live runtime uses (e.g. a stale Docker root next to a rootless Podman setup) | real — deletes a directory | **Delegates to `purge-orphan-docker-root.sh`. Dry-run by default; `--apply` required to delete.** Refuses if the target is the live runtime root or the rootless Podman store, and refuses `--apply` unless it can prove the tree has no open files (`lsof +D`). Never touches `~/.local/share/containers/storage`. |
 
 Stage 3 keeping 61 of 69 worktrees is the expected outcome, not a failure. A worktree
 that holds work is supposed to survive this command.
@@ -128,8 +129,28 @@ decide which to reach for, and the answer is always the one that also does docke
 - **It does not touch the main checkout's `node_modules`.** That one is in use.
 - **It does not remove docker volumes in `measure`** — but in emergency (`--apply`)
   stage 4 does remove them (they are reconstructible). Branch refs are never deleted.
+- **It does not delete the rootless Podman store or a live runtime root.** Stage 6
+  (`orphan-docker-root`) only targets an orphan `/var/lib/docker` and refuses when
+  the target is the live root or `~/.local/share/containers/storage`.
+- **Stage 6 is dry-run by default.** Unlike stages 1-4 (which apply unless
+  `--list-only`), stage 6 deletes only with `--apply`. This is deliberate: it is a
+  one-shot orphan purge, not a recurring cleanup.
 - **It does not discard a stream.** No stage redirects output away, because a stage
   that failed and a stage that had nothing to do must never look alike.
+
+## Elevation (pkexec preferred)
+
+When a stage needs root and the caller is not root, `disk-cleanup.sh` re-execs via
+`pkexec` when available. `sudo` is the fallback only if `pkexec` is absent. If
+elevation is required but unavailable, the stage prints an `ERROR` and exits
+non-zero — it never proceeds unprivileged or reports success.
+
+## Deleting tools default to dry-run
+
+`scripts/purge-orphan-docker-root.sh` defaults to `--dry-run` and prints the full
+plan (target, size, live-root/podman-store conflict check, open-file check) before
+mutating. `--apply` is required to delete. The plan is computed by the same code
+path that performs the deletion, so the preview cannot drift from the action.
 
 ## Requirements
 
