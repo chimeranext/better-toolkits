@@ -6,8 +6,12 @@
 
 ## Toolchain
 
+- Install (reference, Linux x86_64): Blood 0.0.22 toolchain at `~/.blood/bin/blood`.
+  Example: `curl -fsSL https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh -o /tmp/install-blood.sh && sh /tmp/install-blood.sh --version 0.0.22`
+  Then `export PATH="$HOME/.blood/bin:$PATH"`.
+- Deps/provenance: run `blood pkg fetch` in the package directory before first run/check when deps are missing. Missing receipt fails with `missing or invalid package provenance receipt ...; run blood pkg fetch`.
 - Check: `blood check` (fast type/check pass). Run before claiming a change compiles.
-- Run: `blood run . -- <args>` (from the Blood package directory).
+- Run: `blood run . -- <args>` (from the Blood package directory). For this TUI: `blood run` in `shared/mcp/vite-mcp-stateless/bridge/tuiapp` (entry `tuiapp.main`).
 - Package metadata: `package.blood` / `package.lock`; vendored deps under `.blood/`.
 
 ## Effects and boundaries (`needs` / `provide` / `fails`)
