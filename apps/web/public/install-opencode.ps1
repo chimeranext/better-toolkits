@@ -22,4 +22,73 @@ if (-not (Test-Path $config)) {
   Write-Output "[opencode] skills catalog ensured"
 }
 
+# Provision non-secret SCS config templates (no secrets written).
+function Provision-ScsConfig([string]$Name, [string]$Dir, [string]$File, [string]$Content) {
+  New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+  if (-not (Test-Path $File)) {
+    $Content | Set-Content -Path $File -Encoding UTF8
+    Write-Output "[opencode] created $Name config template: $File"
+  } else {
+    Write-Output "[opencode] $Name config exists: $File"
+  }
+}
+Provision-ScsConfig "linear-multi-workspace" (Join-Path $HOME ".config/linear") (Join-Path $HOME ".config/linear/credentials.toml") @"
+# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+LINEAR_WORKSPACE01 = "myworkspace"
+"@
+Provision-ScsConfig "notion-multi-workspace" (Join-Path $HOME ".config/notion") (Join-Path $HOME ".config/notion/credentials.toml") @"
+# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+NOTION_WORKSPACE01 = "myworkspace"
+"@
+Provision-ScsConfig "slack-multi-workspace" (Join-Path $HOME ".config/slack") (Join-Path $HOME ".config/slack/credentials.toml") @"
+# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+SLACK_WORKSPACE01 = "myworkspace"
+"@
+Provision-ScsConfig "posthog-multi-workspace" (Join-Path $HOME ".config/posthog") (Join-Path $HOME ".config/posthog/credentials.toml") @"
+# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer + non-secret host/project. secrets.env: secret only.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+POSTHOG_WORKSPACE01 = "myworkspace"
+myworkspace_host = "http://localhost:8000"
+myworkspace_project_id = "1"
+"@
+Provision-ScsConfig "stitch-multi-workspace" (Join-Path $HOME ".config/stitch") (Join-Path $HOME ".config/stitch/credentials.toml") @"
+# Non-secret config only (SCS). Stitch mints access token via gcloud per call.
+# TOML: slot -> alias pointer + non-secret project config.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+STITCH_WORKSPACE01 = "myworkspace"
+myworkspace_gcp_project = "123456789012"
+myworkspace_project_id = "stitch-project-id"
+"@
+Provision-ScsConfig "ads-multi-workspace" (Join-Path $HOME ".config/ads") (Join-Path $HOME ".config/ads/credentials.toml") @"
+# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+ADS_WORKSPACE01 = "myworkspace"
+"@
+Provision-ScsConfig "google-multi-workspace" (Join-Path $HOME ".config/google-workspace") (Join-Path $HOME ".config/google-workspace/remotes.toml") @"
+# Non-secret config only. Maps alias -> rclone remote name.
+# Secrets stay in rclone.conf; Gmail tokens stay in gmail-tokens/<account>.json.
+default = "personal"
+personal = "gdrive-personal"
+"@
+
 Write-Output "[opencode] done. Restart OpenCode to load the catalog."

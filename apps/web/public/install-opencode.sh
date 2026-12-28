@@ -63,7 +63,13 @@ for server in ${MCP_SERVERS}; do
 		tar -xzf "${dest}/server.tar.gz" -C "${dest}"
 		rm -f "${dest}/server.tar.gz"
 		if [ -f "${dest}/package.json" ]; then
-			( cd "${dest}" && npm ci --no-audit --no-fund --silent )
+			if command -v pnpm >/dev/null 2>&1; then
+				( cd "${dest}" && pnpm install --frozen-lockfile --silent )
+			elif command -v npm >/dev/null 2>&1; then
+				( cd "${dest}" && npm install --no-audit --no-fund --silent )
+			else
+				echo "[opencode] WARN: no package manager found for ${server}"
+			fi
 		fi
 		echo "[opencode] MCP ${server} installed at ${dest}"
 	else
@@ -128,7 +134,64 @@ with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
 PY
-	echo "[opencode] 7 MCP servers registered in ${CONFIG}"
+	echo "[opencode] MCP servers registered in ${CONFIG}"
 fi
+
+# 5. Provision non-secret SCS config templates (no secrets written).
+provision_scs_config() {
+	local name="$1" dir="$2" file="$3" content="$4"
+	mkdir -p "${dir}"
+	if [ ! -f "${file}" ]; then
+		printf '%s\n' "${content}" > "${file}"
+		chmod 600 "${file}"
+		echo "[opencode] created ${name} config template: ${file}"
+	else
+		echo "[opencode] ${name} config exists: ${file}"
+	fi
+}
+provision_scs_config "linear-multi-workspace" "${HOME}/.config/linear" "${HOME}/.config/linear/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+LINEAR_WORKSPACE01 = "myworkspace"'
+provision_scs_config "notion-multi-workspace" "${HOME}/.config/notion" "${HOME}/.config/notion/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+NOTION_WORKSPACE01 = "myworkspace"'
+provision_scs_config "slack-multi-workspace" "${HOME}/.config/slack" "${HOME}/.config/slack/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+SLACK_WORKSPACE01 = "myworkspace"'
+provision_scs_config "posthog-multi-workspace" "${HOME}/.config/posthog" "${HOME}/.config/posthog/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer + non-secret host/project. secrets.env: secret only.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+POSTHOG_WORKSPACE01 = "myworkspace"
+myworkspace_host = "http://localhost:8000"
+myworkspace_project_id = "1"'
+provision_scs_config "stitch-multi-workspace" "${HOME}/.config/stitch" "${HOME}/.config/stitch/credentials.toml" '# Non-secret config only (SCS). Stitch mints access token via gcloud per call.
+# TOML: slot -> alias pointer + non-secret project config.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+STITCH_WORKSPACE01 = "myworkspace"
+myworkspace_gcp_project = "123456789012"
+myworkspace_project_id = "stitch-project-id"'
+provision_scs_config "ads-multi-workspace" "${HOME}/.config/ads" "${HOME}/.config/ads/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+ADS_WORKSPACE01 = "myworkspace"'
+provision_scs_config "google-multi-workspace" "${HOME}/.config/google-workspace" "${HOME}/.config/google-workspace/remotes.toml" '# Non-secret config only. Maps alias -> rclone remote name.
+# Secrets stay in rclone.conf; Gmail tokens stay in gmail-tokens/<account>.json.
+default = "personal"
+personal = "gdrive-personal"'
 
 echo "[opencode] done. Restart OpenCode to load the catalog and MCP servers."
