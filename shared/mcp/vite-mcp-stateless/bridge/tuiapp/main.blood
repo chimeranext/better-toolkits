@@ -297,7 +297,11 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
     let done: bool = false
     while !done {
         provide { terminal.HostSys, terminal.TermWakeCtlSys, terminal.TermWakeSys } {
-            let config = tui.RunConfig { title: "A2A inbox" }
+            // Workaround: blood-tui 0.1.0 mouse=true breaks native text selection and
+            // wheel-scroll UX across terminals (herdr/alacritty/gnome-terminal/ghostty).
+            // mouse=false restores terminal selection and wheel-to-key scroll behavior.
+            // Upstream report: https://github.com/anomalyco/blood/issues (pkg/tui mouse capture).
+            let config = tui.RunConfig { title: "A2A inbox", mouse: false }
             let rt = tui.Runtime.new<Msg>(100, 30, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
             let wake = terminal.WakeChannel.open()
             defer terminal.WakeChannel.close(move wake)
