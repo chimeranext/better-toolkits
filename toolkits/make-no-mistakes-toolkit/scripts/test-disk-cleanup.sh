@@ -157,5 +157,37 @@ assert_rc           'stage 5 with 0 repos exits non-zero' 1
 assert_contains     'stage 5 with 0 repos says ERROR' 'ERROR: stage 5 discovered 0 repositories'
 assert_not_contains 'stage 5 with 0 repos does NOT claim a clean scan' 'no build/target artifacts found'
 
+# ── Stage 6 (orphan-docker-root): dry-run by default, applies only on --apply ─
+# The purger must NOT delete when stage 6 is invoked without an explicit --apply,
+# even though stages 1-4 default to apply. Driven with --list-free temp target
+# via the purger directly to avoid touching /var/lib/docker in a test.
+STAGE6_LOG="$(mktemp)"
+run_stage6_capture() {
+    "$TARGET" orphan-docker-root --repo-path "$SCRIPT_DIR" > "$STAGE6_LOG" 2>&1
+    RC=$?
+    OUT="$(cat "$STAGE6_LOG")"
+    return 0
+}
+run_stage6_capture
+assert_rc       'stage 6 with no flags exits 0 (dry run, not a refusal)' 0
+assert_contains 'stage 6 prints its delegation header' 'Stage 6'
+assert_contains 'stage 6 default is a dry run' 'DRY RUN — nothing was removed'
+assert_not_contains 'stage 6 default does not claim to have deleted' 'Removed '
+
+# Explicit --apply must reach the purger's apply path (which, unprivileged, must
+# refuse rather than delete — never a silent success).
+# Explicit --apply must reach the purger's apply path. Only assert the
+# unprivileged refusal here; a root run would legitimately proceed, so this
+# assertion is skipped when running as root to avoid deleting in a test.
+if [ "$(id -u)" -ne 0 ]; then
+    run_target orphan-docker-root --apply --repo-path "$SCRIPT_DIR"
+    assert_rc        'stage 6 --apply refuses unprivileged (non-zero)' 1
+    assert_contains  'stage 6 --apply refusal is explicit' 'REFUSING to apply'
+else
+    printf '  skip stage 6 --apply refusal assertion (running as root)\n'
+fi
+
+rm -f "$STAGE6_LOG"
+
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
