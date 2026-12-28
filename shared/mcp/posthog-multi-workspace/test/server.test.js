@@ -11,18 +11,21 @@ function setupCreds() {
   delete process.env.POSTHOG_PERSONAL_API_KEY;
   delete process.env.POSTHOG_HOST;
   delete process.env.POSTHOG_PROJECT_ID;
-  delete process.env.POSTHOG_ALPHA_KEY;
-  delete process.env.POSTHOG_BETA_KEY;
   process.env.POSTHOG_CREDENTIALS_FILE = credFile;
   process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-  // TOML holds env var NAMES only (no literal secrets). Host/project are non-secret config.
+  // TOML is non-secret config only. Secrets live in secrets.env slot mapping.
   writeFileSync(
     credFile,
-    'default = "beta"\n\nalpha = "POSTHOG_ALPHA_KEY"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\nbeta = "POSTHOG_BETA_KEY"\n',
+    'default = "beta"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\n',
   );
   writeFileSync(
     secretsFile,
-    "export POSTHOG_ALPHA_KEY=secret-alpha\nexport POSTHOG_BETA_KEY=secret-beta\n",
+    [
+      "POSTHOG_WORKSPACE01=alpha",
+      "POSTHOG_WORKSPACE02=beta",
+      "%HOSTNAME%_MCP_POSTHOG_%POSTHOG_WORKSPACE01%_API_KEY=secret-alpha",
+      "%HOSTNAME%_MCP_POSTHOG_%POSTHOG_WORKSPACE02%_API_KEY=secret-beta",
+    ].join("\n") + "\n",
   );
 }
 function teardownCreds() {
@@ -31,8 +34,6 @@ function teardownCreds() {
   delete process.env.POSTHOG_PERSONAL_API_KEY;
   delete process.env.POSTHOG_HOST;
   delete process.env.POSTHOG_PROJECT_ID;
-  delete process.env.POSTHOG_ALPHA_KEY;
-  delete process.env.POSTHOG_BETA_KEY;
   rmSync(credFile, { force: true });
   rmSync(secretsFile, { force: true });
 }
@@ -47,11 +48,11 @@ test("host() uses POSTHOG_HOST and strips trailing slash", () => {
   assert.equal(host(), "http://localhost:9000");
 });
 
-test("requireKey() throws a clear UserError when key is missing", () => {
+test("requireKey() throws a clear error when key is missing", () => {
   delete process.env.POSTHOG_PERSONAL_API_KEY;
   process.env.POSTHOG_CREDENTIALS_FILE = join(tmpdir(), "posthog-creds-absent.toml");
   process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "posthog-secrets-absent.env");
-  assert.throws(() => requireKey(), /POSTHOG_PERSONAL_API_KEY is not set/);
+  assert.throws(() => requireKey(), /no workspace alias/);
   delete process.env.POSTHOG_CREDENTIALS_FILE;
   delete process.env.AGENTS_SECRETS_ENV_FILE;
 });
@@ -95,7 +96,7 @@ test("posthogApi() rejects when the key is missing even at call time", async () 
   process.env.POSTHOG_HOST = "http://localhost:8000";
   process.env.POSTHOG_CREDENTIALS_FILE = join(tmpdir(), "posthog-creds-absent.toml");
   process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "posthog-secrets-absent.env");
-  await assert.rejects(() => posthogApi("/query/"), /POSTHOG_PERSONAL_API_KEY is not set/);
+  await assert.rejects(() => posthogApi("/query/"), /no workspace alias/);
   delete process.env.POSTHOG_CREDENTIALS_FILE;
   delete process.env.AGENTS_SECRETS_ENV_FILE;
 });
@@ -142,9 +143,9 @@ test("resolvePosthogConfig: unknown workspace lists names without values", () =>
   setupCreds();
   try {
     assert.throws(() => resolvePosthogConfig("gamma"), (e) => {
-      assert.match(e.message, /Unknown PostHog workspace "gamma" \(available: alpha, beta\)/);
+      assert.match(e.message, /no POSTHOG_WORKSPACE\* slot maps to "gamma"/);
+      assert.match(e.message, /available: alpha, beta/);
       assert.ok(!e.message.includes("secret-alpha"));
-      assert.ok(!e.message.includes("POSTHOG_ALPHA_KEY"));
       return true;
     });
   } finally { teardownCreds(); }
@@ -166,20 +167,20 @@ test("posthogApi with workspace targets alias host/project with alias key", asyn
   } finally { teardownCreds(); }
 });
 
-test("resolvePosthogConfig rejects literal secret in TOML (env var name required)", () => {
+test("resolvePosthogConfig does not read secrets from TOML (SCS)", () => {
   setupCreds();
   try {
-    writeFileSync(credFile, 'default = "alpha"\nalpha = "phc_literal_secret"\n');
-    assert.throws(() => resolvePosthogConfig("alpha"), /env var NAME.*not a literal secret/);
+    writeFileSync(credFile, 'default = "alpha"\nalpha = "phc_literal_secret"\nalpha_host = "http://alpha.example:9000/"\nalpha_project_id = "99"\n');
+    const cfg = resolvePosthogConfig("alpha");
+    assert.equal(cfg.key, "secret-alpha");
   } finally { teardownCreds(); }
 });
 
-test("resolvePosthogConfig fails when referenced env var is missing", () => {
+test("resolvePosthogConfig fails when slotted secret key is missing", () => {
   setupCreds();
   try {
-    rmSync(secretsFile, { force: true });
-    delete process.env.POSTHOG_ALPHA_KEY;
-    assert.throws(() => resolvePosthogConfig("alpha"), /POSTHOG_ALPHA_KEY.*not set/);
+    writeFileSync(secretsFile, "POSTHOG_WORKSPACE01=alpha\n");
+    assert.throws(() => resolvePosthogConfig("alpha"), /secret key .*POSTHOG_WORKSPACE01.* is not set/);
   } finally { teardownCreds(); }
 });
 

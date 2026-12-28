@@ -40,6 +40,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { loadFlatConfig } from "../lib/secrets-env.js";
 
 const API = "https://stitch.googleapis.com/mcp";
 const PROTOCOL_VERSION = "2024-11-05";
@@ -72,13 +73,7 @@ export function credentialsFile() {
 }
 
 export function loadStitchCredentials(file = credentialsFile()) {
-  if (!existsSync(file)) return {};
-  const out = {};
-  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
+  return loadFlatConfig(file);
 }
 
 /** Resolve {gcpProject, projectId?} for one workspace (see header). */

@@ -13,11 +13,11 @@ describe("token", () => {
     delete process.env.SLACK_BOT_TOKEN;
   });
 
-  it("throws UserError when SLACK_BOT_TOKEN is missing (missing-env)", () => {
+  it("throws clear error when no token is resolved (missing-env)", () => {
     delete process.env.SLACK_BOT_TOKEN;
     process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "slack-secrets-nonexistent.env");
     process.env.SLACK_TOKENS_FILE = join(tmpdir(), "slack-tokens-nonexistent.toml");
-    assert.throws(() => token(), /SLACK_BOT_TOKEN is not set/);
+    assert.throws(() => token(), /no workspace alias/);
     delete process.env.AGENTS_SECRETS_ENV_FILE;
     delete process.env.SLACK_TOKENS_FILE;
   });
@@ -76,30 +76,33 @@ describe("api error handling", () => {
   });
 });
 
-describe("resolveSlackToken — multi-workspace (tokens.toml)", () => {
+describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
   const tokFile = join(tmpdir(), "slack-tokens-test.toml");
   const secretsFile = join(tmpdir(), "slack-secrets-test.env");
   beforeEach(() => {
     delete process.env.SLACK_BOT_TOKEN;
-    delete process.env.SLACK_ALPHA_TOKEN;
-    delete process.env.SLACK_BETA_TOKEN;
     process.env.SLACK_TOKENS_FILE = tokFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-    // TOML holds env var NAMES only (no literal secrets).
-    writeFileSync(tokFile, 'default = "beta"\n\nalpha = "SLACK_ALPHA_TOKEN"\nbeta = "SLACK_BETA_TOKEN"\n');
-    writeFileSync(secretsFile, "export SLACK_ALPHA_TOKEN=secret-alpha\nexport SLACK_BETA_TOKEN=secret-beta\n");
+    writeFileSync(tokFile, 'default = "beta"\n');
+    writeFileSync(
+      secretsFile,
+      [
+        "SLACK_WORKSPACE01=alpha",
+        "SLACK_WORKSPACE02=beta",
+        "%HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE01%_BOT_TOKEN=secret-alpha",
+        "%HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE02%_BOT_TOKEN=secret-beta",
+      ].join("\n") + "\n",
+    );
   });
   afterEach(() => {
     delete process.env.SLACK_TOKENS_FILE;
     delete process.env.AGENTS_SECRETS_ENV_FILE;
     delete process.env.SLACK_BOT_TOKEN;
-    delete process.env.SLACK_ALPHA_TOKEN;
-    delete process.env.SLACK_BETA_TOKEN;
     rmSync(tokFile, { force: true });
     rmSync(secretsFile, { force: true });
   });
-  it("loads flat tokens and picks the default workspace via env-name ref", () => {
-    assert.deepEqual(loadSlackTokens(), { default: "beta", alpha: "SLACK_ALPHA_TOKEN", beta: "SLACK_BETA_TOKEN" });
+  it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
+    assert.deepEqual(loadSlackTokens(), { default: "beta" });
     assert.equal(resolveSlackToken(), "secret-beta");
   });
   it("explicit workspace wins over env and default", () => {
@@ -111,15 +114,14 @@ describe("resolveSlackToken — multi-workspace (tokens.toml)", () => {
     assert.equal(token(), "xoxb-env");
   });
   it("unknown workspace throws naming available workspaces (no secrets)", () => {
-    assert.throws(() => resolveSlackToken("gamma"), /Unknown Slack workspace "gamma" \(available: alpha, beta\)/);
+    assert.throws(() => resolveSlackToken("gamma"), /no SLACK_WORKSPACE\* slot maps to "gamma".*available: alpha, beta/);
   });
-  it("rejects literal secret values in TOML", () => {
+  it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
     writeFileSync(tokFile, 'default = "alpha"\nalpha = "xoxb-literal-secret"\n');
-    assert.throws(() => resolveSlackToken("alpha"), /env var NAME.*not a literal secret/);
+    assert.equal(resolveSlackToken("alpha"), "secret-alpha");
   });
-  it("fails when referenced env var is missing", () => {
-    rmSync(secretsFile, { force: true });
-    delete process.env.SLACK_ALPHA_TOKEN;
-    assert.throws(() => resolveSlackToken("alpha"), /SLACK_ALPHA_TOKEN.*not set/);
+  it("fails when slotted secret key is missing", () => {
+    writeFileSync(secretsFile, "SLACK_WORKSPACE01=alpha\n");
+    assert.throws(() => resolveSlackToken("alpha"), /secret key .*SLACK_WORKSPACE01.* is not set/);
   });
 });

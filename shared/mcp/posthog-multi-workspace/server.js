@@ -25,23 +25,25 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+  loadFlatConfig,
   readSecretFromEnv,
-  resolveEnvNameReference,
+  resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
 
 const DEFAULT_HOST = "http://localhost:8000";
 
 /**
- * Multi-workspace credentials: ~/.config/posthog/credentials.toml holds
- * one env var NAME per PostHog workspace/instance plus a `default` workspace
- * name. Per-alias keys: `<alias>` (API key env var NAME), `<alias>_host`
- * (base URL), `<alias>_project_id` (project id). TOML MUST NOT contain
- * literal secrets; the alias value is an env var name resolved via
- * process env then ~/.agents/secrets.env.
- * Resolution order: explicit `workspace` param -> POSTHOG_* env vars ->
- * secrets.env -> credentials.toml default.
- * Override paths with POSTHOG_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
+ * SCS/slot model (no secrets in TOML).
+ * - ~/.agents/secrets.env: slot mapping + secret value
+ *     POSTHOG_WORKSPACE01=myworkspace
+ *     %HOSTNAME%_MCP_POSTHOG_%POSTHOG_WORKSPACE01%_API_KEY=<secret>
+ * - ~/.config/posthog/credentials.toml: non-secret config only
+ *     default = "myworkspace"
+ *     myworkspace_host = "http://localhost:8000"
+ *     myworkspace_project_id = "1"
+ * Resolution: explicit workspace -> TOML default alias -> slot lookup in secrets.env.
+ * Legacy override: POSTHOG_PERSONAL_API_KEY env (real secret) when no workspace is requested.
  */
 export function credentialsFile() {
   return (
@@ -51,66 +53,52 @@ export function credentialsFile() {
 }
 
 export function loadPosthogCredentials(file = credentialsFile()) {
-  if (!existsSync(file)) return {};
-  const out = {};
-  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
+  return loadFlatConfig(file);
 }
 
 function cleanHost(v) {
   return (v || "").trim().replace(/\/$/, "");
 }
 
-/** Resolve {key, host, projectId} for one workspace (see header). */
-export function resolvePosthogConfig(workspace) {
-  const creds = loadPosthogCredentials();
-  const names = Object.keys(creds).filter(
+function knownWorkspaceNames(creds) {
+  return Object.keys(creds).filter(
     (k) => k !== "default" && !k.endsWith("_host") && !k.endsWith("_project_id"),
-  );
-  const envKey = readSecretFromEnv("POSTHOG_PERSONAL_API_KEY");
-  const envHost = cleanHost(process.env.POSTHOG_HOST);
-  const envProject = process.env.POSTHOG_PROJECT_ID?.trim();
-  if (workspace) {
-    const ref = creds[workspace];
-    if (!ref) {
-      throw new UserError(
-        `Unknown PostHog workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
-      );
-    }
-    return {
-      key: resolveEnvNameReference(ref, `PostHog workspace "${workspace}"`),
-      host: cleanHost(creds[`${workspace}_host`]) || envHost || DEFAULT_HOST,
-      projectId: creds[`${workspace}_project_id`] || envProject || "1",
-    };
-  }
-  if (envKey) {
-    return { key: envKey, host: envHost || DEFAULT_HOST, projectId: envProject || "1" };
-  }
-  if (creds.default) {
-    const alias = String(creds.default).trim();
-    if (!creds[alias]) {
-      throw new UserError(
-        `PostHog default workspace "${alias}" is not defined in ${credentialsFile()}`,
-      );
-    }
-    return {
-      key: resolveEnvNameReference(creds[alias], `PostHog default workspace "${alias}"`),
-      host: cleanHost(creds[`${alias}_host`]) || envHost || DEFAULT_HOST,
-      projectId: creds[`${alias}_project_id`] || envProject || "1",
-    };
-  }
-  throw new UserError(
-    `POSTHOG_PERSONAL_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
   );
 }
 
+/** Resolve {key, host, projectId} for one workspace (SCS/slot model). */
+export function resolvePosthogConfig(workspace) {
+  const creds = loadPosthogCredentials();
+  const envKey = readSecretFromEnv("POSTHOG_PERSONAL_API_KEY");
+  const envHost = cleanHost(process.env.POSTHOG_HOST);
+  const envProject = process.env.POSTHOG_PROJECT_ID?.trim();
+  const alias = (workspace || (typeof creds.default === "string" ? creds.default.trim() : "")).trim();
+
+  if (!workspace && envKey) {
+    return { key: envKey, host: envHost || DEFAULT_HOST, projectId: envProject || "1" };
+  }
+  if (!alias) {
+    throw new UserError(
+      `PostHog: no workspace alias (pass workspace param or set default in ${credentialsFile()}); legacy POSTHOG_PERSONAL_API_KEY env is also not set`,
+    );
+  }
+  const key = resolveSlottedWorkspaceSecret({
+    workspace: alias,
+    defaultWorkspace: alias,
+    slotPrefix: "POSTHOG_WORKSPACE",
+    keyTemplate: "%HOSTNAME%_MCP_POSTHOG_%{SLOT}%_API_KEY",
+    secretsFile: secretsEnvFile(),
+    context: "PostHog",
+  });
+  return {
+    key,
+    host: cleanHost(creds[`${alias}_host`]) || envHost || DEFAULT_HOST,
+    projectId: creds[`${alias}_project_id`] || envProject || "1",
+  };
+}
+
 function unknownWorkspace(workspace, creds) {
-  const names = Object.keys(creds).filter(
-    (k) => k !== "default" && !k.endsWith("_host") && !k.endsWith("_project_id"),
-  );
+  const names = knownWorkspaceNames(creds);
   return new UserError(
     `Unknown PostHog workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
   );
@@ -123,16 +111,11 @@ function unknownWorkspace(workspace, creds) {
  */
 export function host(workspace) {
   const creds = loadPosthogCredentials();
-  if (workspace) {
-    if (!creds[workspace]) throw unknownWorkspace(workspace, creds);
-    return cleanHost(creds[`${workspace}_host`]) || cleanHost(process.env.POSTHOG_HOST) || DEFAULT_HOST;
+  const alias = (workspace || (typeof creds.default === "string" ? creds.default.trim() : "")).trim();
+  if (alias) {
+    return cleanHost(creds[`${alias}_host`]) || cleanHost(process.env.POSTHOG_HOST) || DEFAULT_HOST;
   }
-  const envHost = cleanHost(process.env.POSTHOG_HOST);
-  if (envHost) return envHost;
-  if (creds.default && creds[`${creds.default}_host`]) {
-    return cleanHost(creds[`${creds.default}_host`]);
-  }
-  return DEFAULT_HOST;
+  return cleanHost(process.env.POSTHOG_HOST) || DEFAULT_HOST;
 }
 
 /** Require the personal API key; throw a clear UserError when missing. */
@@ -146,14 +129,9 @@ export function requireKey(workspace) {
  */
 export function projectId(workspace) {
   const creds = loadPosthogCredentials();
-  if (workspace) {
-    if (!creds[workspace]) throw unknownWorkspace(workspace, creds);
-    return creds[`${workspace}_project_id`] || process.env.POSTHOG_PROJECT_ID?.trim() || "1";
-  }
+  const alias = (workspace || (typeof creds.default === "string" ? creds.default.trim() : "")).trim();
+  if (alias && creds[`${alias}_project_id`]) return creds[`${alias}_project_id`];
   if (process.env.POSTHOG_PROJECT_ID?.trim()) return process.env.POSTHOG_PROJECT_ID.trim();
-  if (creds.default && creds[`${creds.default}_project_id`]) {
-    return creds[`${creds.default}_project_id`];
-  }
   return "1";
 }
 

@@ -75,10 +75,10 @@ describe("gql — request build + auth header", () => {
     assert.deepEqual(sent.variables, variables);
   });
 
-  it("throws a UserError naming LINEAR_API_KEY when it is missing, with no network call", async () => {
+  it("throws a clear error when no key is resolved, with no network call", async () => {
     delete process.env.LINEAR_API_KEY;
     const fetchFn = captureFetch({});
-    await assert.rejects(gql(QUERIES.teams, {}, { fetchFn }), /LINEAR_API_KEY is not set/);
+    await assert.rejects(gql(QUERIES.teams, {}, { fetchFn }), /no workspace alias/);
     assert.equal(fetchFn.calls.length, 0, "no network call should be attempted without a key");
   });
 
@@ -88,33 +88,38 @@ describe("gql — request build + auth header", () => {
   });
 });
 
-describe("resolveLinearKey — multi-workspace (credentials.toml)", () => {
+describe("resolveLinearKey — multi-workspace (SCS slot model)", () => {
   const credFile = join(tmpdir(), "linear-creds-test.toml");
   const secretsFile = join(tmpdir(), "linear-secrets-test.env");
   beforeEach(() => {
     delete process.env.LINEAR_API_KEY;
-    delete process.env.LINEAR_ALPHA_KEY;
-    delete process.env.LINEAR_BETA_KEY;
     process.env.LINEAR_CREDENTIALS_FILE = credFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
-    // TOML holds env var NAMES only (no literal secrets).
-    writeFileSync(credFile, 'default = "beta"\n\nalpha = "LINEAR_ALPHA_KEY"\nbeta = "LINEAR_BETA_KEY"\n');
-    writeFileSync(secretsFile, "export LINEAR_ALPHA_KEY=secret-alpha\nexport LINEAR_BETA_KEY=secret-beta\n");
+    // TOML is non-secret config only (default pointer).
+    writeFileSync(credFile, 'default = "beta"\n');
+    // secrets.env holds slot mapping + secret under macro key.
+    writeFileSync(
+      secretsFile,
+      [
+        "LINEAR_WORKSPACE01=alpha",
+        "LINEAR_WORKSPACE02=beta",
+        "%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=secret-alpha",
+        "%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE02%_API_KEY=secret-beta",
+      ].join("\n") + "\n",
+    );
   });
   afterEach(() => {
     delete process.env.LINEAR_CREDENTIALS_FILE;
     delete process.env.AGENTS_SECRETS_ENV_FILE;
     delete process.env.LINEAR_API_KEY;
-    delete process.env.LINEAR_ALPHA_KEY;
-    delete process.env.LINEAR_BETA_KEY;
     rmSync(credFile, { force: true });
     rmSync(secretsFile, { force: true });
   });
-  it("loads flat credentials and picks the default workspace via env-name ref", () => {
-    assert.deepEqual(loadLinearCredentials(), { default: "beta", alpha: "LINEAR_ALPHA_KEY", beta: "LINEAR_BETA_KEY" });
+  it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
+    assert.deepEqual(loadLinearCredentials(), { default: "beta" });
     assert.equal(resolveLinearKey(), "secret-beta");
   });
-  it("explicit workspace wins over env and default", () => {
+  it("explicit workspace wins over legacy env and default", () => {
     process.env.LINEAR_API_KEY = FAKE_KEY;
     assert.equal(resolveLinearKey("alpha"), "secret-alpha");
   });
@@ -123,16 +128,16 @@ describe("resolveLinearKey — multi-workspace (credentials.toml)", () => {
     assert.equal(resolveLinearKey(), FAKE_KEY);
   });
   it("unknown workspace throws naming available workspaces (no secrets)", () => {
-    assert.throws(() => resolveLinearKey("gamma"), /Unknown Linear workspace "gamma" \(available: alpha, beta\)/);
+    assert.throws(() => resolveLinearKey("gamma"), /no LINEAR_WORKSPACE\* slot maps to "gamma".*available: alpha, beta/);
   });
-  it("rejects literal secret values in TOML", () => {
+  it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
+    // TOML contains a literal-looking value; resolver must ignore it and use secrets.env slot.
     writeFileSync(credFile, 'default = "alpha"\nalpha = "lin_api_literal_secret"\n');
-    assert.throws(() => resolveLinearKey("alpha"), /env var NAME.*not a literal secret/);
+    assert.equal(resolveLinearKey("alpha"), "secret-alpha");
   });
-  it("fails when referenced env var is missing", () => {
+  it("fails when slotted secret key is missing", () => {
     rmSync(secretsFile, { force: true });
-    delete process.env.LINEAR_ALPHA_KEY;
-    assert.throws(() => resolveLinearKey("alpha"), /LINEAR_ALPHA_KEY.*not set/);
+    assert.throws(() => resolveLinearKey("alpha"), /no LINEAR_WORKSPACE\* slot maps to "alpha"/);
   });
   it("gql sends the workspace key verbatim", async () => {
     const fetchFn = captureFetch({ data: { teams: { nodes: [] } } });

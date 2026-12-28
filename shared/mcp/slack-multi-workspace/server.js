@@ -27,21 +27,23 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+  loadFlatConfig,
   readSecretFromEnv,
-  resolveEnvNameReference,
+  resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
 
 const API = "https://slack.com/api";
 
 /**
- * Multi-workspace credentials: ~/.config/slack/tokens.toml holds one env var
- * NAME per Slack workspace plus a `default` workspace name.
- * TOML values MUST be env var names (no literal secrets).
- * Resolution order: explicit `workspace` param -> SLACK_BOT_TOKEN env ->
- * ~/.agents/secrets.env (SLACK_BOT_TOKEN) -> tokens.toml default
- * (alias -> env var name -> process env/secrets.env).
- * Override paths with SLACK_TOKENS_FILE / AGENTS_SECRETS_ENV_FILE.
+ * SCS/slot model (no secrets in TOML).
+ * - ~/.agents/secrets.env: slot mapping + secret value
+ *     SLACK_WORKSPACE01=myworkspace
+ *     %HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE01%_BOT_TOKEN=<secret>
+ * - ~/.config/slack/tokens.toml: non-secret config only
+ *     default = "myworkspace"
+ * Resolution: explicit workspace -> TOML default alias -> slot lookup in secrets.env.
+ * Legacy override: SLACK_BOT_TOKEN env (real secret) when no workspace is requested.
  */
 export function tokensFile() {
   return (
@@ -51,41 +53,25 @@ export function tokensFile() {
 }
 
 export function loadSlackTokens(file = tokensFile()) {
-  if (!existsSync(file)) return {};
-  const out = {};
-  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
+  return loadFlatConfig(file);
 }
 
 export function resolveSlackToken(workspace) {
-  const tokens = loadSlackTokens();
-  const names = Object.keys(tokens).filter((k) => k !== "default");
-  if (workspace) {
-    const ref = tokens[workspace];
-    if (!ref) {
-      throw new UserError(
-        `Unknown Slack workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
-      );
-    }
-    return resolveEnvNameReference(ref, `Slack workspace "${workspace}"`);
-  }
   const direct = readSecretFromEnv("SLACK_BOT_TOKEN");
-  if (direct) return direct;
-  if (tokens.default) {
-    const alias = String(tokens.default).trim();
-    if (!tokens[alias]) {
-      throw new UserError(
-        `Slack default workspace "${alias}" is not defined in ${tokensFile()}`,
-      );
-    }
-    return resolveEnvNameReference(tokens[alias], `Slack default workspace "${alias}"`);
-  }
-  throw new UserError(
-    `SLACK_BOT_TOKEN is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${tokensFile()}`,
-  );
+  if (direct && !workspace) return direct;
+  const tokens = loadSlackTokens();
+  const defaultWorkspace =
+    typeof tokens.default === "string" && tokens.default.trim()
+      ? tokens.default.trim()
+      : undefined;
+  return resolveSlottedWorkspaceSecret({
+    workspace,
+    defaultWorkspace,
+    slotPrefix: "SLACK_WORKSPACE",
+    keyTemplate: "%HOSTNAME%_MCP_SLACK_%{SLOT}%_BOT_TOKEN",
+    secretsFile: secretsEnvFile(),
+    context: "Slack",
+  });
 }
 
 function token(workspace) {

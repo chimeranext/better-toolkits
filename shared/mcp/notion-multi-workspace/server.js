@@ -31,9 +31,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
-  assertEnvNameReference,
+  loadFlatConfig,
   readSecretFromEnv,
-  resolveEnvNameReference,
+  resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
 
@@ -42,13 +42,14 @@ const API = "https://api.notion.com/v1";
 const VERSION = "2025-09-03";
 
 /**
- * Multi-workspace credentials: ~/.config/notion/credentials.toml holds one
- * env var NAME per Notion workspace plus a `default` workspace name.
- * TOML values MUST be env var names (no literal secrets).
- * Resolution order: explicit `workspace` param -> NOTION_API_KEY env ->
- * ~/.agents/secrets.env (NOTION_API_KEY) -> credentials.toml default
- * (alias -> env var name -> process env/secrets.env).
- * Override paths with NOTION_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
+ * SCS/slot model (no secrets in TOML).
+ * - ~/.agents/secrets.env: slot mapping + secret value
+ *     NOTION_WORKSPACE01=myworkspace
+ *     %HOSTNAME%_MCP_NOTION_%NOTION_WORKSPACE01%_API_KEY=<secret>
+ * - ~/.config/notion/credentials.toml: non-secret config only
+ *     default = "myworkspace"
+ * Resolution: explicit workspace -> TOML default alias -> slot lookup in secrets.env.
+ * Legacy override: NOTION_API_KEY env (real secret) when no workspace is requested.
  */
 export function credentialsFile() {
   return (
@@ -58,51 +59,25 @@ export function credentialsFile() {
 }
 
 export function loadNotionCredentials(file = credentialsFile()) {
-  if (!existsSync(file)) return {};
-  const out = {};
-  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
-}
-
-function notionSecret(name, context) {
-  const value = readSecretFromEnv(name);
-  if (!value) {
-    throw new UserError(
-      `${context} references ${name}, but it is not set in process env or ${secretsEnvFile()}`,
-    );
-  }
-  return value;
+  return loadFlatConfig(file);
 }
 
 export function resolveNotionKey(workspace) {
-  const creds = loadNotionCredentials();
-  const names = Object.keys(creds).filter((k) => k !== "default");
-  if (workspace) {
-    const ref = creds[workspace];
-    if (!ref) {
-      throw new UserError(
-        `Unknown Notion workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
-      );
-    }
-    return resolveEnvNameReference(ref, `Notion workspace "${workspace}"`);
-  }
   const direct = readSecretFromEnv("NOTION_API_KEY");
-  if (direct) return direct;
-  if (creds.default) {
-    const alias = String(creds.default).trim();
-    if (!creds[alias]) {
-      throw new UserError(
-        `Notion default workspace "${alias}" is not defined in ${credentialsFile()}`,
-      );
-    }
-    return resolveEnvNameReference(creds[alias], `Notion default workspace "${alias}"`);
-  }
-  throw new UserError(
-    `NOTION_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
-  );
+  if (direct && !workspace) return direct;
+  const creds = loadNotionCredentials();
+  const defaultWorkspace =
+    typeof creds.default === "string" && creds.default.trim()
+      ? creds.default.trim()
+      : undefined;
+  return resolveSlottedWorkspaceSecret({
+    workspace,
+    defaultWorkspace,
+    slotPrefix: "NOTION_WORKSPACE",
+    keyTemplate: "%HOSTNAME%_MCP_NOTION_%{SLOT}%_API_KEY",
+    secretsFile: secretsEnvFile(),
+    context: "Notion",
+  });
 }
 
 function token(workspace) {

@@ -27,8 +27,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+  loadFlatConfig,
   readSecretFromEnv,
-  resolveEnvNameReference,
+  resolveSlottedWorkspaceSecret,
   secretsEnvFile,
 } from "../lib/secrets-env.js";
 
@@ -47,13 +48,14 @@ export function requireEnv(name) {
 }
 
 /**
- * Multi-workspace credentials: ~/.config/linear/credentials.toml holds one
- * env var NAME per Linear workspace/project plus a `default` workspace name.
- * TOML values MUST be env var names (no literal secrets).
- * Resolution order: explicit `workspace` param -> LINEAR_API_KEY env ->
- * ~/.agents/secrets.env (LINEAR_API_KEY) -> credentials.toml default
- * (alias -> env var name -> process env/secrets.env).
- * Override paths with LINEAR_CREDENTIALS_FILE / AGENTS_SECRETS_ENV_FILE.
+ * SCS/slot model (no secrets in TOML).
+ * - ~/.agents/secrets.env: slot mapping + secret value
+ *     LINEAR_WORKSPACE01=habitanexus
+ *     %HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=<secret>
+ * - ~/.config/linear/credentials.toml: non-secret config only
+ *     default = "habitanexus"
+ * Resolution: explicit workspace -> TOML default alias -> slot lookup in secrets.env.
+ * Legacy override: LINEAR_API_KEY env (real secret) when no workspace is requested.
  */
 export function credentialsFile() {
   return (
@@ -63,41 +65,26 @@ export function credentialsFile() {
 }
 
 export function loadLinearCredentials(file = credentialsFile()) {
-  if (!existsSync(file)) return {};
-  const out = {};
-  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = raw.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*"?([^"\n]+)"?\s*$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
+  return loadFlatConfig(file);
 }
 
 export function resolveLinearKey(workspace) {
-  const creds = loadLinearCredentials();
-  const names = Object.keys(creds).filter((k) => k !== "default");
-  if (workspace) {
-    const ref = creds[workspace];
-    if (!ref) {
-      throw new UserError(
-        `Unknown Linear workspace "${workspace}" (available: ${names.join(", ") || "none"})`,
-      );
-    }
-    return resolveEnvNameReference(ref, `Linear workspace "${workspace}"`);
-  }
+  // Legacy direct env (explicit override; secret stays in env).
   const direct = readSecretFromEnv("LINEAR_API_KEY");
-  if (direct) return direct;
-  if (creds.default) {
-    const alias = String(creds.default).trim();
-    if (!creds[alias]) {
-      throw new UserError(
-        `Linear default workspace "${alias}" is not defined in ${credentialsFile()}`,
-      );
-    }
-    return resolveEnvNameReference(creds[alias], `Linear default workspace "${alias}"`);
-  }
-  throw new UserError(
-    `LINEAR_API_KEY is not set in process env or ${secretsEnvFile()} and no default workspace exists in ${credentialsFile()}`,
-  );
+  if (direct && !workspace) return direct;
+  const creds = loadLinearCredentials();
+  const defaultWorkspace =
+    typeof creds.default === "string" && creds.default.trim()
+      ? creds.default.trim()
+      : undefined;
+  return resolveSlottedWorkspaceSecret({
+    workspace,
+    defaultWorkspace,
+    slotPrefix: "LINEAR_WORKSPACE",
+    keyTemplate: "%HOSTNAME%_MCP_LINEAR_%{SLOT}%_API_KEY",
+    secretsFile: secretsEnvFile(),
+    context: "Linear",
+  });
 }
 
 /** Shared Issue field selection for reads (works for both issue and search). */
