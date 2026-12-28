@@ -4,7 +4,7 @@ import { writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
-import { api, token, resolveSlackToken, loadSlackTokens } from "../server.js";
+import { api, token, resolveSlackToken, loadSlackCredentials } from "../server.js";
 
 describe("token", () => {
   it("returns SLACK_BOT_TOKEN when set", () => {
@@ -16,10 +16,10 @@ describe("token", () => {
   it("throws clear error when no token is resolved (missing-env)", () => {
     delete process.env.SLACK_BOT_TOKEN;
     process.env.AGENTS_SECRETS_ENV_FILE = join(tmpdir(), "slack-secrets-nonexistent.env");
-    process.env.SLACK_TOKENS_FILE = join(tmpdir(), "slack-tokens-nonexistent.toml");
+    process.env.SLACK_CREDENTIALS_FILE = join(tmpdir(), "slack-creds-nonexistent.toml");
     assert.throws(() => token(), /no workspace alias/);
     delete process.env.AGENTS_SECRETS_ENV_FILE;
-    delete process.env.SLACK_TOKENS_FILE;
+    delete process.env.SLACK_CREDENTIALS_FILE;
   });
 });
 
@@ -77,15 +77,15 @@ describe("api error handling", () => {
 });
 
 describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
-  const tokFile = join(tmpdir(), "slack-tokens-test.toml");
+  const credFile = join(tmpdir(), "slack-creds-test.toml");
   const secretsFile = join(tmpdir(), "slack-secrets-test.env");
   beforeEach(() => {
     delete process.env.SLACK_BOT_TOKEN;
-    process.env.SLACK_TOKENS_FILE = tokFile;
+    process.env.SLACK_CREDENTIALS_FILE = credFile;
     process.env.AGENTS_SECRETS_ENV_FILE = secretsFile;
     // TOML: non-secret pointer/index (slot -> alias).
     writeFileSync(
-      tokFile,
+      credFile,
       [
         'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
         'default = "beta"',
@@ -103,14 +103,14 @@ describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
     );
   });
   afterEach(() => {
-    delete process.env.SLACK_TOKENS_FILE;
+    delete process.env.SLACK_CREDENTIALS_FILE;
     delete process.env.AGENTS_SECRETS_ENV_FILE;
     delete process.env.SLACK_BOT_TOKEN;
-    rmSync(tokFile, { force: true });
+    rmSync(credFile, { force: true });
     rmSync(secretsFile, { force: true });
   });
   it("loads flat non-secret config and resolves default workspace via slot/macro", () => {
-    const creds = loadSlackTokens();
+    const creds = loadSlackCredentials();
     assert.equal(creds.default, "beta");
     assert.equal(creds.SLACK_WORKSPACE01, "alpha");
     assert.equal(resolveSlackToken(), "secret-beta");
@@ -127,7 +127,7 @@ describe("resolveSlackToken — multi-workspace (SCS slot model)", () => {
     assert.throws(() => resolveSlackToken("gamma"), /no SLACK_WORKSPACE\* slot maps to "gamma".*available: alpha, beta/);
   });
   it("does not read secrets from TOML (SCS: TOML is non-secret pointer only)", () => {
-    writeFileSync(tokFile, [
+    writeFileSync(credFile, [
       'secrets_env = "' + secretsFile.replace(String.fromCharCode(92), "/") + '"',
       'default = "alpha"',
       'SLACK_WORKSPACE01 = "alpha"',

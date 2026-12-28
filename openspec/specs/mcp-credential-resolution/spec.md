@@ -8,7 +8,7 @@ Define how local MCP servers resolve workspace credentials without storing liter
 
 ### Requirement: TOML credential files are non-secret pointers
 
-Credential TOML files (`~/.config/notion/credentials.toml`, `~/.config/linear/credentials.toml`, `~/.config/slack/tokens.toml`, `~/.config/posthog/credentials.toml`) SHALL store non-secret config only.
+Credential TOML files (`~/.config/notion/credentials.toml`, `~/.config/linear/credentials.toml`, `~/.config/slack/credentials.toml`, `~/.config/posthog/credentials.toml`) SHALL store non-secret config only.
 
 TOML MUST declare:
 - `secrets_env` (or `secrets_file`): path to the secrets env file (default pointer; env override `AGENTS_SECRETS_ENV_FILE` allowed).

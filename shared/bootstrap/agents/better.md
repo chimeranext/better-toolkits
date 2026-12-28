@@ -282,7 +282,7 @@ paths. Server code also defaults to these paths; keep both in sync.
 | Service | Credentials file | Path override env | Legacy env fallback |
 |---|---|---|---|
 | Linear | `~/.config/linear/credentials.toml` | `LINEAR_CREDENTIALS_FILE` | `LINEAR_API_KEY` |
-| Slack | `~/.config/slack/tokens.toml` | `SLACK_TOKENS_FILE` | `SLACK_BOT_TOKEN` |
+| Slack | `~/.config/slack/credentials.toml` | `SLACK_CREDENTIALS_FILE` | `SLACK_BOT_TOKEN` |
 | Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
 | PostHog | `~/.config/posthog/credentials.toml` (`<alias>`, `<alias>_host`, `<alias>_project_id`) | `POSTHOG_CREDENTIALS_FILE` | `POSTHOG_PERSONAL_API_KEY` (+HOST/PROJECT_ID) |
 | Stitch | `~/.config/stitch/credentials.toml` (`<alias>_gcp_project`, `<alias>_project_id`; token minted via gcloud per call) | `STITCH_CREDENTIALS_FILE` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` |
@@ -298,16 +298,20 @@ Related local TOML configs agents should know: Herdr agent terminals
 (`~/.config/.wrangler/config/default.toml`, holds OAuth tokens —
 prefer `CLOUDFLARE_API_TOKEN` env for agents; never print values).
 
-File shape: flat `key = "value"` lines, no tables. Each key is a
-workspace alias. One optional `default = "<alias>"` line selects the
-default workspace. Token values stay in the TOML only: never in repo
-files, chat, or logs. Mode `0600` is recommended.
+File shape (SCS slot->alias default, non-secret TOML): TOML stores
+`secrets_env` (path to secrets store), `default` alias, and slot-to-alias
+mapping (`WORKSPACE_PREFIX01 = "alias"`). TOML MUST NOT contain secret
+values. Secrets live only in `~/.agents/secrets.env` under literal macro
+keys (example: `%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=<secret>`).
+Mode `0600` is recommended for secrets files.
 Resolution order for every call: explicit `workspace` parameter, then
-the legacy env var, then the TOML `default`. An unknown alias fails
-listing available alias names only, with no values.
+TOML `default` alias, then slot->alias map in TOML, then secret macro key
+in `secrets_env`. A direct provider env var may be used as legacy
+override only when no explicit workspace is requested. An unknown alias
+fails listing available alias names only, with no values.
 Users create one integration per workspace themselves and write the
-tokens into the TOML in their own terminal. Agents never type or
-display token values.
+secret into `~/.agents/secrets.env` in their own terminal. Agents never
+type or display token values.
 Notion creation detail: build each integration in the developer
 portal (`app.notion.com/developers?spaceId=<workspace-id>`, workspace
 fixed at creation) with the static API token method and no

@@ -41,26 +41,26 @@ const API = "https://slack.com/api";
  * - ~/.agents/secrets.env: slot mapping + secret value
  *     SLACK_WORKSPACE01=myworkspace
  *     %HOSTNAME%_MCP_SLACK_%SLACK_WORKSPACE01%_BOT_TOKEN=<secret>
- * - ~/.config/slack/tokens.toml: non-secret config only
+ * - ~/.config/slack/credentials.toml: non-secret config only
  *     default = "myworkspace"
  * Resolution: explicit workspace -> TOML default alias -> slot lookup in secrets.env.
  * Legacy override: SLACK_BOT_TOKEN env (real secret) when no workspace is requested.
  */
-export function tokensFile() {
+export function credentialsFile() {
   return (
-    process.env.SLACK_TOKENS_FILE ||
-    join(homedir(), ".config", "slack", "tokens.toml")
+    process.env.SLACK_CREDENTIALS_FILE ||
+    join(homedir(), ".config", "slack", "credentials.toml")
   );
 }
 
-export function loadSlackTokens(file = tokensFile()) {
+export function loadSlackCredentials(file = credentialsFile()) {
   return loadFlatConfig(file);
 }
 
 export function resolveSlackToken(workspace) {
   const direct = readSecretFromEnv("SLACK_BOT_TOKEN");
   if (direct && !workspace) return direct;
-  const tokens = loadSlackTokens();
+  const tokens = loadSlackCredentials();
   const secretsFile = resolveSecretsFileFromConfig(tokens);
   const defaultWorkspace =
     typeof tokens.default === "string" && tokens.default.trim()
