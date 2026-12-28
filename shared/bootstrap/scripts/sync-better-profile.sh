@@ -6,15 +6,17 @@
 #   OpenCode: $HOME/.config/opencode/agents/better.md
 #   Claude:   $HOME/.claude/agents/better.md
 #   Cursor:   $HOME/.cursor/agents/better.md
+#   Pi:       $HOME/.pi/agent/APPEND_SYSTEM.md (body only, frontmatter stripped)
 #
 # Each destination is generated from the canonical profile with a per-harness
 # frontmatter conversion (shared/bootstrap/scripts/sync-better-profile-generate.py).
+# Pi receives the body only (no OpenCode frontmatter) as APPEND_SYSTEM.md.
 #
 # Modes:
 #   (default)  sync  — sync all destinations (idempotent)
 #   --check    check — exit 1 if any destination differs from canonical (drift)
 #   --quiet           — suppress output
-#   --harness <h>    — restrict to opencode|claude|cursor (default: all)
+#   --harness <h>    — restrict to opencode|claude|cursor|pi (default: all)
 #
 # The check is machine-local: if a destination path does not exist, that harness
 # is skipped (nothing to compare) so CI/other machines never fail on a missing
@@ -29,14 +31,14 @@ GENERATE="$SCRIPT_DIR/sync-better-profile-generate.py"
 
 MODE="sync"
 QUIET=0
-HARNESSES=(opencode claude cursor)
+HARNESSES=(opencode claude cursor pi)
 
 for arg in "$@"; do
   case "$arg" in
     --check) MODE="check" ;;
     --quiet) QUIET=1 ;;
     --harness=*) HARNESSES=("${arg#--harness=}") ;;
-    opencode|claude|cursor) HARNESSES=("$arg") ;;
+    opencode|claude|cursor|pi) HARNESSES=("$arg") ;;
   esac
 done
 
@@ -55,6 +57,7 @@ declare -A DST
 DST[opencode]="${HOME}/.config/opencode/agents/better.md"
 DST[claude]="${HOME}/.claude/agents/better.md"
 DST[cursor]="${HOME}/.cursor/agents/better.md"
+DST[pi]="${HOME}/.pi/agent/APPEND_SYSTEM.md"
 
 # --- Windows (WSL) native desktop app support --------------------------------
 # OpenCode Desktop (native Windows) reads its config from %USERPROFILE%\.config\
