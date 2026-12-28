@@ -29,6 +29,18 @@ usage() {
     printf 'store, or held open by a process. --apply is required to delete.\n'
 }
 
+ORIG_ARGS=("$@")
+
+# Capture the invoking (non-root) user's rootless podman store BEFORE any
+# elevation: under pkexec/sudo, $HOME and podman's graph root switch to the
+# root/system context, which would hide the user's real rootless store and let
+# the conflict check pass incorrectly. Re-exec carries this via the environment.
+INVOKER_PODMAN_STORE=""
+INVOKER_PODMAN_BIN=""
+if INVOKER_PODMAN_BIN="$(command -v podman)" && [ -n "$INVOKER_PODMAN_BIN" ]; then
+    INVOKER_PODMAN_STORE="$("$INVOKER_PODMAN_BIN" info --format '{{.Store.GraphRoot}}' || true)"
+fi
+
 while [ $# -gt 0 ]; do
     case "$1" in
         --apply) APPLY=1; shift ;;
@@ -38,6 +50,25 @@ while [ $# -gt 0 ]; do
         *) die "unknown option: $1" ;;
     esac
 done
+
+# ── Early elevation for --apply ──────────────────────────────────────────────
+# Apply needs root to read the target and verify it has no open files. Re-exec
+# elevated BEFORE any check so the whole plan runs with sufficient privilege,
+# rather than checking unprivileged and refusing later. Dry runs stay
+# unprivileged (they only read what the user can read). ORIG_ARGS is preserved
+# (the parse loop above consumed $@ via shift).
+if [ "$APPLY" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
+    PK=""
+    if PK="$(command -v pkexec)" && [ -n "$PK" ]; then
+        exec pkexec env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
+    fi
+    SUDO=""
+    if SUDO="$(command -v sudo)" && [ -n "$SUDO" ]; then
+        exec sudo env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
+    fi
+    printf 'ERROR: --apply needs root and neither pkexec nor sudo is available.\n' >&2
+    exit 1
+fi
 
 # Resolve tools by capturing stdout into a variable (never discarding a stream).
 have_docker=0
@@ -79,21 +110,30 @@ if [ -n "$live_docker_root" ]; then
     fi
 fi
 
-# Target must not be the rootless podman store.
-if [ "$have_podman" -eq 1 ]; then
-    if podman_store="$("$podman_bin" info --format '{{.Store.GraphRoot}}')" && [ -n "$podman_store" ]; then
-        :
-    else
-        podman_store=""
-        note "podman did not answer; skipping the podman-store conflict check."
-    fi
-fi
-if [ -n "$podman_store" ]; then
+# Target must not be the rootless podman store. Check BOTH the runtime's store
+# (which under root is the system store) AND the invoking user's rootless store
+# (captured before elevation and passed through the re-exec), so the check cannot
+# be fooled by the context switch.
+check_store_conflict() {
+    local store="$1"
+    [ -n "$store" ] || return 0
+    local target_real store_real
     target_real="$(readlink -f "$TARGET" || printf '%s' "$TARGET")"
-    store_real="$(readlink -f "$podman_store" || printf '%s' "$podman_store")"
+    store_real="$(readlink -f "$store" || printf '%s' "$store")"
     if [ "$target_real" = "$store_real" ]; then
         plan_reachable=0
-        plan_reasons+=("target IS the podman rootless store: $podman_store")
+        plan_reasons+=("target IS a podman store: $store")
+    fi
+}
+if [ -n "${INVOKER_PODMAN_STORE:-}" ]; then
+    check_store_conflict "$INVOKER_PODMAN_STORE"
+fi
+if [ "$have_podman" -eq 1 ]; then
+    if podman_store="$("$podman_bin" info --format '{{.Store.GraphRoot}}')" && [ -n "$podman_store" ]; then
+        check_store_conflict "$podman_store"
+    else
+        podman_store=""
+        note "podman did not answer; skipping the runtime podman-store conflict check."
     fi
 fi
 
@@ -120,7 +160,7 @@ else
     echo "Size (apparent): absent"
 fi
 echo "Live docker root: ${live_docker_root:-<none>}"
-echo "Podman store:     ${podman_store:-<none>}"
+echo "Podman store:     ${podman_store:-${INVOKER_PODMAN_STORE:-<none>}}"
 echo
 
 if [ "$plan_reachable" -ne 1 ]; then
@@ -141,18 +181,24 @@ if [ -e "$TARGET" ]; then
     fi
     holders=""
     lsof_state="unknown"
+    lsof_out_file="$(mktemp)"
     lsof_err_file="$(mktemp)"
     if [ "$have_lsof" -eq 1 ]; then
-        # Capture stdout+stderr together into a log file (allowed sink form),
-        # then read both from it: holders from the body, warnings from the text.
-        "$lsof_bin" +D "$TARGET" > "$lsof_err_file" 2>&1 || true
-        if grep -qiE 'permission denied|can.t opendir' "$lsof_err_file"; then
+        # Capture stdout (open files on the target) and stderr (warnings) into
+        # separate log files (allowed sinks), then validate against the TARGET.
+        # Unrelated fuse/sysfs warnings on stderr must NOT make an otherwise
+        # clean target look unverified.
+        "$lsof_bin" +D "$TARGET" > "$lsof_out_file" 2> "$lsof_err_file" || true
+        if grep -qiE "permission denied.${TARGET}|can.t opendir.${TARGET}|${TARGET}.*permission denied" "$lsof_err_file"; then
             lsof_state="unverified"
+        elif [ -s "$lsof_out_file" ]; then
+            holders="$(awk 'NR>1 {print $1}' "$lsof_out_file" | sort -u | tr '\n' ' ' || true)"
+            lsof_state="ok"
         else
-            holders="$(awk 'NR>1 {print $1}' "$lsof_err_file" | sort -u | tr '\n' ' ' || true)"
+            # No output and no target-specific error: nothing holds the target open.
             lsof_state="ok"
         fi
-        rm -f "$lsof_err_file"
+        rm -f "$lsof_out_file" "$lsof_err_file"
     fi
     case "$lsof_state" in
         ok) echo "Open handles:  none detected (lsof +D)" ;;
