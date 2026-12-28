@@ -9,6 +9,7 @@ struct State {
     scroll_y: u32,
     sort_desc: bool,
     clear_requested: bool,
+    export_requested: bool,
 }
 
 
@@ -172,7 +173,7 @@ fn draw(state: State, mut v: tui.View<Msg>) {
         v.text(summary, .{ bold: true })
 
         let order_label: str = if state.sort_desc { "orden: DESC (nuevo->viejo, #1=nuevo)  [s invierte]" } else { "orden: ASC (viejo->nuevo)  [s invierte]" }
-        v.text("q quit  |  j/down k/up  PgDn/PgUp  g/G top/bottom  |  s sort  |  c limpiar caché", .{ dim: true })
+        v.text("q quit  |  j/down k/up  PgDn/PgUp  g/G top/bottom  |  s sort  |  c limpiar caché  |  e exportar", .{ dim: true })
         v.text_untrusted(order_label, .{ dim: true })
         v.text("Borde verde = INBOUND (entra) | Borde cian = OUTBOUND (sale)", .{ dim: true })
 
@@ -291,7 +292,7 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
     }
 
     let entries: Vec<Entry> = parse_entries(doc)
-    let state: State = State { entries, source: source.clone(), scroll_y: 0, sort_desc: true, clear_requested: false }
+    let state: State = State { entries, source: source.clone(), scroll_y: 0, sort_desc: true, clear_requested: false, export_requested: false }
 
     let done: bool = false
     while !done {
@@ -356,6 +357,10 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
                         s.clear_requested = true
                         return .Quit
                     }
+                    if tui.matches_chord(tui.chord('e', 0), ev) {
+                        s.export_requested = true
+                        return .Quit
+                    }
                     // Mouse wheel fallback (xterm: button 64=up, 65=down)
                     match ev {
                         terminal.Event.Mouse { kind: _, button, col: _, row: _, mods: _, sub_x: _, sub_y: _ } => {
@@ -375,7 +380,53 @@ pub fn main() -> u8 needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, std.s
             )
         }
 
-        if state.clear_requested {
+        if state.export_requested {
+            state.export_requested = false
+            let out_path: str = "/tmp/opencode/a2a-inbox-export.txt"
+            let content: str = ""
+            content.push("source: ")
+            content.push(state.source)
+            content.push("\n\n")
+            let total: u64 = state.entries.len()
+            for j in 0..total {
+                let i: u64 = if state.sort_desc { j } else { total - 1 - j }
+                let e: Entry = match state.entries.get_cloned(i) { .Some(v) => v, .None => empty_entry() }
+                content.push("=== evento ")
+                std.text.push_u64(mut content, j + 1)
+                content.push(" kind=")
+                content.push(e.kind)
+                content.push(" ===\n")
+                content.push("ts: ")
+                content.push(e.ts)
+                content.push("\n")
+                content.push("taskId: ")
+                content.push(e.task_id)
+                content.push("\n")
+                content.push("contextId: ")
+                content.push(e.context_id)
+                content.push("\n")
+                content.push("origin: ")
+                content.push(e.origin)
+                content.push("\n")
+                content.push("INPUT:\n")
+                content.push(e.input)
+                content.push("\n")
+                content.push("REPLY:\n")
+                content.push(e.reply)
+                content.push("\n")
+                content.push("REASON:\n")
+                content.push(e.reason)
+                content.push("\n\n")
+            }
+            try { std.sys.write_text(out_path, content)? } catch {
+                std.sys.IoError { kind, path } => {
+                    std.sys.Stdio.eprintln("a2a-inbox-tui: export failed (${kind} ${path})")
+                    return 1
+                },
+            }
+            std.sys.Stdio.eprintln("a2a-inbox-tui: exported to ${out_path}")
+            state.scroll_y = 0
+        } else if state.clear_requested {
             state.clear_requested = false
             try { clear_source(source.clone())? } catch {
                 std.sys.IoError { kind, path } => {
