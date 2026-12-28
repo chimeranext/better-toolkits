@@ -39,6 +39,10 @@ HAS_FILE_SINK = re.compile(
 HAS_TEE_FILE = re.compile(
     r"\|\s*tee(?:\s+-a)?\s+(?!/dev/null)(\./|\.\./|/|[A-Za-z0-9_./-])\S*"
 )
+# Intentional inspection pipe: allow fold when piped to a viewer/filter.
+HAS_PIPE_VIEWER = re.compile(
+    r"2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|less|more|cat|tee|jq|python3?|node|ruby|perl)\b"
+)
 HAS_STDERR_FILE = re.compile(
     r"2\s*>>?\s*(?!&|/dev/null)(\./|\.\./|/|[A-Za-z0-9_./-])\S*"
 )
@@ -139,21 +143,19 @@ def deny_reason(command: str) -> str | None:
         return (
             "stderr redirect to a separate file (2> file) is forbidden — "
             "separate error files get missed in audits. Fold stderr into the "
-            "same log with `> out.log 2>&1` or `2>&1 | tee run.log`. "
-            "Also do not redirect stderr to /dev/null "
-            "(2>/dev/null, 2> /dev/null, 2>>/dev/null, &>/dev/null)."
+            "same log with `> out.log 2>&1` or `2>&1 | tee run.log`."
         )
 
     if BARE_FOLD.search(scan):
         if not (
             HAS_FILE_SINK.search(scan)
             or HAS_TEE_FILE.search(scan)
+            or HAS_PIPE_VIEWER.search(scan)
         ):
             return (
                 "bare 2>&1 folds errors into stdout without a log sink. "
-                "Use files (`> out.log 2>&1`) or `cmd 2>&1 | tee run.log`. "
-                "Also do not redirect stderr to /dev/null "
-                "(2>/dev/null, 2> /dev/null, 2>>/dev/null, &>/dev/null)."
+                "Use files (`> out.log 2>&1`), `cmd 2>&1 | tee run.log`, "
+                "or pipe to a viewer (`cmd 2>&1 | head`)."
             )
 
     return None
