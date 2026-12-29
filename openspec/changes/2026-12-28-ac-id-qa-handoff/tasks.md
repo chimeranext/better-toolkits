@@ -5,7 +5,7 @@ Issue: https://github.com/chimeranext/better-toolkits/issues/315
 - [x] 1. Update BIB template, format standard, and portable BIB rule
 - [x] 2. Enforce `- AC-NN [ ]` in `detect.py` and EARS bullet extract
 - [x] 3. Add `qa-handoff.md`, config example, RTRM pointer
-- [ ] 4. Sync bilingual hooks into toolkits and bump plugin versions
+- [x] 4. Sync bilingual hooks into toolkits and bump plugin versions
 - [x] 5. Run detect fixtures and ears-lint selftest
 
 ## QA traceability (four layers)
