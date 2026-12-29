@@ -372,11 +372,11 @@ Stack-agnostic heuristics to check:
 
 ### Acceptance Criteria
 
-{Checkboxes. Each must be independently testable. Derive from the spec content. Behavioral system obligations use EARS (`When/While/If/Where … shall` / `Cuando/Mientras/Si/Donde … debe`); informal checks stay plain. Gate: `ears-lint.py --markdown` before tracker write.}
+{Each item is a Markdown bullet, then a two-digit id, then the checkbox: `- AC-01 [ ]`. Linear web and mobile need the bullet before the id. Each criterion is independently testable and ends with an observable Then (or an EARS shall/debe). Derive from the spec content. Behavioral system obligations use EARS (`When/While/If/Where … shall` / `Cuando/Mientras/Si/Donde … debe`); informal checks still carry `AC-NN` and a Then. Gate: `ears-lint.py --markdown` before tracker write.}
 
-- [ ] {criterion}
-- [ ] {criterion}
-- [ ] {criterion}
+- AC-01 [ ] {criterion}. Then {observable result}.
+- AC-02 [ ] {criterion}. Then {observable result}.
+- AC-03 [ ] {criterion}. Then {observable result}.
 
 ### Technical Constraints
 
