@@ -25,7 +25,7 @@ Do not wait until archive time.
 | Layer | Role | SSOT | Executor |
 | --- | --- | --- | --- |
 | **1 — Normative ACs** | SHALL / WHEN / THEN | `specs/<capability>/spec.md` | Engineering review. `openspec validate` |
-| **2 — Stage manual QA** | Reproducible checklist on stage | Domain SOP (§7) plus case tool (Kiwi/TM) | Assigned QA Lead |
+| **2 — Stage manual QA** | Reproducible checklist on stage | Domain SOP (§7) plus case tool (Kiwi/TM) | Human verifier (QA Lead when the consumer has one) |
 | **3 — Automated** | Regression in CI | Satellite `tests/` → JUnit/XML → CI runner | Release/smoke CI |
 | **4 — HITL round** | Engineering verification 0→main with evidence | `docs/qa/rounds/<domain>-<date>/round.md` | `/bug-squash <Domain>`. N2 = test or DevTools MCP |
 
@@ -72,6 +72,9 @@ Rules:
 
 - [ ] Manual cases from the SOP
 - [ ] `/bug-squash <Domain>` round with the `round.md` traceability copied from this table
+
+Generic tracker handoff (optional QA assignee, evidence on `AC-NN` tick):
+[`qa-handoff.md`](qa-handoff.md).
 ```
 
 ## Integration with `/bug-squash`
