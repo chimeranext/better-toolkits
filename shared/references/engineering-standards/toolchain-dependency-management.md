@@ -76,6 +76,22 @@ Both fail silently. This standard makes the policy explicit and verifiable.
 - **EARS** and **BDD-assert** set the format for requirements and verification
   scenarios.
 
+## Cases (normative examples)
+
+- **Bun (JS/TS toolchain).** Bun is a host/project toolchain, not a global npm
+  dependency. Pin the Bun version per project (lockfile or version pin) and keep
+  a host coverage floor (R1/R2/R5). When a project pins Bun, commands use the
+  pinned Bun. Example: `bun check` for TypeScript types when the pinned Bun
+  provides it. An ad-hoc `bun upgrade` on the host is not the project record.
+  CI uses the same pinned Bun version/ABI (R6).
+- **Local Kubernetes cluster (minikube + podman).** The local cluster driver and
+  runtime are toolchain choices. Approved rootless options are pinned per
+  project: (1) `--driver=podman --rootless --container-runtime=containerd`
+  (+runc), (2) `--driver=podman --rootless --container-runtime=cri-o` (+runc).
+  The selected option is explicit in scripts/config. Versions are recorded.
+  Benchmark evidence is captured on a clean environment. See
+  `shared/references/conventions/platform/infrastructure/local-cluster-baseline.md`.
+
 ## Non-goals
 
 - Do not install a framework globally in place of managing it per project when the
