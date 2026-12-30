@@ -41,7 +41,8 @@ HAS_TEE_FILE = re.compile(
 )
 # Intentional inspection pipe: allow fold when piped to a viewer/filter.
 HAS_PIPE_VIEWER = re.compile(
-    r"(^|[^0-9])2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|less|more|cat|tee|jq|python3?|node|ruby|perl)\b"
+    r"(^|[^0-9])2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|"
+    r"less|more|cat|tee|jq|python3?|node|ruby|perl)\b"
 )
 HAS_STDERR_FILE = re.compile(
     r"(^|[^0-9])2\s*>>?\s*(?!&|/dev/null)(\./|\.\./|/|[A-Za-z0-9_./-])\S*"
