@@ -1,7 +1,6 @@
 # Shared / Conventions Dart Specification
 
 ## Purpose
-
 Tercer ejemplar: `language/dart` + hijo `frameworks/flutter`. Usa los skills oficiales como fuente ejecutable (BSD-3, reinterpretables con atribución) más docs de testing/perf.
 
 ## Requirements
@@ -13,7 +12,6 @@ El sistema SHALL proveer `language/dart/README.md` con SOURCES: `dart-lang/skill
 
 - **WHEN** una RULE viene de un skill oficial
 - **THEN** cita skill + commit pineado, no solo "docs de Dart"
-
 ### Requirement: Hijo frameworks/flutter con skills+MCP+rules
 
 El sistema SHALL proveer `frameworks/flutter.md` con SOURCES: `flutter/agent-plugins` BSD-3 (load-bearing, consumo sin PRs) + docs.flutter.dev testing/* y perf/* (context que sostiene reglas); hereda gates del padre y suma `flutter test` + integration_test.

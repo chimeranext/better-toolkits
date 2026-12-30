@@ -39,7 +39,7 @@ posthog --host http://localhost:8000 --personal-api-key <KEY> ...
 ## PostHog MCP
 
 - Hosted endpoint: `https://mcp.posthog.com/mcp` (or your self-hosted MCP service if enabled).
-- Register in `opencode.json` (like `notion-chimeranext` / `social-media-ads-mcp`).
+- Register in `opencode.json` (like `notion-multi-workspace` / `social-media-ads-mcp`).
 - Agent use: "what's our funnel conversion?" / "build a retention cohort" → MCP query.
 
 ## How it fits

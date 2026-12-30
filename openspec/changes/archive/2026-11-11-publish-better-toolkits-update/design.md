@@ -24,11 +24,11 @@ For each of the 5 MCP servers, build a tarball from its source:
 
 | Server | Source |
 | --- | --- |
-| `notion-chimeranext` | `shared/mcp/notion-chimeranext/` |
-| `posthog-chimeranext` | `shared/mcp/posthog-chimeranext/` |
+| `notion-multi-workspace` | `shared/mcp/notion-multi-workspace/` |
+| `posthog-multi-workspace` | `shared/mcp/posthog-multi-workspace/` |
 | `google-workspace-apps` | `shared/mcp/google-workspace-apps/` |
 | `social-media-ads-mcp` | `shared/mcp/social-media-ads-mcp/` |
-| `stitch-chimeranext` | `shared/mcp/stitch-chimeranext/` |
+| `stitch-multi-workspace` | `shared/mcp/stitch-multi-workspace/` |
 
 Tarball excludes `node_modules/` (the install script runs `npm ci` at the destination).
 A `.tar.gz` per server is written to `apps/web/public/mcp/<name>.tar.gz`.

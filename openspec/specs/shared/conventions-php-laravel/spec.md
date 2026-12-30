@@ -1,7 +1,6 @@
 # Shared / Conventions Php Laravel Specification
 
 ## Purpose
-
 Ejemplar PHP/Laravel: record de lenguaje + hijo framework con Pint, Pest y arch
 tests, alineado con documentación oficial Laravel y Pest.
 
@@ -15,7 +14,6 @@ El sistema SHALL proveer `language/php/README.md` con SOURCES php.net strict typ
 
 - **WHEN** se añade una función pública bajo `app/` o `src/`
 - **THEN** lleva `declare(strict_types=1);` y tipos en parámetros/retorno
-
 ### Requirement: Hijo frameworks/laravel con Pint y Pest
 
 El sistema SHALL proveer `frameworks/laravel.md` heredando `php@0.1.0` con
@@ -45,7 +43,6 @@ SOURCES Laravel testing, mocking, pint y Pest configure/arch (load-bearing); GAT
 - **WHEN** el pipeline de integración corre en push de rama
 - **THEN** puede usar un subset smoke documentado; la suite Pest completa corre en
   release o job full-suite acordado (RULE L10)
-
 ### Requirement: Dogfood php slice
 
 El sistema SHALL incluir `_dogfood/php/` con comandos pineados y receipt sin
