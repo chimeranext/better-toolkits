@@ -2,7 +2,7 @@
 
 ## Context
 
-Current state (`shared/mcp/notion-chimeranext/server.js`): `token()`
+Current state (`shared/mcp/notion-multi-workspace/server.js`): `token()`
 reads `process.env.NOTION_API_KEY` and throws a `UserError` when
 unset. Every API call (`api`, `paged`, `listChildren`, `queryDb`,
 `fetchTree` and its inner closures) goes through that one token.
@@ -10,14 +10,14 @@ There is no workspace parameter on either tool.
 
 The sibling servers already implement the target pattern twice:
 
-- Linear (`shared/mcp/linear-chimeranext/server.js`):
+- Linear (`shared/mcp/linear-multi-workspace/server.js`):
   `loadLinearCredentials()` parses a flat TOML at
   `~/.config/linear/credentials.toml` (override
   `LINEAR_CREDENTIALS_FILE`); `resolveLinearKey(workspace)` resolves
   explicit -> `LINEAR_API_KEY` env -> TOML `default`, and throws
   `Unknown Linear workspace "x" (available: …)` without values.
   `gql(..., { workspace })` threads it; every tool exposes the param.
-- Slack (`shared/mcp/slack-chimeranext/server.js`): same shape with
+- Slack (`shared/mcp/slack-multi-workspace/server.js`): same shape with
   `~/.config/slack/tokens.toml` and `SLACK_TOKENS_FILE`.
 
 Notion integrations are scoped to one workspace each, so a second

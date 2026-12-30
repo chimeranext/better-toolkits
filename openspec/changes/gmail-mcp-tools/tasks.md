@@ -30,7 +30,7 @@
 - [ ] 5.2 Read-only audits: `is:unread`, `larger:10M`, `is:unread larger:5M`, `older_than:2y larger:5M` — counts, sizes, top senders recorded from tool output
 - [ ] 5.3 Owner approves exact batches; trash only those ids; re-run the same audits and record the count drop
 - [ ] 5.4 Owner empties Trash in Gmail UI; quota before/after recorded from the owner's storage page
-- [ ] 5.5 Sync the installed copy (`~/.local/share/better-toolkits/mcp/google-workspace-apps/`) from this folder + `npm ci`; confirm the live MCP server starts with the new tools in a fresh session
+- [ ] 5.5 Sync the installed copy (`~/.agents/mcp/google-workspace-apps/`) from this folder + `npm ci`; confirm the live MCP server starts with the new tools in a fresh session
 
 ## 6. Publish
 

@@ -22,7 +22,7 @@ command -v pi
 pi --version
 ```
 
-Read these paths only when they exist. Never read or print `auth.json` or
+Read these paths only when they exist. Never print `auth.json` or
 `mcp-auth.json` content.
 
 | Audit item | Path or command |
@@ -46,6 +46,8 @@ preflight.
 | --- | --- |
 | `~/.pi/agent/settings.json` | User settings, defaults, and resource paths. Optional schema key: `https://pi.dev/schemas/settings.schema.json` |
 | `~/.pi/agent/mcp.json` | User-level MCP servers. Optional schema key: `https://pi.dev/schemas/mcp.schema.json` |
+| `~/.pi/agent/auth.json` | Secret provider credentials. Written only by `setup-pi.sh`, mode `0600` |
+| `~/.pi/agent/models.json` | Custom provider endpoints and model ids. Derived by `setup-pi.sh`, no secrets |
 | `~/.pi/agent/skills/` | Pi user skills (same portable layout as Agent Skills) |
 | `~/.config` equivalents | Not used by Pi for these files |
 
@@ -69,7 +71,7 @@ reads the `mcpServers` object in `~/.pi/agent/mcp.json`:
     },
     "linear-multi-workspace": {
       "command": "node",
-      "args": ["/abs/path/to/better-toolkits/shared/mcp/linear-chimeranext/server.js"],
+      "args": ["/abs/path/to/better-toolkits/shared/mcp/linear-multi-workspace/server.js"],
       "env": {
         "LINEAR_API_KEY": "${LINEAR_API_KEY}"
       }
@@ -123,13 +125,44 @@ skill change, run `/reload` in an active session.
 
 Reference environment variable names only, never values. Examples from official
 `providers.md`: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
-`NVIDIA_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY`, `GEMINI_API_KEY`. When
-`~/.agents/llm-providers.toml` exists, use it as the non-secret source for provider names,
-model IDs, and environment variable names. Propose matching `defaultProvider`,
-`defaultModel`, `defaultThinkingLevel`, or `enabledModels` keys in
-`~/.pi/agent/settings.json` with a HITL diff. Custom endpoints belong in
-`~/.pi/agent/models.json`. Connect accounts with `/login` or `pi auth login`. Do not edit
-or print `auth.json`. Pi uses environment variables from the process that starts it.
+`NVIDIA_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY`, `GEMINI_API_KEY`.
+
+Use `~/.agents/llm-providers.toml` as the non-secret SSOT for provider names, model IDs,
+and `api_key_env` names. Use `~/.agents/secrets.env` (mode `0600`) as the secret-value SSOT.
+
+Run the deterministic setup script (it never prints secret values):
+
+```bash
+# Dry-run: show the derived plan (provider/model/paths), write nothing
+bash shared/bootstrap/scripts/setup-pi.sh --dry-run
+
+# Apply: derive ~/.pi/agent/auth.json + ~/.pi/agent/settings.json from SSOT
+bash shared/bootstrap/scripts/setup-pi.sh
+
+# Check drift (exit 1 when derived config does not match)
+bash shared/bootstrap/scripts/setup-pi.sh --check
+```
+
+Derivation contract (per official Pi docs: `providers.md`, `configuration.md`,
+`settings.md`, `models.md`):
+
+- `~/.agents/llm-providers.toml` maps to `~/.pi/agent/settings.json` (`defaultProvider`,
+  `defaultModel`, selected from `models.ranking`).
+- `~/.agents/secrets.env` maps to `~/.pi/agent/auth.json` with one API key entry per
+  SSOT provider whose `api_key_env` resolves:
+  `{"<provider>":{"type":"api_key","key":"<value>"}}`. File mode is `0600`.
+- `~/.pi/agent/models.json` declares each custom provider that has a `base_url` and at
+  least one `models.ranking` model: provider `baseUrl`, `api: "openai-completions"`, and
+  the ranked model ids. Built-in providers and providers without a ranking model get no
+  entry. No secret value is written to `models.json`.
+- The script removes `enabledModels` from `settings.json`. Unset means all available
+  models, so Ctrl+P cycling spans every authenticated provider, not only the default.
+  Model identity has 3 values: inference provider, model creator or namespace, and
+  model id (for example `(numes) deepseek/deepseek-v4.1-flash:free`).
+
+Providers without a resolvable secret stay out of the cycle. Interactive OAuth login
+remains available via `/login` when the user prefers browser or device auth. The script
+covers the API-key path from the local secret store.
 
 ## Hooks
 
@@ -141,20 +174,22 @@ explicitly selects that extension with HITL approval.
 
 ## Do not touch
 
-Never edit, commit, print, or delete these runtime and credential paths:
+Never print or commit `~/.pi/agent/auth.json`, `~/.pi/agent/mcp-auth.json`,
+`~/.agents/secrets.env`, or MCP log files.
 
-- `~/.pi/agent/auth.json` — API keys and OAuth credentials.
-- `~/.pi/agent/mcp-auth.json` — MCP OAuth tokens.
-- `~/.pi/agent/sessions/` — session transcripts.
-- `~/.pi/agent/npm/` — npm package cache.
-- `~/.pi/agent/git/` — git package checkouts.
-- `~/.pi/agent/local-models.json` — local endpoint manager state.
-- `~/.pi/agent/mcp.log` and `mcp.log.1` — server logs.
+`~/.pi/agent/auth.json` is a secret credential file (official Pi docs: `providers.md`,
+`configuration.md`). It MAY be written only by `shared/bootstrap/scripts/setup-pi.sh` as a
+deterministic derivation from `~/.agents/secrets.env`. The script MUST set mode `0600`
+and MUST NOT print secret values. Do not hand-edit `auth.json`.
+
+Never edit, print, or commit `~/.pi/agent/sessions/`, `~/.pi/agent/npm/`,
+`~/.pi/agent/git/`, or `~/.pi/agent/local-models.json`.
 
 ## Verify (read-only)
 
 ```bash
 pi --version
+pi --list-models
 pi mcp list --json
 pi list
 ls ~/.agents/skills

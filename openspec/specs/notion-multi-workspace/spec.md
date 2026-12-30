@@ -45,7 +45,7 @@ document the same mandatory manual grant next to the token steps.
 - **THEN** the same call succeeds with no server or config change
 
 ### Requirement: No obsolete secret-store references
-Files under `shared/mcp/notion-chimeranext/` SHALL NOT mention the
+Files under `shared/mcp/notion-multi-workspace/` SHALL NOT mention the
 legacy shared secrets env file. Canonical credential location is
 the per-service TOML (`~/.config/notion/credentials.toml`); the
 legacy env var remains documented only as a fallback name.

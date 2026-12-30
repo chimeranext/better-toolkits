@@ -15,7 +15,7 @@ database returned 404 through a personal-workspace integration.
 ## What Changes
 
 - Document the auth-method and expiration decision in
-  `shared/mcp/notion-chimeranext/README.md`: static API token for
+  `shared/mcp/notion-multi-workspace/README.md`: static API token for
   private automation (no expiry or one-year window, manual rotation), OAuth reserved
   for Marketplace-style user apps; portal URL with `spaceId`
   explained; per-workspace creation and DB sharing steps.

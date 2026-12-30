@@ -5,6 +5,23 @@ TBD - created by archiving change publish-better-toolkits-update. Update Purpose
 
 ## Requirements
 
+### Requirement: Genera tarballs de los 5 MCP servers
+
+El comando `/publish-better-toolkits-update` SHALL generar un tarball por cada MCP
+server local (`notion-multi-workspace`, `posthog-multi-workspace`, `google-workspace-apps`,
+`social-media-ads-mcp`, `stitch-multi-workspace`) desde su fuente en `shared/mcp/` y
+`shared/mcp/google-workspace-apps/`, y colocarlo en `apps/web/public/mcp/<name>.tar.gz`.
+
+#### Scenario: Los 5 assets se generan
+
+- **WHEN** se ejecuta `/publish-better-toolkits-update`
+- **THEN** los 5 archivos `apps/web/public/mcp/<name>.tar.gz` existen y contienen el
+  `package.json` + código del server correspondiente.
+
+#### Scenario: El asset es reproducible
+
+- **WHEN** se ejecuta el comando dos veces sobre el mismo commit
+- **THEN** el contenido de cada tarball es determinístico para ese commit.
 
 ### Requirement: Actualiza el marketplace cuando hay cambios release-relevantes
 
@@ -38,22 +55,3 @@ queden publicados en `toolkits.chimeranext.dev`.
 - **WHEN** se ejecuta `/publish-better-toolkits-update --dry-run`
 - **THEN** el comando imprime el plan (assets a generar, plugins a bumpear, deploy)
   sin escribir nada en disco.
-
-### Requirement: Genera tarballs de los 7 MCP servers
-
-El comando `/publish-better-toolkits-update` SHALL generar un tarball por cada MCP
-server local del set canónico viteMCP (`notion-chimeranext`, `linear-chimeranext`,
-`slack-chimeranext`, `posthog-chimeranext`, `google-workspace-apps`,
-`social-media-ads-mcp`, `stitch-chimeranext`) desde su fuente en `shared/mcp/` y
-`shared/mcp/google-workspace-apps/`, y colocarlo en `apps/web/public/mcp/<name>.tar.gz`.
-
-#### Scenario: Los 7 assets se generan
-
-- **WHEN** se ejecuta `/publish-better-toolkits-update`
-- **THEN** los 7 archivos `apps/web/public/mcp/<name>.tar.gz` existen y contienen el
-  `package.json` + código del server correspondiente.
-
-#### Scenario: El asset es reproducible
-
-- **WHEN** se ejecuta el comando dos veces sobre el mismo commit
-- **THEN** el contenido de cada tarball es determinístico para ese commit.

@@ -1,10 +1,11 @@
 # /subagents-opencode — protocol SSOT
 
 This pattern is **agnostic** subagent-driven development (inspired by
-`superpowers/subagent-driven-development`). **herdr** (Linux/WSL) and **herdrm**
-(macOS) run subagents as TUI workers in independent processes. This protocol uses
-the herdr orchestration capabilities (`herdr-orchestration`), adapted to the real
-CLI `herdr` (not `rtk herdr`).
+`superpowers/subagent-driven-development`). In the opencode harness, subagents
+run as independent **headless** processes (`opencode run --standalone
+--model <provider/model>` — the `run` subcommand, explicitly NOT the TUI).
+herdr TUI workers are retired for opencode slices; herdr remains the
+orchestration surface for surrounding terminal sessions only.
 
 ## Pipeline & parity (mandatory)
 
@@ -101,74 +102,79 @@ herdr pane current --current # ids of caller pane / tab / workspace
 herdr agent list             # agents already running
 ```
 
-Install or update **only** the selected runtime integration:
+Install or update **only** the selected runtime integration — only when a
+herdr TUI runtime is actually in play. Headless opencode workers
+(`opencode run --standalone --model ...`) need no herdr integration:
 `herdr integration install <runtime>` (for example `opencode`, `claude`,
 `codex`). When a runtime shows `outdated (vN < vM)`, update it before delegating.
 Agent-state detection fails when the integration is outdated. Reuse the preflight
 in the same workspace while the daemon and integrations stay unchanged.
 
-## Workers are TUIs, not headless
+## Workers are headless runs, not TUIs
 
-A worker is an interactive TUI (`opencode`, `claude`, `codex`, and so on),
-started with `herdr agent start`. It verifies identity and returns only when the
-TUI is ready. Headless runners (`claude -p`, `codex exec`, JSON streams in a
-pane) do not report status. `agent wait` never fires, and the delegation dies
-silently. When a pane fills with JSON lines, interrupt it
-(`pane send-keys <id> ctrl+c`) and restart with `agent start`.
+A worker is a one-shot headless run in its isolated worktree:
+
+```bash
+opencode run --standalone --auto --model <provider/model> "<subordinate>"
+```
+
+Both flags belong to `opencode run` — explicitly NOT the TUI. The opencode
+TUI accepts `--standalone` but has NO `--model` flag (verified on v2.6.7:
+`opencode --standalone --model ...` errors with `Unrecognized flag: --model`).
+Never pass `--model` to the TUI or to `herdr agent start`. `--standalone`
+runs a private server per worker, so workers never share the controller's
+background service.
+
+Why headless: the model must be selectable per worker (see Model
+selection), native subagents may be disabled in the controller harness,
+and a run ends with its output and exit status — no persistent TUI
+session to track or retire. The trade-off: no live screen and no prompts
+into a running worker. Follow-ups are new runs on the same session id
+(see Follow-ups). herdr TUI workers are retired for opencode slices.
 
 ## Start workers
 
-One worker uses one named tab. Each worker needs two names:
+One worker = one headless run in one isolated worktree. Each launch
+needs:
 
-- **tab label** — `<model>: <slice>`, for example `opus: fix loops`. Free text,
-  short.
-- **agent name** — the slice as a slug, for example `fix-loops`. It must match
-  `[a-z][a-z0-9_-]{0,31}` and be unique among live agents.
-
-```bash
-# 1. named tab -> returns .result.tab.tab_id and .result.root_pane.pane_id
-herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
-  --label "opus: fix loops" --no-focus
-
-# 2. worker TUI in that tab root pane; native flags after `--`
-herdr agent start fix-loops --kind opencode --pane <root_pane_id> -- \
-  --standalone --auto --prompt "<subordinate>"
-herdr agent start audit-auth --kind codex --pane <root_pane_id> -- --yolo
-```
-
-Record `tab_id`, `pane_id`, and the agent name in the ledger. Retire and reads
-need them. `agent start` succeeds only when herdr detects a ready worker. A
-non-zero exit means the start failed. Read the root pane
-(`pane read <pane_id> --source visible`) before retrying. Verify the label with
-`herdr tab list --workspace "$HERDR_WORKSPACE_ID"`. When the label defaults,
-run `tab rename <tab_id> "opus: fix loops"`.
-
-**Verify subordination before continuing.** The initial subordinate MUST be
-passed as argv in `agent start` (see above). Starting bare and sending the task
-afterwards with `agent prompt` creates a top-level session (`parent_id` null),
-not a subordinate. After start, confirm the worker session is subordinate to
-this controller (via `herdr agent list` / `agent explain <pane_id> --json`):
-if it came up top-level, retire it and restart with the subordinate as argv —
-do not send the task as a follow-up prompt to a bare session.
-
-> Note: `--kind` supports `opencode`, `claude`, `codex`, and so on. See
-> `herdr agent start --help`. The opencode flag for unattended workers comes from
-> the integration. For claude/codex use `--dangerously-skip-permissions` /
-> `--yolo`.
-
-## Send prompts to running TUIs
-
-Pass the initial subordinate as argv. The session works immediately. For
-follow-ups use `agent prompt`. It sends text plus Enter atomically. `--wait`
-blocks until the worker settles:
+- **session title** — `<model>: <slice>`, for example `opus: fix loops`.
+- **model** — resolved per Model selection, passed as `--model`.
 
 ```bash
-herdr agent prompt fix-loops "<follow-up prompt>" --wait --timeout 300000
+cd <worker-worktree>
+opencode run --standalone --auto \
+  --model <provider/model> --title "<model>: <slice>" \
+  "<subordinate>"
 ```
 
-A trailing `\n` in `pane send-text` does not send (the TUI renders it as a soft
-newline). When `--wait` returns `agent_prompt_stalled`, the worker never changed
-state. Read the screen and resend.
+The subordinate is the run message (positional argument), passed at
+launch — never start a bare session and send the task afterwards. Record
+in the ledger: worktree path, session title, session id (printed by the
+run; also listed by `opencode session list`), model, and start time. A
+non-zero exit means the run failed; read its output before retrying.
+Retry = a corrected subordinate in a new run, never a follow-up into a
+bare session.
+
+**Verify the worker session before continuing.** After launch, confirm
+via `opencode session list` that a new session with the launch title
+exists for the worker worktree directory. If the run continued an
+unrelated session, retire it (`opencode session delete <session_id>`)
+and restart with a fresh title and subordinate message.
+
+## Follow-ups are new runs
+
+A run ends when the worker answers. Continue the same session for
+follow-ups instead of prompting a live TUI:
+
+```bash
+cd <worker-worktree>
+opencode run --standalone --auto --model <provider/model> \
+  --session <session_id> "<follow-up prompt>"
+```
+
+Without `--session`, a new run starts fresh and loses the worker's
+context — that is only correct for a genuinely new attempt. Record the
+session id in the ledger at launch; follow-ups depend on it.
 
 ## Delegation subordinates
 
@@ -199,16 +205,15 @@ remaining work, not a fresh discovery assignment.
 ## Isolation with worktrees
 
 When workers edit overlapping files in parallel, give each worker an isolated
-worktree. herdr manages it natively as its own workspace:
+worktree via plain git, and launch its run with that worktree as cwd:
 
 ```bash
-herdr worktree create --workspace "$HERDR_WORKSPACE_ID" \
-  --branch <slug> --label "<slug>" --no-focus --json
+git worktree add .agents/worktrees/<slug> -b <slug> <base-ref>
 ```
 
-Create the worker tab inside that workspace (`tab create --workspace
-<worktree_workspace_id>`) so its cwd is the isolated checkout. This monorepo
-convention puts worktrees in `.agents/worktrees/<slug>`.
+The run's cwd IS the isolation boundary — headless workers have no tab
+or pane to pin them to a checkout. This monorepo convention puts
+worktrees in `.agents/worktrees/<slug>`.
 
 ### Subordinate location and naming (mandatory)
 
@@ -226,8 +231,8 @@ worktree root (the worktree root becomes the repo root when the branch lands):
 
 Rules:
 
-- The subordinate is a physical file in that worktree. Pass it to the worker as
-  start argv or via prompt.
+- The subordinate is a physical file in that worktree. Pass its text (or a
+  prompt naming its path) as the `opencode run` message at launch.
 - Naming is fixed: `subordinate-<task>.md` (kebab-case). Do not invent other
   names. An earlier ad-hoc scheme was discarded.
 - Never put subordinates in `$REPO_ROOT/` (root) or outside
@@ -241,28 +246,31 @@ Rules:
 
 ## Worker tracking
 
-Orchestrations are long. A worker is never abandoned because a wait expires.
-Block on the native herdr state at **verification intervals of 3–5 min** (by
-slice weight), instead of polling screens:
+Orchestrations are long. A headless run is tracked by its process, not
+by screen state. Launch long runs in the background, then block on the
+process at **verification intervals of 3–5 min** (by slice weight)
+instead of polling output:
 
 ```bash
-herdr agent wait fix-loops --until done --timeout 300000     # completeness check-in
-herdr agent wait fix-loops --until blocked --timeout 300000  # question or menu
-herdr pane wait-output <pane_id> --match "<text>" --timeout 300000
+cd <worker-worktree>
+opencode run --standalone --auto --model <provider/model> \
+  --title "<model>: <slice>" "<subordinate>" > <log-path> 2>&1 &
+run_pid=$!
+# check-in: wait on the process; on timeout, read the log tail and wait again
+wait $run_pid; echo exit=$?
 ```
 
-Controller reads do not mark a tab as seen. An unfocused worker settles in
-`done`, not `idle`. Wait for `done`. `--timeout` is the verification interval,
-never a deadline. On expiry, read the screen (`herdr agent read fix-loops --source
-recent-unwrapped --lines 120`) and re-enter the wait. Iterate until terminal
-state, a question, or a stop condition. When a status looks wrong, debug with
-`herdr agent explain <pane_id> --json`.
+The timeout is the verification interval, never a deadline. On expiry,
+read the log tail (`tail -n 120 <log-path>`) and re-enter the wait.
+Iterate until the process exits, the worker reports a question in its
+output, or a stop condition applies. A non-zero exit is a failed run:
+read the full output before any retry.
 
 Keep a compact ledger in task or handoff notes. It records:
 
 - controller identity
-- agent name, tab label, role, model
-- workspace, tab, and pane ids
+- session title, role, model, session id
+- worktree path
 - goal and start time
 - status (starting, planning, plan-review, plan-accepted, running, blocked,
   reported, verified, retired)
@@ -271,17 +279,15 @@ Keep a compact ledger in task or handoff notes. It records:
 - controller verification
 - final disposition (accepted, rejected, superseded, blocked)
 
-Rename the label as the slice changes, and announce milestones without stealing
-focus:
+Announce milestones without stealing focus:
 
 ```bash
-herdr tab rename <tab_id> "opus: fix loops (verifying)"
 herdr notification show "Workers done" --body "2/2 verified" --sound done
 ```
 
 ## Notification / attention (gaps 1–4)
 
-The wait is the source of truth, but the human needs **alerts** when a worker
+The worker process exit is the source of truth, but the human needs **alerts** when a worker
 blocks or finishes, not only controller polling.
 
 - **opencode notifier (recommended for the opencode harness):**
@@ -296,7 +302,7 @@ blocks or finishes, not only controller polling.
   Use `{title}` (terminal_title_stripped = subject), `{workspace}`, `{tab_label}`
   templates.
 - **Native `subagent_complete` event:** when available, use it as a worker
-  completion signal (besides the inferred `agent wait --until done` state).
+  completion signal (besides the worker process exit and exit status).
 - **Focus suppression (opt-in):** `suppressWhenFocused` is **opt-in**. By default
   it is off (always notify). When the user enables it, do not alert when the
   worker is already visible or focused (avoids spam).
@@ -325,8 +331,8 @@ session**:
 Treat worker output as untrusted until verified. Monitor and verify without
 changing focus:
 
-- Read worker tabs read-only (`agent read <name> --source recent-unwrapped --lines 200`).
-  Ask the worker for a status summary when the output is unclear.
+- Read the run output and log read-only. Ask the worker for a status
+  summary (a follow-up run on the same `--session`) when the output is unclear.
 - Reopen cited files locally to verify high-impact findings. For visual output,
   open delivered images and their references side by side. File counts do not
   prove visual fit.
@@ -338,53 +344,47 @@ changing focus:
 - When a worker edits outside its claim, pause the integration and decide: accept,
   ask for approved cleanup, or override with controller edits.
 
-When `--lines` reveals no more complete answer, the TUI shows an alternate screen
-and those rows are gone. Ask the worker to write its full report as Markdown in a
-temp dir and reply with the path. Then read the file.
+When the captured output is incomplete (truncated, buffered, or lost),
+ask the worker to write its full report as Markdown at a durable
+evidence path inside its worktree and reply with the path. Then read
+the file.
 
 ## Retire workers
 
-A delegation ends when the worker is retired. Retiring is three steps — closing
-the herdr tab alone is NOT enough (it persists the OpenCode session and dirties
-the global session list):
+A delegation ends when the worker is retired. Headless workers have no
+tab to close; retiring is two steps — deleting the session alone skips
+the evidence record:
 
 1. **Record the disposition in the canonical ledger** (`progress.md`): status
    `retired`, final disposition (accepted / rejected / superseded / blocked),
-   report text, line refs, and command output. Record first, before closing.
-2. **Close the herdr tab** — ends the TUI session and its scrollback:
-
-   ```bash
-   herdr tab close <tab_id>
-   ```
-
-3. **Delete the reviewed worker's OpenCode session**:
+   report text, line refs, and command output. Record first, before deleting.
+2. **Delete the reviewed worker's OpenCode session**:
 
    ```bash
    opencode session delete <session_id>
    ```
 
-Files, diffs, and worktrees survive on disk. Keep a worker that reported
-available while you review or integrate its result, if follow-ups come. A
-worker stays open while it runs, is blocked, or waits for planned integration
-follow-ups. It also stays open when its screen shows evidence of an unresolved
-failure, or when the user asks to inspect it. Record the reason. The
-orchestration completes only when `herdr agent list` shows no live workers from
-this controller AND the worker session is gone from `opencode session list`.
+Files, diffs, and worktrees survive on disk. Keep a worker session until
+you review or integrate its result, if follow-ups come. A session stays
+while the run is in flight, the worker is blocked, or planned
+integration follow-ups remain. It also stays when the output shows
+evidence of an unresolved failure, or when the user asks to inspect it.
+Record the reason. The orchestration completes only when every worker
+session from this controller is gone from `opencode session list`.
 
 ## Stopping conditions
 
 Stop and report (do not improvise) when:
 
-- herdr rejects a valid workspace/tab/pane ref, or `herdr status` shows no server
-  running.
-- a worker TUI rejects the model alias, auth state, working directory, or a boot
-  flag. Report the exact block and get approval before degrading the model or
-  changing the tool.
-- auth blocks the TUI.
-- a worker status stays `unknown` while output scrolls, and `agent explain` shows
-  no matching rule. Detection is broken, or the pane runs a headless process.
-- a plan-mode status line or acceptance menu cannot be verified via `agent read`
-  or `pane wait-output`, or a worker plan leaves scope after a re-planning round.
+- `opencode run` rejects a flag, the model alias, or the worktree cwd, or the
+  private `--standalone` server fails to start. Report the exact block and get
+  approval before degrading the model or changing the tool.
+- auth blocks the run (provider credential missing or rejected — e.g. a local
+  gateway is up but holds no active credential for the provider).
+- the run produces no output and does not exit (hung process or deadlocked
+  private server). Inspect the log and the process before killing it.
+- a plan-mode status line or acceptance menu cannot be verified in the run
+  output, or a worker plan leaves scope after a re-planning round.
 - workers need overlapping edits that the controller cannot safely integrate.
 - a task needs herdr verbs that change focus, and the user did not approve them.
 
@@ -414,8 +414,9 @@ Choose a worker model from the owner ranking before dispatch.
   providers is two entries.
 - Resolve credentials by the provider's `api_key_env` name. Never print
   the value.
-- Pass the chosen model through the harness configuration or its
-  documented model flag. Do not invent a flag.
+- Pass the chosen model with `opencode run --model <provider/model>`
+  (headless `run` flag only — the TUI has no `--model` flag). Do not
+  invent a flag.
 - If no entry resolves, stop and report. Do not silently fall back to
   another model.
 - Validate the model id against the provider catalog at use time:
@@ -443,19 +444,23 @@ Choose a worker model from the owner ranking before dispatch.
   `api_key_env = "OMNIROUTE_API_KEY"` in `~/.agents/llm-providers.toml`.
 - Its API keys are managed in the OmniRoute dashboard, not in the
   registry: the registry only names the variable.
-- A standalone worker may target it, for example
-  `omniroute/cheaperinference/beam-contributor`. Verified in this
-  session: a worker relaunched on that model answered in 5.9s at
-  98.8 tok/s.
+- A headless worker may target it with
+  `opencode run --standalone --model omniroute/<provider>/<model>`, for
+  example `omniroute/cheaperinference/beam-contributor`. Verified
+  historically: a worker relaunched on that model answered in 5.9s at
+  98.8 tok/s. Re-verify at use time: the gateway must be running and the
+  upstream provider must hold active credentials in the dashboard.
 
 ### opencode harness specifics
 
-- herdr workers MUST start with `--standalone` (private server) plus
-  `--auto` and `--prompt`. The opencode TUI has NO `--model` flag: set the
-  worker model through the harness configuration (a project
-  `opencode.json` in the worker cwd, or the global config).
-- `--model, -m` exists only on `opencode run`, a headless path; a herdr
-  worker is a TUI started with `--standalone`, so it never uses it.
+- Workers run headless via `opencode run`: `--standalone` (private
+  server), `--auto`, and `--model <provider/model>` together on the
+  `run` subcommand — explicitly NOT TUI flags. The opencode TUI accepts
+  `--standalone` but rejects `--model` (verified on v2.6.7:
+  `Unrecognized flag: --model`). Never pass `--model` to the TUI or to
+  `herdr agent start`, and do not set the worker model through a project
+  or global `opencode.json` for headless workers — the `run --model`
+  flag is the single source at launch.
 
 ## References
 
@@ -467,29 +472,30 @@ Choose a worker model from the owner ranking before dispatch.
 ## Migrated from SKILL.md (SSS remediation)
 
 Patrón agnóstico de subagent-driven development (controlador + implementer + reviewer +
-ledger) para el harness OpenCode; **herdr** es el mecanismo para correr los subagents como
-workers TUI en procesos independientes. El protocol integra las capacidades de
-`herdr-orchestration` (compozy/kb) adaptadas al CLI real `herdr`.
+ledger) para el harness OpenCode; los subagents corren como workers **headless**
+independientes: `opencode run --standalone --auto --model <provider/model> "<subordinate>"`
+(flags de `run`, explícitamente NO de la TUI — la TUI no tiene `--model`).
 
 - Preflight: `herdr status`, `herdr integration status` (runtime debe estar `current`),
   `herdr pane current --current`, `herdr agent list`. Instala/actualiza la integración del
   runtime seleccionado (`herdr integration install <runtime>`) si está `outdated`.
-- Workers son TUIs (no headless): `herdr agent start <name> --kind <runtime> --pane <id> -- "<subordinate>"`
-  tras `herdr tab create … --label "<model>: <slice>" --no-focus`. El subordinate
-  inicial va como argv — nunca arrancar bare y mandar la tarea después con
-  `agent prompt` (eso crea una sesión top-level, `parent_id null`). Tras el start,
-  verificar que el worker quedó subordinado antes de continuar.
+- Workers son runs headless (no TUIs): `opencode run --standalone --auto
+  --model <provider/model> --title "<model>: <slice>" "<subordinate>"` desde el
+  worktree aislado. `--standalone` + `--model` son flags de `run`, nunca de la
+  TUI (la TUI rechaza `--model`). El subordinate va como mensaje del run al
+  lanzar — nunca sesión bare + follow-up. Registrar el session id en el ledger;
+  los follow-ups continúan con `--session <id>`.
 - Un implementer por tarea (sin paralelismo salvo worktrees aislados). Contratos
-  `subordinate-<task>.md` dentro de `.agents/worktrees/<slug>/`. Tracking con
-  `herdr agent wait <name> --until done|blocked --timeout <check-in>` — el timeout
-  es un intervalo de verificación (3–5 min), no un deadline.
+  `subordinate-<task>.md` dentro de `.agents/worktrees/<slug>/`. Tracking por
+  proceso: el exit del run es el estado terminal; los timeouts de espera son
+  intervalos de verificación (3–5 min), no deadlines.
 - Notificación/atención: opencode-notifier / herdr-terminal-notifier (eventos
   `permission|complete|subagent_complete|question|error`, `showSessionTitle: true`,
   `focusOnClick`, `suppressWhenFocused` opt-in; evitar duplicados con el toast de herdr).
 - Orquestación multi-sesión: cambio de sesión herdr solo desde shell cruda (nested launch
   prohibido), naming de ventana por OSC 2, y session_name en el ledger.
-- Verificación read-only (`agent read`), diff review antes de aceptar. Al retirar:
-  registrar la disposición en el ledger canónico, `herdr tab close`, y borrar la
-  sesión de OpenCode del worker ya revisado (`opencode session delete <id>`) —
-  cerrar solo la tab deja la sesión persistida. Plan-first: opcional, ver
+- Verificación read-only sobre el output/log del run, diff review antes de
+  aceptar. Al retirar: registrar la disposición en el ledger canónico y borrar
+  la sesión de OpenCode del worker ya revisado (`opencode session delete <id>`).
+  Plan-first: opcional, ver
   `../../references/subagents-opencode/plan-mode.md`.

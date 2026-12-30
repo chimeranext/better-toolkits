@@ -5,7 +5,7 @@
 The repo-root `opencode.json` contains only `mcp.servers` with
 clone-relative commands (`shared/mcp/<folder>/server.js`). Inside the
 repo that file shadows the canonical global registration, which
-points at installed copies under `~/.local/share/better-toolkits/mcp`.
+points at installed copies under `~/.agents/mcp`.
 Every fresh worktree then fails all local MCP servers with
 `ERR_MODULE_NOT_FOUND` until someone installs or symlinks
 `node_modules` per folder. Consumers never needed the clone — the

@@ -6,7 +6,7 @@ Observed state (2026-12-15):
 
 - Consumers never need the clone: `canonicalServers()` in
   `shared/bootstrap/cli/lib/mcp.js` registers every local MCP with a
-  command under `~/.local/share/better-toolkits/mcp/<folder>/`
+  command under `~/.agents/mcp/<folder>/`
   (`mcpDest`), populated by the publish tarballs. The global OpenCode
   config on a set-up machine already carries these entries, and the
   servers start from any working directory.

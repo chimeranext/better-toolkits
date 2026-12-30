@@ -10,7 +10,7 @@ comandos shell con el `client_secret` interpolado en argv).
   `remote` opcional (nombre de sección en `rclone.conf`).
 - Nombre registrado canónico: `google-multi-workspace`. La carpeta
   fuente se mantiene `shared/mcp/google-workspace-apps/` (mismo patrón que
-  `linear-chimeranext` → `linear-multi-workspace`).
+  `linear-multi-workspace` → `linear-multi-workspace`).
 
 ## Resolución de remote (por llamada, nunca al arrancar)
 
