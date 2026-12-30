@@ -15,6 +15,7 @@ record (molde `shared/conventions-record`, `level: platform`,
 | [`secrets-runtime-baseline`](./secrets-runtime-baseline.md) | Secretos en runtime | CIS (secret scan); mapa de credenciales de agentes en `AGENTS.md` |
 | [`environments-promotion`](./environments-promotion.md) | Ambientes y promoción | REL, GGT, CIS (ver rutas en el record) |
 | [`local-cluster-baseline`](./local-cluster-baseline.md) | Clúster local (minikube) | TDM (pin/coverage), TCC (paridad local/CI); opciones: podman --rootless + containerd|cri-o (+runc) |
+| [`k8s-manifest-baseline`](./k8s-manifest-baseline.md) | Manifests K8s (Kustomize) | DSMS (dominio=ownership), TCC; base por componente + overlay por entorno; Minikube por defecto |
 
 Rutas completas del SSOT (relativas a la raíz del monorepo):
 
