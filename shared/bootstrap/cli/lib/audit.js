@@ -207,7 +207,7 @@ export function audit(opts = {}) {
   } else if (!se.envFileExists) {
     add(
       "shell env (slack secret)",
-      `rc files source ${envLabel} but file is missing — run setup-opencode-mcp-slack.sh`,
+      `rc files source ${envLabel} but file is missing — run setup-opencode-mcp-slack-multi-workspace.sh`,
       true,
     );
   } else if (!se.secretSet) {

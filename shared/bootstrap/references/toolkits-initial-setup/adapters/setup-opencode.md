@@ -250,7 +250,7 @@ Report a table:
    *existing* `~/.bashrc` / `~/.zshrc` (never creates rc files, never touches
    secret values). When `SLACK_MCP_CLIENT_SECRET` is still absent and stdin is
    a TTY, `setup` prompts for the value right there (GUI via zenity/kdialog,
-   else terminal no-echo) through `setup-opencode-mcp-slack.sh`, which persists
+   else terminal no-echo) through `setup-opencode-mcp-slack-multi-workspace.sh`, which persists
    it mode 0600 — the same script `/secret-input` users run manually.
    Non-interactive runs only print the manual next steps; `audit` flags an
    unsourced or unexported secret as `(!)`. The OAuth code exchange runs in
@@ -279,7 +279,7 @@ Report a table:
 
    - **A) Ya tengo mi Slack App configurada y tengo a mano el Client ID y el
      Client Secret.** → collect both (GUI form or terminal, no echo) and wire
-     `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack.sh`,
+     `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack-multi-workspace.sh`,
      then run §8–§10 to completion.
    - **B) Necesitamos configurar nuestro Slack App ID desde cero.** → walk
      §2–§7 of `opencode-mcp-config/protocol.md` first (create app, scopes,
