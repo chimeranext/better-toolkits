@@ -75,12 +75,6 @@ The toolkit SHALL provide a structured reference for quantitative inventory mana
 - **THEN** agent returns: demand forecasting methods, WMS vs ERP distinction, master production scheduling, and the APICS CSCP certification path
 
 # notion-content-ingestion Specification
-
-## Purpose
-
-Machine-readable ingestion of Notion self-study guide databases into local Markdown. Any startup with a Notion "Biblioteca de Guías" style database can use this to produce a local, versioned, agent-searchable content dump.
-
-## Requirements
 ### Requirement: Recursive Notion page tree crawl
 
 The crawler SHALL walk a Notion database page tree recursively, visiting every `child_page` and `child_database` node up to a configurable depth, and produce a sitemap YAML with the full tree.
