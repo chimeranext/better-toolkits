@@ -49,7 +49,7 @@ toolkits/revenue-growth-toolkit/
 
 - Container: PostHog hobby deploy (OCI image) via Podman.
 - Local instance URL + MCP (`mcp.posthog.com` or local endpoint).
-- Register in `opencode.json` as a server (like `notion-chimeranext`).
+- Register in `opencode.json` as a server (like `notion-multi-workspace`).
 
 ## D5 — Marketplace
 

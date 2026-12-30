@@ -27,7 +27,7 @@ with documented rotation) for private automation; share each page/database with 
 (DB `••• → Connections → Add connections`). Tokens live in
 `~/.config/notion/credentials.toml`, one alias per workspace plus
 `default`. Full method/expiry decision and sources:
-`shared/mcp/notion-chimeranext/README.md` (Método de autenticación
+`shared/mcp/notion-multi-workspace/README.md` (Método de autenticación
 y vencimiento) and the credential SSOT in
 `shared/bootstrap/agents/better.md`.
 

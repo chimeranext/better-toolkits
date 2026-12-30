@@ -33,7 +33,9 @@ WEAK_ES = (
 
 AC_HEADING = re.compile(r"(?im)^[ \t]*###[ \t]*Acceptance[ \t]+Criteria\b")
 NEXT_HEADING = re.compile(r"(?m)^[ \t]*#{1,3}[ \t]+")
-BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?(.+)$")
+BULLET = re.compile(
+    r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:AC-\d{2,}[ \t]+)?(?:\[[ xX]\][ \t]+)?(.+)$"
+)
 FR_LINE = re.compile(
     r"(?im)^[ \t]*(?:\*\*)?"
     r"(?:FR|NFR|REQ|EI|QS|CLI|SRV|TUR|SUC|DIS|RES|EJE|EXC|CMP|CAN|NOT|INT|REP)"
@@ -298,8 +300,8 @@ def selftest() -> None:
     assert cont["valid"] and cont["pattern"] == "continue", cont
     md = (
         "### Acceptance Criteria\n"
-        "- [ ] When mute is selected, the laptop shall suppress all audio output.\n"
-        "- [ ] unit tests pass\n"
+        "- AC-01 [ ] When mute is selected, the laptop shall suppress all audio output.\n"
+        "- AC-02 [ ] unit tests pass. Then the suite exits 0.\n"
         "### Context Files\n"
         "- a.ts\n"
     )

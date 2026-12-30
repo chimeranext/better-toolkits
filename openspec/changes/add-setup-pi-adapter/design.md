@@ -20,6 +20,15 @@ verified on 2026-12-15 gives these facts:
 - Pi has no Claude Code `hooks.json`. Extensions can handle `tool_call` and `tool_result`
   events (`mcp.md` permissions section, `extensions.md` references).
 - `pi install` supports npm, git, and local Pi packages (`packages.md`).
+- `/login` stores credentials in `~/.pi/agent/auth.json`. API keys can also come from
+  environment variables (`providers.md`, `configuration.md`). `auth.json` contains secrets
+  and must be kept private.
+- `enabledModels` in `settings.json` defaults to all available models and controls
+  startup selection and model cycling (`settings.md`). A restricted list limits cycling
+  to the listed models.
+- Custom providers are declared in `~/.pi/agent/models.json` with `baseUrl`, `api`, and
+  model entries (`models.md`, `models-configuration.md`). Pi does not auto-discover
+  models for custom providers.
 
 `abhinand5/pi-setup` is a community backup/restore setup for the live `~/.pi/agent` tree.
 Its README names runtime state that must not be committed: `auth.json`, `sessions/`,
@@ -32,17 +41,20 @@ reference and copies no code or scripts.
 
 - Add a Pi adapter that follows the existing adapter style: preflight, configuration,
   MCP registration, skills, hooks, verification.
-- Keep every host write behind HITL approval and keep verification read-only.
+- Provide a deterministic setup script that derives Pi config from local SSOT:
+  `~/.agents/llm-providers.toml` -> `~/.pi/agent/settings.json` and
+  `~/.pi/agent/models.json`, and `~/.agents/secrets.env` -> `~/.pi/agent/auth.json`.
+- Keep model identity at 3 values (inference provider, model creator or namespace,
+  model id) so cycling crosses providers.
+- Never print secret values. Fail closed on missing input. Enforce `auth.json` mode 0600.
 - Use the canonical MCP server set as SSOT instead of a separate list.
-- Reference environment variable names only and use `~/.agents/llm-providers.toml` as a
-  non-secret provider map when it exists.
 
 **Non-goals:**
 
-- Installing Pi, editing host files, or cloning `pi-setup`.
+- Installing Pi or cloning `pi-setup`.
 - Porting Claude hooks to Pi extensions.
 - Publishing better-toolkits as a Pi package or marketplace.
-- Changing existing adapters or shared runtime scripts.
+- Changing existing adapters or unrelated shared runtime scripts.
 
 ## Decisions
 
@@ -79,16 +91,32 @@ Pi has no shell hook file. The adapter documents that extensions can handle tool
 but v1 does not install extensions or port Claude hooks. This prevents hidden writes to
 `~/.pi/agent/extensions/` and third-party package installs outside the workspace.
 
-### D5: Protected runtime paths
+### D5: Protected runtime paths and secret handling
 
-The adapter lists `auth.json`, `mcp-auth.json`, `sessions/`, `npm/`, `git/`,
-`local-models.json`, and MCP log files as paths that must not be edited, printed, or
-committed. Verification uses `pi --version`, `pi mcp list --json`, `pi list`, directory
-listings, and in-session read-only commands (`/mcp`, `/skill:<name>`).
+`auth.json` is a secret credential file per official Pi docs (`providers.md`,
+`configuration.md`). The setup script MAY write `~/.pi/agent/auth.json` only as a
+deterministic derivation from `~/.agents/secrets.env` (mode `0600`), and MUST set
+`auth.json` mode `0600` and MUST NOT print secret values. The adapter/script MUST NOT
+print or commit `auth.json`, `mcp-auth.json`, or secrets.
+
+The script writes one `auth.json` entry per SSOT provider whose `api_key_env`
+resolves, not only the default provider. It rebuilds `models.json` deterministically:
+each provider with a `base_url` and at least one `models.ranking` model gets a
+`baseUrl`, `api`, and ranked model ids entry. Built-in providers without a `base_url`
+and providers without a ranking model get no entry. The script removes
+`enabledModels` from `settings.json` so Ctrl+P cycling spans every authenticated
+provider (`settings.md` default is all available models).
+
+The adapter still protects runtime state: `sessions/`, `npm/`, `git/`,
+`local-models.json`, and MCP log files must not be edited, printed, or committed.
+Verification uses `pi --version`, `pi mcp list --json`, `pi list`, directory listings,
+and in-session read-only commands (`/mcp`, `/skill:<name>`).
 
 ## Files touched
 
-- `shared/bootstrap/references/toolkits-initial-setup/adapters/setup-pi.md` (new)
+- `shared/bootstrap/references/toolkits-initial-setup/adapters/setup-pi.md`
+- `shared/bootstrap/scripts/setup-pi.sh` (new)
+- `shared/bootstrap/scripts/setup-pi.ps1` (new wrapper)
 - `shared/bootstrap/references/toolkits-initial-setup/protocol.md` (adapter index table,
   harness tables, prose count)
 - `openspec/changes/add-setup-pi-adapter/**` (proposal, design, tasks, spec delta,

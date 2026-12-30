@@ -18,7 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **subagents-opencode workers are headless runs, not TUIs:** the protocol now
+  prescribes `opencode run --standalone --auto --model <provider/model>
+  "<subordinate>"` (both flags belong to `run`, explicitly NOT the TUI — the
+  TUI rejects `--model`, verified on opencode v2.6.7). Launch, follow-ups
+  (`--session`), tracking by process exit, and retire (ledger + session
+  delete, no tab) rewritten accordingly; herdr TUI workers retired for
+  opencode slices.
+
 ### Added
+- **BIB AC ids:** Acceptance Criteria use `- AC-01 [ ]` (bullet, two-digit id, checkbox) for Linear readability. `detect.py` enforces unique ids. Generic QA handoff: `shared/references/engineering-standards/qa-handoff.md` with optional `qaHandoff` config.
 - **Pandoc export (neutral):** `shared/references/pandoc-export/better.tex` + `block-id.lua` + `resolve-template.sh` / `seed-cache.sh` — vault brand `_templates/export/*.tex` first; `better.tex` + `~/.config/better-toolkits/pandoc-export/` as fallback/seed.
 - **BDD lint:** `shared/references/bdd/scripts/bdd-lint.py` for Given/When/Then (Dado/Cuando/Entonces).
 - **29148 output path:** default `projects/<slug>/requirements/`; fallback under `Documentos/*`; documents only (no tracker issues).

@@ -1,6 +1,6 @@
 {
   "name": "software-frameworks-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Programming-framework toolkit: how to build and deploy on Node (API and serverless), React Native, .NET (API and MAUI frontend), and Webflow, against the language convention records ([COD] typescript/csharp) and the infrastructure baselines ([INF]). Frameworks here are programming stacks, never cloud providers: aws-*/azure-*/google-* skills belong exclusively to well-architected-frameworks-toolkit.",
   "author": {
     "name": "Luis Andres Pena Castillo",

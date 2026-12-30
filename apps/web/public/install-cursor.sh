@@ -6,19 +6,19 @@
 # - No dependency on a developer clone under Documents/GitHub.
 # - Custom MCPs: SSOT is shared/mcp in the monorepo; published as
 #   https://toolkits.chimeranext.dev/mcp/<name>.tar.gz (same assets as OpenCode).
-#   Installed under ~/.local/share/better-toolkits/mcp and registered in
+#   Installed under ~/.agents/mcp and registered in
 #   ~/.cursor/mcp.json — not from agent marketplace cache (that index does not
 #   materialize shared/mcp on disk).
-# - Optional shallow clone under ~/.local/share/better-toolkits/src for hooks +
+# - Optional shallow clone under ~/.agents/src for hooks +
 #   /refresh (BETTER_TOOLKITS_ROOT override supported).
 set -euo pipefail
 
 MARKETPLACE_URL="https://github.com/chimeranext/better-toolkits"
-SHARE_ROOT="${HOME}/.local/share/better-toolkits"
+SHARE_ROOT="${HOME}/.agents"
 CLONE_DIR="${BETTER_TOOLKITS_ROOT:-${SHARE_ROOT}/src}"
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${SHARE_ROOT}/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
+MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps devtools-e2e-browser"
 CURSOR_HOOKS_DIR="${HOME}/.cursor/hooks"
 CURSOR_HOOKS_JSON="${HOME}/.cursor/hooks.json"
 CURSOR_MCP_JSON="${HOME}/.cursor/mcp.json"
@@ -212,22 +212,22 @@ def upsert(name, entry):
 actions = []
 actions.append(upsert("notion-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/notion-chimeranext/server.js"],
+    "args": [f"{dest}/notion-multi-workspace/server.js"],
     "env": {"NOTION_API_KEY": "${env:NOTION_API_KEY}"},
 }))
 actions.append(upsert("linear-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/linear-chimeranext/server.js"],
+    "args": [f"{dest}/linear-multi-workspace/server.js"],
     "env": {"LINEAR_API_KEY": "${env:LINEAR_API_KEY}"},
 }))
 actions.append(upsert("slack-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/slack-chimeranext/server.js"],
+    "args": [f"{dest}/slack-multi-workspace/server.js"],
     "env": {"SLACK_BOT_TOKEN": "${env:SLACK_BOT_TOKEN}"},
 }))
 actions.append(upsert("posthog-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/posthog-chimeranext/server.js"],
+    "args": [f"{dest}/posthog-multi-workspace/server.js"],
     "env": {
         "POSTHOG_HOST": "${env:POSTHOG_HOST}",
         "POSTHOG_PERSONAL_API_KEY": "${env:POSTHOG_PERSONAL_API_KEY}",
@@ -240,7 +240,7 @@ actions.append(upsert("ads-multi-workspace", {
 }))
 actions.append(upsert("stitch-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/stitch-chimeranext/server.js"],
+    "args": [f"{dest}/stitch-multi-workspace/server.js"],
     "env": {
         "STITCH_GCP_PROJECT": "${env:STITCH_GCP_PROJECT}",
         "STITCH_PROJECT_ID": "${env:STITCH_PROJECT_ID}",

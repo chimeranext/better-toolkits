@@ -1,6 +1,6 @@
 {
   "name": "pricing-strategies-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pricing strategies that price the feature or outcome, not the seat \u2014 9 flat skills: anchor pricing on cost/value/competition, price by outcome/feature (core decision), channel fee stacks and market-data APIs (market inputs), pricing psychology, subscription health (Paddle/ProfitWell definitions), annual review-and-raise, cross-border pricing (operations). Extends pricing-strategist; does not replace it.",
   "author": {
     "name": "Luis Andres Pena Castillo",

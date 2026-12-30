@@ -1,6 +1,6 @@
 {
   "name": "foodtech-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Food production copilot toolkit (referential only, never autonomous execution): hydroponics nutrient management, phytopathology diagnosis support, fertilizer blend formulation support, horticultural lighting design, and greenhouse laboratory operation checklists. Every protocol separates bot preparation (checklists, calculations, drafts) from acts that require a named human professional in planta, and closes with professional sign-off.",
   "author": {
     "name": "Luis Andres Pena Castillo",

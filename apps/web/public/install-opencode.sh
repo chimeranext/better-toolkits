@@ -66,7 +66,8 @@ fi
 # 4. Credential skeletons: create empty credential files (comments only, no
 # values) when absent, mode 0600. Existing files are never overwritten and
 # this step never writes a secret value; fill your own tokens in your own
-# terminal (see the per-service paths in the Better agent profile). Also
+# terminal (see the per-service paths in the Better agent profile). Per-service
+# TOML templates are provisioned in section 9. Also
 # source secrets.env from existing shell rc files, mirroring the CLI setup
 # shell-env step; rc files are never created here.
 SECRETS_ENV="${HOME}/.agents/secrets.env"
@@ -83,13 +84,6 @@ create_credential_skeleton() {
 	fi
 }
 create_credential_skeleton "${SECRETS_ENV}" "Shell env for OpenCode MCP {env:} secrets. One KEY=value per line."
-create_credential_skeleton "${HOME}/.config/linear/credentials.toml" "Linear multi-workspace. One alias per workspace, plus default."
-create_credential_skeleton "${HOME}/.config/slack/tokens.toml" "Slack multi-workspace. One alias per workspace, plus default."
-create_credential_skeleton "${HOME}/.config/notion/credentials.toml" "Notion multi-workspace. One alias per workspace, plus default."
-create_credential_skeleton "${HOME}/.config/posthog/credentials.toml" "PostHog multi-workspace. Alias, alias_host and alias_project_id per workspace."
-create_credential_skeleton "${HOME}/.config/stitch/credentials.toml" "Stitch multi-workspace. Alias GCP project and project id per workspace. Tokens are minted per call."
-create_credential_skeleton "${HOME}/.config/ads/credentials.toml" "Ads multi-network. One startup bundle per alias. Per-call credentials win over this file."
-create_credential_skeleton "${HOME}/.config/google-workspace/remotes.toml" "Google Drive alias map only. Secrets stay in the rclone config, never here."
 SECRETS_LINE="[ -f \"${SECRETS_ENV}\" ] && source \"${SECRETS_ENV}\""
 for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
 	if [ -f "${rc}" ]; then
@@ -129,8 +123,8 @@ fi
 # has no published site tarball yet, so the loop installs it from the shared
 # source tree (local clone or sparse fetch) instead of the site asset.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
-MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps devtools-e2e-browser"
+MCP_DEST="${HOME}/.agents/mcp"
+MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps devtools-e2e-browser a2a-bridge"
 
 mkdir -p "${MCP_DEST}"
 
@@ -179,7 +173,13 @@ for server in ${MCP_SERVERS}; do
 		tar -xzf "${dest}/server.tar.gz" -C "${dest}"
 		rm -f "${dest}/server.tar.gz"
 		if [ -f "${dest}/package.json" ]; then
-			( cd "${dest}" && npm ci --no-audit --no-fund --silent )
+			if command -v pnpm >/dev/null 2>&1; then
+				( cd "${dest}" && pnpm install --frozen-lockfile --silent )
+			elif command -v npm >/dev/null 2>&1; then
+				( cd "${dest}" && npm install --no-audit --no-fund --silent )
+			else
+				echo "[opencode] WARN: no package manager found for ${server}"
+			fi
 		fi
 		echo "[opencode] MCP ${server} installed at ${dest}"
 	else
@@ -237,23 +237,23 @@ with open(path, encoding="utf-8") as fh:
     doc = json.load(fh)
 servers = doc.setdefault("mcp", {}).setdefault("servers", {})
 servers.setdefault("notion-multi-workspace", {
-    "type": "local", "pool": True,
-    "command": ["node", dest + "/notion-chimeranext/server.js"],
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/notion-multi-workspace/server.js"],
     "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
 })
 servers.setdefault("linear-multi-workspace", {
-    "type": "local", "pool": True,
-    "command": ["node", dest + "/linear-chimeranext/server.js"],
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/linear-multi-workspace/server.js"],
     "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
 })
 servers.setdefault("slack-multi-workspace", {
-    "type": "local", "pool": True,
-    "command": ["node", dest + "/slack-chimeranext/server.js"],
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/slack-multi-workspace/server.js"],
     "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
 })
 servers.setdefault("posthog-multi-workspace", {
-    "type": "local", "pool": True,
-    "command": ["node", dest + "/posthog-chimeranext/server.js"],
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/posthog-multi-workspace/server.js"],
     "environment": {
         "POSTHOG_HOST": "{env:POSTHOG_HOST}",
         "POSTHOG_PERSONAL_API_KEY": "{env:POSTHOG_PERSONAL_API_KEY}",
@@ -265,8 +265,8 @@ servers.setdefault("ads-multi-workspace", {
     "command": ["npx", "-y", "tsx", dest + "/social-media-ads-mcp/src/server.ts"],
 })
 servers.setdefault("stitch-multi-workspace", {
-    "type": "local", "pool": True,
-    "command": ["node", dest + "/stitch-chimeranext/server.js"],
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/stitch-multi-workspace/server.js"],
     "environment": {
         "STITCH_GCP_PROJECT": "{env:STITCH_GCP_PROJECT}",
         "STITCH_PROJECT_ID": "{env:STITCH_PROJECT_ID}",
@@ -311,11 +311,90 @@ providers.setdefault("omniroute", {
         "cheaperinference/nemotron-3.5-lightning-free": {"name": "CI Nemotron Lightning via OmniRoute (free)"}
     }
 })
+servers.setdefault("a2a-bridge", {
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/a2a-bridge/server.js"],
+})
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
 PY
-	echo "[opencode] 7 MCP servers registered in ${CONFIG}"
+	echo "[opencode] MCP servers registered in ${CONFIG}"
 fi
+
+# 8. Provision a2a-bridge config template (non-secret; never overwrites).
+A2A_BRIDGE_CONFIG="${HOME}/.agents/a2a-bridge.toml"
+mkdir -p "${HOME}/.agents"
+if [ ! -f "${A2A_BRIDGE_CONFIG}" ]; then
+	cat > "${A2A_BRIDGE_CONFIG}" <<'A2ATOML'
+# a2a-bridge config (non-secret). Secrets stay in ~/.agents/secrets.env.
+# Peer A2A base URL (the other machine).
+peer_url = "http://127.0.0.1:8001"
+# Non-secret header format. {token} is replaced at runtime with the value
+# read from secrets.env key %HOSTNAME%_MCP_A2A_WAKE_TOKEN.
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+A2ATOML
+	echo "[opencode] a2a-bridge config template written to ${A2A_BRIDGE_CONFIG}"
+else
+	echo "[opencode] a2a-bridge config exists at ${A2A_BRIDGE_CONFIG} (not overwritten)"
+fi
+
+# 9. Provision non-secret SCS config templates (no secrets written).
+provision_scs_config() {
+	local name="$1" dir="$2" file="$3" content="$4"
+	mkdir -p "${dir}"
+	if [ ! -f "${file}" ]; then
+		printf '%s\n' "${content}" > "${file}"
+		chmod 600 "${file}"
+		echo "[opencode] created ${name} config template: ${file}"
+	else
+		echo "[opencode] ${name} config exists: ${file}"
+	fi
+}
+provision_scs_config "linear-multi-workspace" "${HOME}/.config/linear" "${HOME}/.config/linear/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+LINEAR_WORKSPACE01 = "myworkspace"'
+provision_scs_config "notion-multi-workspace" "${HOME}/.config/notion" "${HOME}/.config/notion/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+NOTION_WORKSPACE01 = "myworkspace"'
+provision_scs_config "slack-multi-workspace" "${HOME}/.config/slack" "${HOME}/.config/slack/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+SLACK_WORKSPACE01 = "myworkspace"'
+provision_scs_config "posthog-multi-workspace" "${HOME}/.config/posthog" "${HOME}/.config/posthog/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer + non-secret host/project. secrets.env: secret only.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+POSTHOG_WORKSPACE01 = "myworkspace"
+myworkspace_host = "http://localhost:8000"
+myworkspace_project_id = "1"'
+provision_scs_config "stitch-multi-workspace" "${HOME}/.config/stitch" "${HOME}/.config/stitch/credentials.toml" '# Non-secret config only (SCS). Stitch mints access token via gcloud per call.
+# TOML: slot -> alias pointer + non-secret project config.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+STITCH_WORKSPACE01 = "myworkspace"
+myworkspace_gcp_project = "123456789012"
+myworkspace_project_id = "stitch-project-id"'
+provision_scs_config "ads-multi-workspace" "${HOME}/.config/ads" "${HOME}/.config/ads/credentials.toml" '# Non-secret config only (SCS). Secrets live in ~/.agents/secrets.env.
+# TOML: slot -> alias pointer. secrets.env: secret keyed by macro slot.
+secrets_env = "~/.agents/secrets.env"
+default = "myworkspace"
+
+ADS_WORKSPACE01 = "myworkspace"'
+provision_scs_config "google-multi-workspace" "${HOME}/.config/google-workspace" "${HOME}/.config/google-workspace/remotes.toml" '# Non-secret config only. Maps alias -> rclone remote name.
+# Secrets stay in rclone.conf; Gmail tokens stay in gmail-tokens/<account>.json.
+default = "personal"
+personal = "gdrive-personal"'
 
 echo "[opencode] done. Restart OpenCode to load the catalog, the better agent profile, and MCP servers."

@@ -11,6 +11,10 @@
         "failClosed": true
       },
       {
+        "command": "bash .cursor/hooks/deny-delete-main-dev-before-shell.sh",
+        "failClosed": true
+      },
+      {
         "command": "bash .cursor/hooks/prds-before-shell.sh"
       },
       {
