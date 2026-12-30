@@ -19,20 +19,20 @@
 3. **Derive, never store pre-built secret-bearing structures.** When a
    runtime value combines a secret with a non-secret shape (for example an
    auth header), the code MUST derive it at runtime from:
-   - the secret value (read from secrets store / process env), and
+   - the secret value (read from secrets store or process env),
    - the non-secret format (read from config).
    It MUST NOT read or store a pre-built JSON/object of headers/credentials
    from `.env` or from a secret-named env var.
 4. **No secret-indirection parameters.** Config MUST NOT contain a parameter
-   that points to "an env var whose value is a pre-built secret blob"
-   (for example `auth_headers_env = "SOME_VAR"` where the var holds a JSON
-   header object). Config may define non-secret format; code reads the
-   secret value by a fixed, agreed key.
+   that points to an env var with a pre-built secret blob. Example:
+   `auth_headers_env = "SOME_VAR"` where the var holds a JSON header
+   object. Config may define non-secret format. Code reads the secret
+   value by a fixed, agreed key.
 5. **No literal secrets in config files.** TOML/YAML/JSON config files MUST
    NOT contain literal secret values. They may contain non-secret field
-   names, templates, and references to the *name* of the fixed secret key
-   only when that name is itself part of the documented contract (never the
-   secret value).
+   names and templates. They may reference the *name* of the fixed secret
+   key only when that name is part of the documented contract. They must
+   not contain the secret value.
 
 ## DAH — Derived Auth Headers (Strategy pattern)
 
@@ -45,8 +45,8 @@ Concrete application for auth:
   - `auth_header_value_template = "{token}"` (or `"Bearer {token}"`)
 - **Runtime:** `header = { [auth_header_name]: template.replace("{token}", token) }`
 - **Forbidden:** storing `{"X-A2A-Wake-Token":"..."}` (pre-built header JSON)
-  in `.env`; reading pre-built header JSON from env; `auth_headers_env`
-  indirection to a secret blob.
+  in `.env`. Reading pre-built header JSON from env is also forbidden.
+  `auth_headers_env` indirection to a secret blob is also forbidden.
 
 ## MCP multi-workspace credential slot model (default)
 
@@ -74,10 +74,10 @@ This is the DEFAULT contract for multi-workspace MCP credential resolution.
   3. Find slot key in TOML where value == alias (slot -> alias).
   4. Build secret key: `keyTemplate.replace("{SLOT}", slot)` (literal macro key).
   5. Read secret value from `secrets.env` at `secrets_env` path.
-- **Forbidden:** literal secret values in TOML; storing alias->slot or
-  slot->alias mapping in `secrets.env`; assuming `~/.agents/secrets.env`
-  path without a TOML `secrets_env` pointer (env override
-  `AGENTS_SECRETS_ENV_FILE` is allowed).
+- **Forbidden:** literal secret values in TOML. Storing alias->slot or
+  slot->alias mapping in `secrets.env` is also forbidden. Assuming
+  `~/.agents/secrets.env` path without a TOML `secrets_env` pointer is also
+  forbidden. An env override `AGENTS_SECRETS_ENV_FILE` is allowed.
 - **Legacy env override:** a direct provider env var (e.g. `LINEAR_API_KEY`)
   MAY be accepted only when no explicit workspace is requested.
 
@@ -86,16 +86,16 @@ This is the DEFAULT contract for multi-workspace MCP credential resolution.
 - A pre-built secret blob in `.env` couples format and secret, makes
   rotation/error-prone parsing likely, and leaks structure into the secret
   store.
-- Non-secret config is reviewable and templateable; secrets are not.
+- Non-secret config is reviewable and templateable. Secrets are not.
 - Derivation keeps one source of truth per concern (shape in config, value
   in secrets).
 
 ## Application
 
-- **Agents/scripts:** never write secrets into TOML/YAML/JSON; never write
+- **Agents/scripts:** never write secrets into TOML/YAML/JSON. Never write
   non-secrets into `.env`/`secrets.env`.
 - **Installers:** provision a non-secret config template (example) when
-  missing; never overwrite an existing config; never write secret values.
+  missing. Never overwrite an existing config. Never write secret values.
 - **Reviews:** reject PRs that place header JSON / non-secret settings in
   `.env`, or secret values in config files.
 
