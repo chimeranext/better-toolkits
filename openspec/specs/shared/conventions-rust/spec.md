@@ -1,7 +1,6 @@
 # Shared / Conventions Rust Specification
 
 ## Purpose
-
 Segundo ejemplar: `language/rust` + hijo `frameworks/embedded-hal`. Cubre compilador+lint+UB+linker embedded y toolchain calificada, con el incidente book-vs-bus-sharing como regla de peso de fuentes.
 
 ## Requirements
@@ -13,7 +12,6 @@ El sistema SHALL proveer `language/rust/README.md` con SOURCES: rustc error inde
 
 - **WHEN** se auditan los gates
 - **THEN** `fmt` está declarado (el flavor rust de MegaLinter trae solo clippy)
-
 ### Requirement: Hijo frameworks/embedded-hal con pin por mecanismo
 
 El sistema SHALL proveer `frameworks/embedded-hal.md` con SOURCES Context7 `/websites/rs_embedded-hal-bus`, `/rust-embedded/embedded-hal`, `/rust-embedded/linux-embedded-hal` (load-bearing) y `/rust-embedded/book` como `context` para bus-sharing; hereda gates del padre.

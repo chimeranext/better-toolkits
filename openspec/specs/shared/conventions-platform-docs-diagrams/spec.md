@@ -1,7 +1,6 @@
 # Shared / Conventions Platform Docs Diagrams Specification
 
 ## Purpose
-
 Records platform para Markdown y Mermaid compatible con el renderizador de GitHub.
 
 ## Requirements
@@ -14,7 +13,6 @@ RULES mínimas para documentación en repos (encabezados, tablas, enlaces relati
 
 - **WHEN** un protocolo referencia convenciones
 - **THEN** usa ruta relativa bajo `shared/references/conventions/` sin URL de producto
-
 ### Requirement: Record platform/diagrams/mermaid-github
 
 El sistema SHALL proveer `platform/diagrams/mermaid-github.md` con RULES que
