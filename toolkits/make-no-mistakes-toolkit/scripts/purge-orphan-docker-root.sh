@@ -51,25 +51,6 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# ── Early elevation for --apply ──────────────────────────────────────────────
-# Apply needs root to read the target and verify it has no open files. Re-exec
-# elevated BEFORE any check so the whole plan runs with sufficient privilege,
-# rather than checking unprivileged and refusing later. Dry runs stay
-# unprivileged (they only read what the user can read). ORIG_ARGS is preserved
-# (the parse loop above consumed $@ via shift).
-if [ "$APPLY" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
-    PK=""
-    if PK="$(command -v pkexec)" && [ -n "$PK" ]; then
-        exec pkexec env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
-    fi
-    SUDO=""
-    if SUDO="$(command -v sudo)" && [ -n "$SUDO" ]; then
-        exec sudo env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
-    fi
-    printf 'ERROR: --apply needs root and neither pkexec nor sudo is available.\n' >&2
-    exit 1
-fi
-
 # Resolve tools by capturing stdout into a variable (never discarding a stream).
 have_docker=0
 docker_bin=""
@@ -162,7 +143,7 @@ if [ -e "$TARGET" ]; then
         # The target is root-owned; measure through pkexec so the dry-run plan
         # shows the real size instead of a permission-denied placeholder.
         if pkexec_bin="$(command -v pkexec)" && [ -n "$pkexec_bin" ]; then
-            size="$("$pkexec_bin" du -sh "$TARGET" | awk '{print $1}')"
+            size="$("$pkexec_bin" du -sh "$TARGET" | awk '{print $1}')" || true
         fi
     fi
     echo "Size (apparent): ${size:-requires root to measure (pkexec unavailable/denied)}"
@@ -176,6 +157,26 @@ echo
 if [ "$plan_reachable" -ne 1 ]; then
     echo "RESULT: REFUSING to purge."
     for r in "${plan_reasons[@]}"; do echo "  - $r"; done
+    exit 1
+fi
+
+# ── Elevation for --apply (after guards) ─────────────────────────────────────
+# Guards above run unprivileged first, so unsafe or absent targets are refused
+# with their reason and no privilege prompt. A reachable --apply re-execs
+# elevated so the open-file check and the deletion run with sufficient
+# privilege. Dry runs stay unprivileged. ORIG_ARGS is preserved (the parse
+# loop above consumed $@ via shift); INVOKER_PODMAN_STORE passes through so
+# the root context still checks the invoking user's rootless store.
+if [ "$APPLY" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
+    PK=""
+    if PK="$(command -v pkexec)" && [ -n "$PK" ]; then
+        exec pkexec env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
+    fi
+    SUDO=""
+    if SUDO="$(command -v sudo)" && [ -n "$SUDO" ]; then
+        exec sudo env INVOKER_PODMAN_STORE="$INVOKER_PODMAN_STORE" "$0" "${ORIG_ARGS[@]}"
+    fi
+    printf 'ERROR: --apply needs root and neither pkexec nor sudo is available.\n' >&2
     exit 1
 fi
 
