@@ -17,7 +17,8 @@ python3 "$ROOT/shared/hooks/bilingual/detect.py" --body "<issue description>"
 The detector fails (exit 2) when the body is missing the Bilingual markers
 (`## 👤 HUMAN LAYER`, `## 🤖 AGENT LAYER`, `### Acceptance Criteria`, `### Context Files`),
 is empty, is a 1-liner, or is pure stubs ("TBD", "N/A everywhere"). It also
-enforces marker order (HUMAN before AGENT; AC + Context Files inside AGENT).
+enforces marker order (HUMAN before AGENT; AC + Context Files inside AGENT)
+and the AC line shape `- AC-01 [ ]` (bullet, two-digit id, checkbox).
 
 If the detector denies, **STOP** and tell the user:
 

@@ -102,6 +102,8 @@ ones that shape this profile, each with its full path:
 - **StS** (Stderr/Stream Standards) — never send a stream to null; fold stderr
   into the same sink (`> out.log 2>&1` or `2>&1 | tee run.log`); `2> file` forbidden.
   `shared/references/engineering-standards/stderr-stream-standards.md`
+- **SCS** (Secret/Config Separation) — `.env`/secrets.env holds secrets only; non-secret config (format/shape/URLs) lives in TOML/YAML/JSON. Derive secret-bearing headers at runtime (DAH) — never store pre-built header JSON in secrets, never `auth_headers_env` indirection to a secret blob.
+  `shared/references/engineering-standards/secret-config-separation.md`
 - **CLG** (Commit Logic Groups) — commit intermediate work in semantic groups.
   `shared/references/engineering-standards/commit-logic-groups.md`
 - **CvC** (Conventional Commits) — commit message format `type(scope): description`.
