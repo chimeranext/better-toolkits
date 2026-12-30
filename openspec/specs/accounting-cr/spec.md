@@ -1,6 +1,6 @@
 # accounting-cr Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Costa Rica tax advisory skills with sourced numbers
 

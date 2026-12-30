@@ -1,6 +1,6 @@
-# disk-cleanup — delta spec (stage 5 root resolution)
+# disk-cleanup Specification
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Stage 5 elevated default roots
 
