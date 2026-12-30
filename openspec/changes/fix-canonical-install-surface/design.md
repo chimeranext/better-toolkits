@@ -53,7 +53,7 @@ Advanced flags (`--dry-run`, `--also-npm`, `--project`, `--yes`, `doctor`,
 - fails closed when `pi` is absent;
 - installs shared skills with `npx skills add`;
 - downloads the same MCP server assets to
-  `~/.local/share/better-toolkits/mcp`;
+  `~/.agents/mcp`;
 - merges the seven servers into `~/.pi/agent/mcp.json` with `mcpServers`, a
   string `command` plus `args`, and `env` with `${NAME}` references.
 

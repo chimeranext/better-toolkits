@@ -380,7 +380,7 @@ export async function runOpenAIReviewLoop(
       // that validate role/content/tool_calls coherence (NIM enforces this).
       messages.push({
         role: "assistant",
-        content: assistantMessage.content ?? null,
+        content: assistantMessage.content ?? "",
         tool_calls: assistantMessage.tool_calls,
       })
 
@@ -416,7 +416,7 @@ export async function runOpenAIReviewLoop(
     if (forcedAssistant) {
       messages.push({
         role: "assistant",
-        content: forcedAssistant.content ?? null,
+        content: forcedAssistant.content ?? "",
         tool_calls: forcedAssistant.tool_calls,
       })
       await runToolCalls(forcedAssistant.tool_calls)

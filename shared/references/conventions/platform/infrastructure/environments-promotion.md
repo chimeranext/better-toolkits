@@ -53,7 +53,7 @@ configuración y secretos por ambiente y un gate humano antes de prod.
 
 ```bash
 # ❌ wrong: rebuild por ambiente (el artefacto de prod nunca fue probado)
-docker build -t app:prod-prod ./app && kubectl apply -k overlays/prod
+podman build -t app:prod ./app && kubectl apply -k overlays/prod
 
 # ✅ right: mismo digest de staging a prod, con aprobación asentada
 test "$(cat staging.digest)" = "$(cat candidate.digest)" # mismo artefacto

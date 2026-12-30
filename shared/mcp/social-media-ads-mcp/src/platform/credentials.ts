@@ -1,10 +1,60 @@
-// Credential resolution (design D7): env → toolkit config file (mode 0600) → per-call.
-// Credential VALUES never leave this module into output/error paths; redaction is applied at the router.
+// Credential resolution (design D7): env/secrets.env → toolkit config file (mode 0600) → TOML alias (env-name ref) → per-call.
+// Secret VALUES never leave this module into output/error paths; redaction is applied at the router.
+// TOML files hold env var NAMES only (no literal secrets). Names resolve via process.env then ~/.agents/secrets.env.
 
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import type { Network } from "../types.js";
+
+const ENV_NAME_RE = /^[A-Z][A-Z0-9_]*$/;
+
+/** Default path for the multi-harness agent secret store. */
+export function secretsEnvFile(): string {
+  const override = process.env.AGENTS_SECRETS_ENV_FILE;
+  return override && override.trim() !== "" ? override.trim() : path.join(os.homedir(), ".agents", "secrets.env");
+}
+
+/** Parse dotenv-style secrets file without executing shell. */
+export function parseSecretsEnv(file: string = secretsEnvFile()): Record<string, string> {
+  if (!fs.existsSync(file)) return {};
+  const out: Record<string, string> = {};
+  for (const raw of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const body = line.startsWith("export ") ? line.slice("export ".length).trim() : line;
+    const eq = body.indexOf("=");
+    if (eq <= 0) continue;
+    const key = body.slice(0, eq).trim();
+    if (!ENV_NAME_RE.test(key)) continue;
+    let value = body.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
+function readSecretFromEnv(name: string): string | undefined {
+  if (!ENV_NAME_RE.test(name)) {
+    throw new Error(`Invalid secret env var name: ${String(name)}`);
+  }
+  const direct = process.env[name];
+  if (typeof direct === "string" && direct.trim() !== "") return direct.trim();
+  const fromFile = parseSecretsEnv()[name];
+  if (typeof fromFile === "string" && fromFile.trim() !== "") return fromFile.trim();
+  return undefined;
+}
+
+function assertEnvNameReference(value: string, context: string): string {
+  const v = String(value ?? "").trim();
+  if (!v) throw new Error(`${context} must reference an env var name (empty value)`);
+  if (!ENV_NAME_RE.test(v)) {
+    throw new Error(`${context} must be an env var NAME (uppercase A-Z0-9_), not a literal secret`);
+  }
+  return v;
+}
 
 export type CredentialSource = "env" | "config" | "toml" | "call";
 
@@ -93,8 +143,17 @@ function tomlHitsFor(
 ): Record<string, string> {
   const hits: Record<string, string> = {};
   for (const field of fields) {
-    const v = creds[`${alias}_${network}_${field}`];
-    if (typeof v === "string" && v !== "") hits[field] = v;
+    const raw = creds[`${alias}_${network}_${field}`];
+    if (typeof raw !== "string" || raw.trim() === "") continue;
+    const envName = assertEnvNameReference(raw, `Ads credential ${alias}_${network}_${field}`);
+    const resolved = readSecretFromEnv(envName);
+    if (typeof resolved === "string" && resolved !== "") {
+      hits[field] = resolved;
+    } else {
+      throw new Error(
+        `Ads credential ${alias}_${network}_${field} references ${envName}, but it is not set in process env or ${secretsEnvFile()}`,
+      );
+    }
   }
   return hits;
 }
@@ -130,11 +189,11 @@ function readConfig(): Record<string, unknown> {
  * and missing field names — never values.
  */
 export function resolveCredentials(req: CredentialRequest): ResolvedCredentials {
-  // 1. environment variables
+  // 1. environment variables (process.env first, then ~/.agents/secrets.env)
   const envSpec = NETWORK_ENV[req.network];
   const envHits: Record<string, string> = {};
   for (const [field, envName] of Object.entries(envSpec)) {
-    const v = process.env[envName];
+    const v = readSecretFromEnv(envName);
     if (v !== undefined && v !== "") envHits[field] = v;
   }
 
@@ -237,7 +296,7 @@ export function allSecretValues(): string[] {
   const out: string[] = [];
   for (const spec of Object.values(NETWORK_ENV)) {
     for (const envName of Object.values(spec)) {
-      const v = process.env[envName];
+      const v = readSecretFromEnv(envName);
       if (v) out.push(v);
     }
   }
@@ -253,7 +312,13 @@ export function allSecretValues(): string[] {
   }
   try {
     for (const [k, v] of Object.entries(loadAdsCredentials())) {
-      if ((k.endsWith("_access_token") || k.endsWith("_developer_token")) && v.length > 8) out.push(v);
+      if ((k.endsWith("_access_token") || k.endsWith("_developer_token")) && typeof v === "string") {
+        // TOML stores env var NAMES (not secrets). Resolve for redaction.
+        if (ENV_NAME_RE.test(v.trim())) {
+          const resolved = readSecretFromEnv(v.trim());
+          if (resolved && resolved.length > 8) out.push(resolved);
+        }
+      }
     }
   } catch {
     // TOML file absent or unreadable — nothing to redact from it

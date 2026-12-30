@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>viteMCP - actividad A2A/MCP</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #111318; color: #e6e9ee; margin: 2rem; line-height: 1.45; }
+      code { background: #1e232b; padding: 0.1rem 0.35rem; border-radius: 0.3rem; }
+      a { color: #8ab4f8; }
+      .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #888; margin-right: 0.4rem; }
+      .dot.up { background: #3fb68b; }
+      td, th { border-bottom: 1px solid #2a3038; padding: 0.25rem 0.6rem 0.25rem 0; text-align: left; font-size: 0.92rem; }
+      .muted { color: #9aa4b2; font-size: 0.85rem; }
+      pre { background: #171b21; padding: 0.8rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.82rem; }
+      section { margin-bottom: 1.6rem; }
+    </style>
+  </head>
+  <body>
+    <h1><span id="dot" class="dot"></span>viteMCP - actividad A2A/MCP</h1>
+    <p class="muted">Polling a /status.json cada 2 s. Cada conexion muestra la IP remota real del request A2A/MCP.</p>
+    <section><h2>Server</h2><div id="server-info">cargando...</div></section>
+    <section><h2>Peers detectados</h2><div id="peers">-</div></section>
+    <section><h2>Actividad reciente</h2><pre id="activity">sin actividad todavia</pre></section>
+    <section><h2>Ultimas conexiones</h2><div id="connections">-</div></section>
+    <section><h2>Endpoints</h2>
+      <ul>
+        <li>MCP stateless: POST /mcp</li>
+        <li>A2A 1.0: POST /message:send, POST /message:stream, GET /tasks/{id}, JSON-RPC SendMessage en POST /</li>
+        <li>Agent Card: <a href="/.well-known/agent-card.json">/.well-known/agent-card.json</a></li>
+      </ul>
+    </section>
+    <script>
+      const dot = document.getElementById("dot");
+      function renderTable(el, rows, cols) {
+        el.textContent = "";
+        if (!rows.length) { el.textContent = "sin datos todavia"; return; }
+        const t = document.createElement("table");
+        const hr = t.insertRow();
+        for (const c of cols) { const th = document.createElement("th"); th.textContent = c[1]; hr.appendChild(th); }
+        for (const r of rows) {
+          const tr = t.insertRow();
+          for (const c of cols) {
+            const td = tr.insertCell();
+            const code = document.createElement("code");
+            code.textContent = r[c[0]] ?? "";
+            td.appendChild(code);
+          }
+        }
+        el.appendChild(t);
+      }
+      async function refresh() {
+        try {
+          const res = await fetch("/status.json", { cache: "no-store" });
+          if (!res.ok) throw new Error("http " + res.status);
+          const s = await res.json();
+          dot.className = "dot up";
+          document.getElementById("server-info").textContent =
+            s.publicBase + " - uptime " + s.uptimeSeconds + "s - " +
+            s.card.interfaces.map((i) => i.binding + "@" + i.protocolVersion).join(", ") +
+            " - skills: " + s.card.skills.join(", ");
+          renderTable(document.getElementById("peers"), s.peers, [["remote","peer (IP / identidad CF)"],["count","requests"],["lastSeen","ultima vez"]]);
+          document.getElementById("activity").textContent = s.activity.length ? JSON.stringify(s.activity, null, 2) : "sin actividad todavia";
+          renderTable(document.getElementById("connections"), s.recentConnections.slice(0, 15), [["ts","hora"],["remote","IP remota"],["method","metodo"],["path","ruta"]]);
+        } catch (e) {
+          dot.className = "dot";
+          document.getElementById("server-info").textContent = "sin conexion: " + e.message;
+        }
+      }
+      refresh();
+      setInterval(refresh, 2000);
+    </script>
+  </body>
+</html>

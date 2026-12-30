@@ -33,12 +33,12 @@ fi
 MCP_OUT="$ROOT/apps/web/public/mcp"
 # (name|source) pairs — SSOT uses the same sources as opencode.json.
 MCP_SERVERS=(
-  "notion-chimeranext|shared/mcp/notion-chimeranext"
-  "linear-chimeranext|shared/mcp/linear-chimeranext"
-  "slack-chimeranext|shared/mcp/slack-chimeranext"
-  "posthog-chimeranext|shared/mcp/posthog-chimeranext"
+  "notion-multi-workspace|shared/mcp/notion-multi-workspace"
+  "linear-multi-workspace|shared/mcp/linear-multi-workspace"
+  "slack-multi-workspace|shared/mcp/slack-multi-workspace"
+  "posthog-multi-workspace|shared/mcp/posthog-multi-workspace"
   "social-media-ads-mcp|shared/mcp/social-media-ads-mcp"
-  "stitch-chimeranext|shared/mcp/stitch-chimeranext"
+  "stitch-multi-workspace|shared/mcp/stitch-multi-workspace"
   "google-workspace-apps|shared/mcp/google-workspace-apps"
   "devtools-e2e-browser|shared/mcp/devtools-e2e-browser"
 )

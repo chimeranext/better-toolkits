@@ -383,6 +383,7 @@ You are **not done** until for every issue:
 | Mergeability | `mergeable` / no unresolved conflicts |
 | Tracker | **In Review** (never **Done**) — verify MCP writes |
 | Agent | Explicit handoff message: PR URL, remote verdict summary, **next action: human review on GitHub** |
+| QA handoff | After this exit, human verification follows [`qa-handoff.md`](../../../../shared/references/engineering-standards/qa-handoff.md). RTRM does not reassign a QA owner. |
 
 Then:
 

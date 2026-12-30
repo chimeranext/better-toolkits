@@ -41,7 +41,7 @@ See [`docs/multi-harness-ssot.md`](docs/multi-harness-ssot.md).
 
 ## Per-service MCP credentials (multi-workspace)
 
-Canonical map lives in `shared/bootstrap/agents/better.md` (SSOT, synced by `shared/bootstrap/scripts/sync-better-profile.sh`): Linear `~/.config/linear/credentials.toml`, Slack `~/.config/slack/tokens.toml`, Notion `~/.config/notion/credentials.toml`, PostHog `~/.config/posthog/credentials.toml`, Stitch `~/.config/stitch/credentials.toml`, Ads `~/.config/ads/credentials.toml` — flat TOML, one token per workspace alias plus optional `default`. Google aliases live in `~/.config/google-workspace/remotes.toml` (secrets in rclone.conf) and Gmail tokens in `~/.config/google-workspace/gmail-tokens/<account>.json`. Related local TOMLs: Herdr `~/.config/herdr/config.toml`, Wrangler auth `~/.config/.wrangler/config/default.toml`. Resolution: explicit `workspace` param → legacy env var → TOML `default`; unknown alias lists names only. Secrets never enter the repo, chat, or logs; users write tokens themselves (mode `0600`).
+Canonical map lives in `shared/bootstrap/agents/better.md` (SSOT, synced by `shared/bootstrap/scripts/sync-better-profile.sh`): Linear `~/.config/linear/credentials.toml`, Slack `~/.config/slack/credentials.toml`, Notion `~/.config/notion/credentials.toml`, PostHog `~/.config/posthog/credentials.toml`, Stitch `~/.config/stitch/credentials.toml`, Ads `~/.config/ads/credentials.toml` — flat TOML (non-secret): `secrets_env`, `default`, and slot->alias mapping (`WORKSPACE_PREFIX01 = "alias"`). Secrets live only in `~/.agents/secrets.env` as macro keys. Google aliases live in `~/.config/google-workspace/remotes.toml` (secrets in rclone.conf) and Gmail tokens in `~/.config/google-workspace/gmail-tokens/<account>.json`. Related local TOMLs: Herdr `~/.config/herdr/config.toml`, Wrangler auth `~/.config/.wrangler/config/default.toml`. Resolution (SCS default): explicit `workspace` param → TOML `default` → TOML slot->alias → secret macro key in `secrets_env` (legacy direct env only when no workspace requested). Unknown alias lists names only. Secrets never enter the repo, chat, or logs; users write secrets into `~/.agents/secrets.env` themselves (mode `0600`).
 
 ## Issue tracking for this monorepo
 
@@ -100,6 +100,7 @@ cd .agents/worktrees/<slug>
 
 - One worktree per issue/agent; do not `git switch` the primary tree to steal a branch.
 - Slug = short kebab case (`feat-og-preview-images`, `43-prds-native-issues`).
+- When a draft PR is opened, the feature branch and worktree name MUST match the PR number (`type/<PR>-short-slug`, `.agents/worktrees/<PR>-short-slug`). Rename immediately if the PR number differs.
 - Every mutation: `cd` to the worktree path first (see MNM `feedback_cd_between_worktrees`).
 - Remove worktrees after merge (HITL) — `git worktree remove .agents/worktrees/<slug>`.
 
