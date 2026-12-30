@@ -16,6 +16,7 @@ record (molde `shared/conventions-record`, `level: platform`,
 | [`environments-promotion`](./environments-promotion.md) | Ambientes y promoción | REL, GGT, CIS (ver rutas en el record) |
 | [`local-cluster-baseline`](./local-cluster-baseline.md) | Clúster local (minikube) | TDM (pin/coverage), TCC (paridad local/CI); opciones: podman --rootless + containerd|cri-o (+runc) |
 | [`k8s-manifest-baseline`](./k8s-manifest-baseline.md) | Manifests K8s (Kustomize) | DSMS (dominio=ownership), TCC; base por componente + overlay por entorno; Minikube por defecto |
+| [`local-dev-bootstrap-baseline`](./local-dev-bootstrap-baseline.md) | Bootstrap dev local (Make) | Jidoka, StS, GGT/MPH; DRY, CLEAN=1 explícito, deploy local ≠ gitops publish |
 
 Rutas completas del SSOT (relativas a la raíz del monorepo):
 
