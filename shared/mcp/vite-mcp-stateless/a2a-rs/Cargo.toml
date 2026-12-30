@@ -1,0 +1,12 @@
+[package]
+name = "a2a-rs-bridge-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a2a-lf = "0.4.4"
+a2a-server-lf = "0.6.1"
+axum = "0.8.9"
+duckdb = { version = "1.20001.0", default-features = false, features = ["download-lib"] }
+futures-util = "0.3.34"
+tokio = { version = "1.55.1", features = ["full"] }
