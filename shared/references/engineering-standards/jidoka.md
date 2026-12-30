@@ -1,38 +1,37 @@
-# Jidoka — Stop-on-Anomaly (doctrina)
+# Jidoka — Stop-on-Anomaly (doctrine)
 
-> Policy/doctrine SSOT para la disciplina **Jidoka** (detenerse ante una anomalía).
-> Es una doctrina de agente/ingeniería, **separada** de StS (streams) y de
-> No-Workarounds (suplemento). Vive aquí como estándar de ingeniería.
+> Policy and doctrine SSOT for the **Jidoka** discipline (stop on anomaly).
+> This doctrine is for agents and engineering work. It stays separate from
+> StS (streams) and from No-Workarounds (supplement). It lives here as an
+> engineering standard.
 
-## Doctrina
+## Doctrine
 
-1. **Detenerse ante cualquier anomalía.** Cuando una verificación falla o se
-   detecta una señal inesperada, se **detiene** la ejecución — nunca se continúa
-   "a ver si el resto funciona".
-2. **Registrar la anomalía antes de continuar:** se registra la anomalía, su
-   **boundary** (dónde ocurrió) y una **hipótesis de causa raíz**.
-3. **No enmascarar.** Un fallo no se "arregla" silenciándolo; se corrige la
-   fuente.
-4. **El resultado de un gate es binario.** Si un gate Jidoka falla, el trabajo se
-   detiene hasta resolver la causa; no se "salta" el gate.
+1. **Stop on any anomaly.** When a verification fails, stop the execution.
+   When an unexpected signal appears, stop the execution. Never continue
+   “to see if the rest works”.
+2. **Record the anomaly before you continue.** Record the anomaly, its
+   **boundary**, and a **root-cause hypothesis**.
+3. **Do not mask.** Do not “fix” a failure by silencing it. Fix the source.
+4. **A gate result is binary.** If a Jidoka gate fails, the work stops. The
+   gate stays closed until someone resolves the cause. Nobody skips the gate.
 
-## Racional (por qué)
+## Rationale (why)
 
-- Continuar tras un fallo no diagnosticado acumula trabajo sobre una base rota y
-  hace imposible auditarla.
-- Registrar boundary + causa raíz es lo que hace recuperable la interrupción.
+- Work that continues after an undiagnosed failure builds on a broken base.
+  That work makes audit impossible.
+- A recorded boundary and root cause make the interruption recoverable.
 
-## Aplicación
+## Application
 
-- **Agentes** (Claude/OpenCode/Cursor): perfil Better — parar ante anomalía,
-  registrar, no "ver si el resto funciona".
-- **`/dogfood`**: los gates Jidoka detienen el run si hay anomalía/stderr/no
-  output.
-- **Verificación**: cada assertion/check corre bajo Jidoka.
+- **Agents** (Claude/OpenCode/Cursor): Better profile. Stop on anomaly.
+  Record. Do not “see if the rest works”.
+- **`/dogfood`**: Jidoka gates stop the run on anomaly, stderr, or no output.
+- **Verification**: each assertion and check runs under Jidoka.
 
-## Referencias
+## References
 
-- Gate en `shared/hooks/dogfood/dogfood-run.sh`.
-- Disciplina relacionada (implementación): **No-Workarounds** — una señal suprimida
-  es un fallo.
-- Estándar hermano: **StS** (streams) — los streams suprimidos disparan Jidoka.
+- Gate in `shared/hooks/dogfood/dogfood-run.sh`.
+- Related discipline (implementation): **No-Workarounds**. A suppressed
+  signal is a failure.
+- Sibling standard: **StS** (streams). Suppressed streams trigger Jidoka.

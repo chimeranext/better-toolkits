@@ -70,7 +70,7 @@ Emit one artifact, in phase order:
 Optionally, when the repo uses per-check workflow files, write one workflow per
 check under the repo's workflow directory (e.g. `.github/workflows/check-<name>.yml`),
 each with the check name as its job name. Job names MUST match the naming regex
-(`scripts/ci/check-ci-naming.py`); a name that fails the regex is a **recorded
+(`toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py`); a name that fails the regex is a **recorded
 error** — fix the name, do not ship it.
 
 The manifest is the deliverable; the workflow files are scaffolding on top of it.
@@ -79,7 +79,7 @@ The manifest is the deliverable; the workflow files are scaffolding on top of it
 
 ## Step 4 — Verify the emission
 
-1. Run `python3 scripts/ci/check-ci-naming.py --names $(cat manifest checks)` — all emitted names must pass (use `--allow-legacy` only for the recorded `scan-security`/`scan-static` jobs).
+1. Run `python3 toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py --names $(cat manifest checks)` — all emitted names must pass (use `--allow-legacy` only for the recorded `scan-security`/`scan-static` jobs).
 2. Run `/ci-checks-audit` on the repo to confirm the emitted set matches the catalog.
 3. Report: phases visited (1→10), core included, opt-in confirmed vs omitted.
 
@@ -105,3 +105,9 @@ that was not run.
 - Emitting names that fail the naming regex.
 - Referencing a client org/product in generated artifacts.
 - Claiming a phase was visited without emitting its core.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ci-checks-setup/protocol.md`](../references/ci-checks-setup/protocol.md) (protocol SSOT). Data source: [`shared/references/ci/ci-checks.yml`](../../../../shared/references/ci/ci-checks.yml) — the canonical 10-phase catalog.
+
+`$ARGUMENTS` may carry opt-in confirmations (`--with <check>`) or a `--phase N` selector; otherwise the walk prompts per phase.

@@ -48,3 +48,11 @@ WIP/stale/experimental maturity is stated per tool above; mismatched metadata/na
 ## Cross-references
 
 [`domain-extract-game-assets-and-resources`](../domain-extract-game-assets-and-resources/protocol.md); [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md); [`platform-decompile-managed-bytecode`](../platform-decompile-managed-bytecode/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-recover-game-code-and-metadata/protocol.md`](../../references/domain-recover-game-code-and-metadata/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

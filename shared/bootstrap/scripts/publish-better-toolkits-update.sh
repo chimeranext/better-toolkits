@@ -33,13 +33,14 @@ fi
 MCP_OUT="$ROOT/apps/web/public/mcp"
 # (name|source) pairs — SSOT uses the same sources as opencode.json.
 MCP_SERVERS=(
-  "notion-chimeranext|shared/mcp/notion-chimeranext"
-  "linear-chimeranext|shared/mcp/linear-chimeranext"
-  "slack-chimeranext|shared/mcp/slack-chimeranext"
-  "posthog-chimeranext|shared/mcp/posthog-chimeranext"
+  "notion-multi-workspace|shared/mcp/notion-multi-workspace"
+  "linear-multi-workspace|shared/mcp/linear-multi-workspace"
+  "slack-multi-workspace|shared/mcp/slack-multi-workspace"
+  "posthog-multi-workspace|shared/mcp/posthog-multi-workspace"
   "social-media-ads-mcp|shared/mcp/social-media-ads-mcp"
-  "stitch-chimeranext|shared/mcp/stitch-chimeranext"
+  "stitch-multi-workspace|shared/mcp/stitch-multi-workspace"
   "google-workspace-apps|shared/mcp/google-workspace-apps"
+  "devtools-e2e-browser|shared/mcp/devtools-e2e-browser"
 )
 
 publish_mcp() {
@@ -69,10 +70,10 @@ publish_marketplace() {
   [[ "$ONLY" == "" || "$ONLY" == "marketplace" ]] || return 0
   # Same gate as pre-push.
   if [[ "$DRY_RUN" == "1" ]]; then
-    echo "[publish] (dry-run) marketplace check: python3 scripts/ci/marketplace_versioning.py check --range origin/main..HEAD"
+    echo "[publish] (dry-run) marketplace check: python3 .github/scripts/marketplace_versioning.py check --range origin/main..HEAD"
     return 0
   fi
-  ( cd "$ROOT" && python3 scripts/ci/marketplace_versioning.py write --range origin/main..HEAD )
+  ( cd "$ROOT" && python3 .github/scripts/marketplace_versioning.py write --range origin/main..HEAD )
 }
 
 publish_site() {

@@ -14,12 +14,12 @@ This matches clean-cut renames (no parallel legacy paths) used elsewhere in the 
 
 | Layer | Mechanism |
 | --- | --- |
-| CI | `python3 scripts/lint/check_no_stale_deprecated_shims.py --repo` in `marketplace-versions` workflow |
+| CI | `python3 shared/scripts/lint/check_no_stale_deprecated_shims.py --repo` in `marketplace-versions` workflow |
 | Pre-push | Same checker with `--range` on the push range (see `pre-push-marketplace-versions.sh`) |
 | Pre-commit | `no-stale-deprecated-shims` on touched `commands/` and `scripts/` under toolkits and bootstrap |
 | Cursor | `beforeShellExecution` blocks `git commit` when staged watched files match shim patterns |
 
-Grandfathered debt may be listed in `scripts/lint/baselines/stale_deprecated_shims.txt` (**shrink-only**). **Dogfooding target:** keep that file empty — the linter’s `--repo` pass should stay green with no exceptions.
+Grandfathered debt may be listed in `shared/scripts/lint/baselines/stale_deprecated_shims.txt` (**shrink-only**). **Dogfooding target:** keep that file empty — the linter’s `--repo` pass should stay green with no exceptions.
 
 ## What is not flagged
 

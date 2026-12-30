@@ -70,19 +70,19 @@ symlinks, no npm install: the adapter is dependency-free. Verify with
 `opencode plugin list` (id `local.fcto-prds-prepush` must appear) plus a
 command the gate must reject.
 
-`/toolkits-initial-setup` (OpenCode adapter `setup-opencode.md`) or `npx @chimeranext/better-toolkits setup` can register this
+`/toolkits-initial-setup` (OpenCode adapter `setup-opencode.md`) or `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor` can register this
 plugin alongside stderr — until then, add the path manually.
 
 ## Vendor sync
 
 ```bash
-bash scripts/sync-hooks-from-shared.sh
+bash shared/bootstrap/scripts/sync-hooks-from-shared.sh
 ```
 
 Windows/PowerShell:
 
 ```powershell
-pwsh -File scripts/sync-hooks-from-shared.ps1
+pwsh -File shared/bootstrap/scripts/sync-hooks-from-shared.ps1
 ```
 
 Copies this tree into `toolkits/*/hooks/prds/` (same pattern as stderr).

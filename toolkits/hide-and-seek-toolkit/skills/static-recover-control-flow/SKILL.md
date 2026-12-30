@@ -6,8 +6,4 @@ description: >
 
 # static-recover-control-flow
 
-Read and follow the protocol SSOT:
-
-[`references/static-recover-control-flow/protocol.md`](../../references/static-recover-control-flow/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/static-recover-control-flow/protocol.md`](../../references/static-recover-control-flow/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

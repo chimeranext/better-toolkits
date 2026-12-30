@@ -1,0 +1,56 @@
+# better-toolkits model preferences
+#
+# Owner ranking for subagent dispatch and model selection.
+# Each ranking entry names the SERVING provider alias and that provider's
+# native model id. The same model may be served by several providers; list
+# each as its own entry. The first entry is the most preferred.
+# Credentials are referenced by environment variable name only.
+# Never write a token, its prefix, or a fragment of it in this file.
+
+[secrets]
+env_path = "~/.agents/secrets.env"
+
+[models]
+
+[[models.ranking]]
+provider = "opencode"
+model = "muse-ember-1.1-free"
+
+[[models.ranking]]
+provider = "opencode"
+model = "subq-savant-1.4-free"
+
+[[models.ranking]]
+provider = "openrouter"
+model = "google/gemma-4-26b-a4b-it:free"
+
+[[models.ranking]]
+provider = "nvidia"
+model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[[models.ranking]]
+provider = "numes"
+model = "deepseek/deepseek-v4.1-flash:free"
+
+[models.providers.opencode]
+name = "OpenCode API"
+kind = "builtin"
+
+[models.providers.openrouter]
+name = "OpenRouter"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[models.providers.nvidia]
+name = "NVIDIA NIM"
+base_url_env = "NVIDIA_NIM_BASE_URL"
+api_key_env = "NVIDIA_API_KEY"
+api_key_env_fallbacks = [
+  "NVIDIA_API_KEY_PUBLIC_PROD",
+  "NVIDIA_API_KEY_INTERNAL_STAGING",
+]
+
+[models.providers.numes]
+name = "Numes"
+base_url = "https://api.numes.ai/api/v1"
+api_key_env = "NUMES_API_KEY"

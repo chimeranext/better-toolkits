@@ -55,3 +55,11 @@ Browser/alpha editors (Hex Harbinger, Struct Smith) and VS Code template tiers h
 ## Cross-references
 
 [`identify-artifact-format-capabilities-and-mitigations`](../identify-artifact-format-capabilities-and-mitigations/protocol.md); [`domain-extract-firmware-filesystems-and-modules`](../domain-extract-firmware-filesystems-and-modules/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/parse-byte-structures-with-templates/protocol.md`](../../references/parse-byte-structures-with-templates/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

@@ -131,3 +131,16 @@ Suggest a workflow only when the user asks; do not invent monorepo CI without HI
 - Monorepo note: [`docs/evaluate-agent-skills.md`](../../../../docs/evaluate-agent-skills.md)  
 - `/assurance:triage security` — triage scanner output into backlog (after Spector)  
 - `/gemini-code-review` — code diff review (different surface)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`../../references/evaluate-agent-skills/protocol.md`](../../references/evaluate-agent-skills/protocol.md)
+
+Prefer `scripts/evaluate-agent-skills.sh` — it installs missing peers with `uv`
+unless `--no-install`. Require `uv` when install is needed; do not dump manual
+install instructions as the product when the user asked to evaluate.
+
+Claude: `AskUserQuestion` for mode/path when missing. Cursor: **`AskQuestion`**.
+HITL before Tier 3 live evaluation (sandbox + provider cost). Tier 3 is opt-in.

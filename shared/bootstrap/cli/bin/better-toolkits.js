@@ -2,7 +2,7 @@
 /**
  * @chimeranext/better-toolkits — harness bootstrap CLI (Phase B).
  *
- * OpenCode/headless: `npx @chimeranext/better-toolkits setup`
+ * OpenCode/headless: `curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor`
  * Protocol SSOT: shared/bootstrap/references/toolkits-initial-setup/protocol.md
  *
  * Default flow: detect → audit → propose → wait for TTY confirm → install → verify.

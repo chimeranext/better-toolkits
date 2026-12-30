@@ -33,7 +33,10 @@ a measurement drifts from the first, and here the drift is measured in
 destroyed work.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/worktree-cleanup.mjs" [repo] [options]
+# Resolve the script path for THIS harness first (next section).
+# Never assume Claude Code.
+SCRIPT="$(resolve_worktree_cleanup_script)"
+node "$SCRIPT" [repo] [options]
 ```
 
 | Flag | Effect |
@@ -46,6 +49,33 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/worktree-cleanup.mjs" [repo] [options]
 | `--no-gh` | Skip the PR check. Squash-merged branches then come back `unverifiable`. |
 | `--no-fetch` | Skip `git fetch`. Every merge verdict is then measured against stale refs. |
 | `--json` | Machine-readable output. |
+
+### Resolve the script path for this harness
+
+`CLAUDE_PLUGIN_ROOT` exists only in Claude Code sessions. Cursor sets no
+such variable. OpenCode sets no such variable either. A hardcoded
+`~/.claude` path in those sessions points at the wrong marketplace cache.
+
+Resolve in this order. Stop at the first candidate that exists on disk:
+
+1. **Claude Code**: `"${CLAUDE_PLUGIN_ROOT}/scripts/worktree-cleanup.mjs"`
+   when the variable is set.
+2. **Cursor plugin cache**:
+   `~/.cursor/plugins/cache/chimeranext-better-toolkits/make-no-mistakes/*/scripts/worktree-cleanup.mjs`.
+   Glob the cache directory. Pick the newest match by modification time.
+3. **OpenCode** (detect `OPENCODE=1` on the environment): read the `skills`
+   paths in `~/.config/opencode/opencode.json`. Find the entry that ends
+   with `/make-no-mistakes-toolkit/skills`. Its parent is the toolkit root.
+   The script is `<toolkit-root>/scripts/worktree-cleanup.mjs`. A local
+   `plugins` entry that names a toolkit directory resolves the same way.
+4. **Repo checkout** (any harness inside a better-toolkits clone):
+   `toolkits/make-no-mistakes-toolkit/scripts/worktree-cleanup.mjs`
+   relative to the repo root.
+
+Verify before you run. `test -f "$SCRIPT"` must pass. When two candidates
+exist, compare `sha256sum` of both files. Matching hashes mean the same
+classifier. Different hashes mean stop and report the mismatch. Never run
+a guessed path.
 
 ## The two actions, and why they are not the same action
 
@@ -185,3 +215,9 @@ refused and why**, what was unverifiable, then totals.
 `node_modules` deletion is reversible and the reversal is on the user:
 `bun install` / `npm ci` in that worktree when they next use it. Say so; do not
 run installs for them across forty directories.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`protocol.md`](../../references/worktree-cleanup/protocol.md) (protocol SSOT). Frontmatter triggers unchanged.
+
+Claude Code slash path for the docker-inclusive reclaim: `/make-no-mistakes:disk-cleanup` (delegates stages 2–3 to this classifier).

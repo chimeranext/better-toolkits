@@ -160,10 +160,10 @@ export function applySelfUpdate(plan, opts = {}) {
       applyInstall({ repoRoot: plan.cloneRoot, adapter: wiring.adapter, steps: wiring.steps }, opts);
       try {
         if (dry) {
-          log("would re-sync skills catalog (scripts/ci/sync-skills-catalog.py)");
+          log("would re-sync skills catalog (.github/scripts/sync-skills-catalog.py)");
           results.push({ ok: true, skipped: true, detail: "would re-sync skills catalog" });
         } else {
-          execFileSync("python3", ["scripts/ci/sync-skills-catalog.py"], {
+          execFileSync("python3", [".github/scripts/sync-skills-catalog.py"], {
             cwd: plan.cloneRoot,
             stdio: "pipe",
             timeout: 60000,

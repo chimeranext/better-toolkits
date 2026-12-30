@@ -31,7 +31,7 @@ claude plugin install make-no-mistakes
 **Deprecated** — use monorepo bootstrap instead:
 
 ```bash
-npx @chimeranext/better-toolkits setup
+curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor
 ```
 
 Or install `better-toolkits-bootstrap@better-toolkits` and run `/toolkits-initial-setup`.
@@ -283,6 +283,17 @@ The plugin reads `linear-setup.json` at your repo root for project-specific sett
 ```
 
 If no `linear-setup.json` exists, the plugin auto-detects settings from your environment (GitHub org from current repo, Linear team from MCP, etc.).
+
+### Model selection and the agent stores
+
+Worker models are not chosen by a CLI flag. The controller resolves them from the owner ranking and materializes the choice into the harness config:
+
+- Ranking sources, in order: `~/.agents/llm-providers.toml` (personal) then `config.toml` at the repo root (team default).
+- Secret values live only in the dotenv named by `[secrets].env_path` (default `~/.agents/secrets.env`, mode `0600`). Resolve through `shared/scripts/llm-providers.py`: `show` for the non-secret view, `run -- <cmd>` to export values. Never source, cat, or print the file.
+- For the opencode harness the controller writes `model` into the worker's `opencode.json` (project cwd or global) and starts the TUI with `--standalone`. The TUI has no `--model`; that flag exists only on `opencode run` (headless).
+- If no ranked entry resolves, the controller stops and reports instead of guessing.
+
+Full contract and the layer ownership table: [`shared/bootstrap/references/agent-secret-store/protocol.md`](../../shared/bootstrap/references/agent-secret-store/protocol.md). Subagent protocol: [`references/subagents-opencode/protocol.md`](references/subagents-opencode/protocol.md).
 
 ## Verify Installation
 

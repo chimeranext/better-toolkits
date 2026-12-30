@@ -1,13 +1,11 @@
 # Shared / Conventions Record Specification
 
 ## Purpose
-
 Extiende el record de convenciones (`shared/conventions-record`, ya en main specs)
 con el **protocolo de auditoría unificada**: checks warn-no-block, registro
 versionado en `internal-audits` y el comando `/code-conventions-audit`.
 
 ## Requirements
-
 ### Requirement: Checks warn no-block
 
 El sistema SHALL emitir `warn` (no bloquear el merge) ante una violación de convención, permitiendo registrar la deuda sin frenar el trabajo.
@@ -16,7 +14,6 @@ El sistema SHALL emitir `warn` (no bloquear el merge) ante una violación de con
 
 - **WHEN** un check de convención detecta una violación
 - **THEN** emite `warn`, registra la violación y no bloquea el merge
-
 ### Requirement: Registro versionado — default por entidad, centralización opt-in
 
 El sistema SHALL registrar cada violación bajo `conventions/code-conventions-audit-YYYY-MM-DD.md` (append-only). Por defecto `<org>/internal-audits`; centralización solo si la entidad configura `auditsRepo`.
@@ -40,7 +37,6 @@ El sistema SHALL registrar cada violación bajo `conventions/code-conventions-au
 
 - **WHEN** un agente intenta editar/borrar una entrada de un día anterior
 - **THEN** el sistema lo rechaza (append-only)
-
 ### Requirement: Comando code-conventions-audit
 
 El sistema SHALL proveer `/code-conventions-audit` (en assurance-toolkit) que lee el log histórico, agrega repo-health + clean-code + records de lenguaje, y produce un reporte de cumplimiento.
@@ -54,7 +50,6 @@ El sistema SHALL proveer `/code-conventions-audit` (en assurance-toolkit) que le
 
 - **WHEN** el comando genera el reporte
 - **THEN** deriva el ranking sin persistir un archivo de ranking
-
 ### Requirement: Registrador warn en make-no-mistakes
 
 El sistema SHALL proveer un registrador warn que acumula violaciones y las pushea en batch a `internal-audits`.
@@ -63,7 +58,6 @@ El sistema SHALL proveer un registrador warn que acumula violaciones y las pushe
 
 - **WHEN** un hook warn detecta violaciones
 - **THEN** el registrador las acumula y las pushea en un batch por run
-
 ### Requirement: GATES de records de lenguaje → warn + registro
 
 El sistema SHALL actualizar los GATES de `shared/references/conventions/language/*` para usar warn-no-block + registro en vez de block.
@@ -72,7 +66,6 @@ El sistema SHALL actualizar los GATES de `shared/references/conventions/language
 
 - **WHEN** un record de lenguaje define su gate
 - **THEN** usa warn + registro a `internal-audits`, no block
-
 ### Requirement: assurance-governance extiende a code-conventions-audit
 
 El sistema SHALL incluir `code-conventions-audit` como audit de QA/gobernanza dentro de assurance-toolkit.
@@ -81,7 +74,6 @@ El sistema SHALL incluir `code-conventions-audit` como audit de QA/gobernanza de
 
 - **WHEN** un revisor ejecuta el audit de gobernanza
 - **THEN** `/code-conventions-audit` está disponible y reporta cumplimiento
-
 ### Requirement: Árbol parametrizado, no plano
 
 El sistema SHALL alojar convenciones en el árbol `shared/references/conventions/<level>/<id>/`: `language/<id>/README.md` (record de lenguaje: compilador/linter) y `language/<id>/frameworks/<fw>.md` (record de framework). Las ramas `platform/<id>/` y `dataset/<id>/` quedan reservadas con el mismo molde y `level` declarado en cada record.
@@ -95,7 +87,6 @@ El sistema SHALL alojar convenciones en el árbol `shared/references/conventions
 
 - **WHEN** alguien quiere `platform/<id>/` o `dataset/<id>/`
 - **THEN** debe abrir change propia; esta change solo reserva los nombres
-
 ### Requirement: Record versionado en shared/
 
 El sistema SHALL versionar cada record con id kebab-case, versión SemVer, status (`draft | active | deprecated`) y fechas `extracted_at`/`ttl_expires`. Lo transversal vive en `shared/`; ningún toolkit ownéa convenciones.
@@ -109,7 +100,6 @@ El sistema SHALL versionar cada record con id kebab-case, versión SemVer, statu
 
 - **WHEN** `ttl_expires` pasa sin re-extracción
 - **THEN** el record se marca `deprecated` hasta revalidar fuentes, nunca se borra
-
 ### Requirement: Hijo framework hereda y especializa
 
 El sistema SHALL hacer que `frameworks/<fw>.md` herede los GATES del lenguaje padre y agregue solo sus RULES/SOURCES propias (ej. Phoenix suma guías de contextos y LiveView sobre la base Elixir).
@@ -118,7 +108,6 @@ El sistema SHALL hacer que `frameworks/<fw>.md` herede los GATES del lenguaje pa
 
 - **WHEN** se audita un record de framework
 - **THEN** no repite los gates del padre; referencia su versión exacta
-
 ### Requirement: Fuentes pineadas con peso
 
 El sistema SHALL declarar cada fuente con kind (`context7 | repo | docs | video-transcript`), ref exacta (ID + versión/fecha/commit) y peso (`load-bearing | context`). Cada RULE traza a ≥1 fuente load-bearing.
@@ -132,7 +121,6 @@ El sistema SHALL declarar cada fuente con kind (`context7 | repo | docs | video-
 
 - **WHEN** una fuente no cubre el mecanismo (ej. libro general para bus-sharing)
 - **THEN** su peso baja a `context` y se pinea la fuente exacta del mecanismo
-
 ### Requirement: Reglas por mecanismo con contraejemplos
 
 El sistema SHALL redactar RULES por mecanismo (`pipe-discipline`, `tagged-tuples`), no por lenguaje en general, y cada record SHALL incluir ≥1 COUNTEREXAMPLE (par wrong/right).
@@ -141,7 +129,6 @@ El sistema SHALL redactar RULES por mecanismo (`pipe-discipline`, `tagged-tuples
 
 - **WHEN** se pide código bajo una convención
 - **THEN** el agente carga RULES + COUNTEREXAMPLES del mecanismo antes de generar
-
 ### Requirement: Gates dual-lane pineados
 
 El sistema SHALL declarar GATE local (subset rápido, estilo pre-push) y GATE CI (completo, flavor pineado), ambos con versión exacta; el local SHALL ser subset del CI, nunca al revés.
@@ -150,7 +137,6 @@ El sistema SHALL declarar GATE local (subset rápido, estilo pre-push) y GATE CI
 
 - **WHEN** el gate local pasa y el CI falla por versión distinta
 - **THEN** se registra como defecto del pin, no del código
-
 ### Requirement: Lecciones numeradas desde PRs cerrados
 
 El sistema SHALL numerar lecciones en serie continua desde PRs cerrados (`LESSON: origin_pr + number + text`) y cada lección SHALL originar o refinar una RULE.
@@ -159,7 +145,6 @@ El sistema SHALL numerar lecciones en serie continua desde PRs cerrados (`LESSON
 
 - **WHEN** un PR cerrado documenta una lección (ej. filtro de tópico propio)
 - **THEN** entra numerada y traza a la RULE que crea o cambia
-
 ### Requirement: Receipt con huella de candidato
 
 El sistema SHALL emitir receipt por veredicto con `candidate_sha` (hash del diff exacto), risk tier (`0 | 1 | high`), lenses corridos y verdict (`APPROVE | REQUEST_CHANGES | INCONCLUSIVE`); commit/push/PR solo si el árbol coincide con el sha. Este requirement rige el receipt del dogfood de convenciones; el formato canónico general se define en la change posterior de assurance-governance y este lo referenciará.

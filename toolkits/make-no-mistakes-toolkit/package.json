@@ -1,6 +1,6 @@
 {
   "name": "@chimeranext/make-no-mistakes",
-  "version": "1.39.35",
+  "version": "1.39.36",
   "description": "The disciplined dev lifecycle \u2014 implement issues, review PRs, sync releases, test E2E, manage sessions, stash secrets, and enforce manifest-driven tool-call hooks (no SSH+DB, no manual prod, no minified build, no secret leaks, Slack format). OpenCode + Claude Code plugin.",
   "type": "module",
   "main": "./dist/index.js",
@@ -76,10 +76,8 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "apply",
-        "archive",
         "audit-engine",
         "brainstorming-visual-companion",
-        "bulk-archive",
         "ci-checks-audit",
         "ci-checks-setup",
         "ci-checks-verify",

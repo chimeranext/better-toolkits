@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+node_modules
 .pnp
 .pnp.js
 
@@ -65,3 +66,13 @@ graphify-out/
 
 # Subordinate/worker scratch notes (never committed)
 subordinate-*.md
+
+# Cache symlinks (slash-less: trailing-slash patterns do not match symlink files)
+.next
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.tox
+__pycache__
+_build
+htmlcov

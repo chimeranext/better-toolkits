@@ -16,7 +16,7 @@ redirectUri pineado / app-assistant toggle` jargon:
 
 - **A) Ya tengo mi Slack App configurada y tengo a mano nuestro Client ID y
   Client Secret.** → collect both (GUI form with two fields, or terminal without
-  echo) and wire `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack.sh
+  echo) and wire `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack-multi-workspace.sh
   --with-client-id`, then run §8–§10 to completion.
 - **B) Necesitamos configurar nuestro Slack App ID desde cero.** → walk §2–§7
   first (create app, scopes, redirect URIs, enable the MCP toggle), then continue
@@ -182,11 +182,11 @@ conectar la app de Slack como cliente de otros MCPs. No es esto.)
 Script (prompt GUI estilo `/secret-input`, persiste con mode 0600):
 
 ```sh
-# Per-user (default, sin sudo): ~/.config/opencode/mcp-secrets.env + source en ~/.bashrc
-shared/bootstrap/scripts/setup-opencode-mcp-slack.sh
+# Per-user (default, sin sudo): ~/.agents/secrets.env + source en ~/.bashrc
+shared/mcp/slack-multi-workspace/setup-opencode-mcp-slack-multi-workspace.sh
 
 # System-wide (/etc/profile.d): pide sudo vía GUI (run0 > pkexec > sudo)
-shared/bootstrap/scripts/setup-opencode-mcp-slack.sh --system
+shared/mcp/slack-multi-workspace/setup-opencode-mcp-slack-multi-workspace.sh --system
 ```
 
 Pide el **Client Secret** (NO Signing Secret) con zenity/kdialog (fallback:
@@ -208,7 +208,7 @@ reescribir el env file sin exponer el valor y reiniciar el servicio desde shell
 con env (ver §10 paso 4):
 
 ```sh
-bash "${CLAUDE_PLUGIN_ROOT}/scripts/secret-store.sh" use SLACK_MCP_CLIENT_SECRET -- bash -c 'printf "export SLACK_MCP_CLIENT_SECRET=%s\n" "$SLACK_MCP_CLIENT_SECRET" > ~/.config/opencode/mcp-secrets.env && chmod 600 ~/.config/opencode/mcp-secrets.env'
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/secret-store.sh" use SLACK_MCP_CLIENT_SECRET -- bash -c 'printf "export SLACK_MCP_CLIENT_SECRET=%s\n" "$SLACK_MCP_CLIENT_SECRET" > ~/.agents/secrets.env && chmod 600 ~/.agents/secrets.env'
 ```
 
 > **Mandatory — no exceptions.** §8 (error diagnosis), §9 (verification) and §10
@@ -250,7 +250,7 @@ opencode mcp debug slack --print-logs --log-level DEBUG
 En opencode v2 (verificado v2.0.4, app propia + `redirectUri` + secret fresco):
 
 ```sh
-opencode2 mcp list  # ✓ chrome-devtools-mcp connected / ✓ context7 connected / ✓ slack connected
+opencode2 mcp list  # ✓ devtools-e2e-browser connected / ✓ context7 connected / ✓ slack connected
 ```
 
 Token v1 de respaldo verificable sin exponerlo (solo `ok` + team):

@@ -23,7 +23,6 @@ from that specification**.
 7. /opsx-apply     → code in the satellite repos (working repos)
 8. linked PR       → new PR linked to the Linear issue
 9. /opsx-sync      → optional; reconciles specs
-10. /opsx-archive  → ONLY with a human yes
 ```
 
 > **Forbidden anti-pattern:** derive the specification from OpenSpec, or treat
@@ -387,7 +386,7 @@ Type/Size/Strategy from the tracker taxonomy. Then:
 
 ```
 /opsx-explore (optional, think) → /opsx-propose → human review → /opsx-apply
-→ new PR linked to the issue → /opsx-sync (optional) → /opsx-archive (human yes only)
+→ new PR linked to the issue → /opsx-sync (optional; living specs edited directly)
 ```
 
 ### Step 6 — Hand off

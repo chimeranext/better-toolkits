@@ -49,3 +49,11 @@ Heuristic/full-system limits explicit (FirmAE heuristics; HALucinator needs tool
 ## Cross-references
 
 [`domain-extract-firmware-filesystems-and-modules`](../domain-extract-firmware-filesystems-and-modules/protocol.md); [`domain-debug-and-probe-on-chip-interfaces`](../domain-debug-and-probe-on-chip-interfaces/protocol.md); [`debug-step-through-running-code`](../debug-step-through-running-code/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-emulate-firmware-with-device-models/protocol.md`](../../references/domain-emulate-firmware-with-device-models/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

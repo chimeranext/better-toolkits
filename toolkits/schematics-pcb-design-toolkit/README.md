@@ -12,5 +12,4 @@ manufacturing outputs, and netlist comparison. Notion-agnostic content ingestion
 - `references/pcb/` — layout guidelines, manufacturing outputs
 - `scripts/kicad-cli.sh` — ERC/DRC/Gerber/BOM wrapper
 - `scripts/netlist-diff.py` — compare two .net files
-- `skills/deep-research/` — shared from `instructional-design-toolkit`
 - `commands/schematics-import.md` — thin entry

@@ -68,7 +68,7 @@ If none of the above can execute (no PR, no run, no script): verdict is
 
 | Observation | Cause | Actionable (ranked) |
 | --- | --- | --- |
-| Name fails `scripts/ci/check-ci-naming.py` (strict) | Naming violation / legacy name | 1. Rename to `verb-type-subject` (or confirm it is a recorded legacy name). 2. Update branch protection if the old name was required. 3. Re-run the validator. |
+| Name fails `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py` (strict) | Naming violation / legacy name | 1. Rename to `verb-type-subject` (or confirm it is a recorded legacy name). 2. Update branch protection if the old name was required. 3. Re-run the validator. |
 | Job/script file missing (checkout path absent) | Check not actually implemented | 1. Create the real runner (or wire the existing one). 2. Never simulate a pass. 3. Re-run the check. |
 | Script exists, exit != 0 | Failing check | 1. Read the failed log lines (first error). 2. Fix the defect it points to. 3. Re-run locally until exit 0. 4. Push + re-run CI. |
 | Trigger set runs same head twice (push + pull_request both fire) | Duplicate check-runs | 1. Scope `push` to the default branch + `pull_request`. 2. Add `concurrency`/`cancel-in-progress`. 3. Verify via `gh pr checks` that one run remains. |
@@ -81,7 +81,7 @@ Output, `/explain`-style:
 
 1. **Plain prose** — what failed, in one or two sentences, naming the tool and
    the verb (e.g. "The skills-catalog check `check-skills-catalog` exited 1
-   because `scripts/ci/check-skills-catalog.py` reported catalog drift.").
+   because `.github/scripts/check-skills-catalog.py` reported catalog drift.").
 2. **Technical evidence** — the exact command, exit code, and the offending log
    lines (observed, not inferred).
 3. **Ranked actionables** — the fixes from the table, ordered by
@@ -108,3 +108,9 @@ Output, `/explain`-style:
 - Skipping the catalog lookup and diagnosing an unknown name as "infra".
 - Silencing stderr (redirecting it to a null sink) when capturing the run — the
   hook policy forbids dropping stderr entirely.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ci-checks-verify/protocol.md`](../references/ci-checks-verify/protocol.md) (protocol SSOT). Data source: [`shared/references/ci/ci-checks.yml`](../../../../shared/references/ci/ci-checks.yml).
+
+`$ARGUMENTS` must include the failing check name (e.g. `/ci-checks-verify check-skills-catalog`).

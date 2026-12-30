@@ -1,4 +1,4 @@
-# NSQ — No-Squash Merge (doctrina)
+# NSQ — No-Squash Merge (doctrine)
 
 ## Purpose
 

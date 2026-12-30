@@ -10,13 +10,4 @@ description: >-
 
 # evaluate-agent-skills
 
-Read and follow the protocol SSOT:
-
-[`../../references/evaluate-agent-skills/protocol.md`](../../references/evaluate-agent-skills/protocol.md)
-
-Prefer `scripts/evaluate-agent-skills.sh` — it installs missing peers with `uv`
-unless `--no-install`. Require `uv` when install is needed; do not dump manual
-install instructions as the product when the user asked to evaluate.
-
-Claude: `AskUserQuestion` for mode/path when missing. Cursor: **`AskQuestion`**.
-HITL before Tier 3 live evaluation (sandbox + provider cost). Tier 3 is opt-in.
+Read and follow [`references/evaluate-agent-skills/protocol.md`](../../references/evaluate-agent-skills/protocol.md) (protocol SSOT). Scope: Prefer `scripts/evaluate-agent-skills.sh` — it installs missing peers with `uv` unless `--no-install`.

@@ -9,7 +9,7 @@
 # segments — and SHALL match `naming.regex`. Names that predate the convention
 # and could not be renamed (already merged/approved workflows) are recorded under
 # `naming.legacy_allowlist`; they are the ONLY accepted non-conforming check
-# names (see `scripts/ci/check-ci-naming.py --allow-legacy`).
+# names (see `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py --allow-legacy`).
 #
 # Recorded normalization (Jidoka): several illustrative names in design.md were
 # 2-segment (`deploy-migrations`, `check-lint`) or used a verb outside the set
@@ -28,7 +28,7 @@ naming:
   convention: verb-type-subject
   # A check name is <verb>-<type>-<subject> with a verb from `verbs`, then two
   # lowercase alphanumeric segments. This is the normative rule for all check
-  # names (see `scripts/ci/check-ci-naming.py`).
+  # names (see `toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py`).
   regex: "^(check|test|scan|audit|build|verify|validate|enforce|deploy|publish|sync|guard|maintain|review|notify)-[a-z0-9]+-[a-z0-9]+$"
   verbs:
     - check

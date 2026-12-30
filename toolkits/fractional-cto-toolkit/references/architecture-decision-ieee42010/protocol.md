@@ -80,3 +80,12 @@ Guided and bare templates, when present, live under `references/architecture-dec
 - This skill does not write `architecture-description.md`. `/architecture-description-ieee42010` does, and it only indexes this file.
 - **Customer-facing output:** no skill names, `generated_by`, dogfood, or toolkit `ssot:` paths in the emitted body or frontmatter the client reads.
 - **Customer-facing voice:** the filled decision follows [CFM — Customer-facing management docs](../../../../shared/references/engineering-standards/customer-facing-management-docs.md). Descriptive executive prose in the engagement working language. No bare imperatives.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/architecture-decision-ieee42010/protocol.md`](../../references/architecture-decision-ieee42010/protocol.md) (protocol SSOT). The record is MADR 4.0.0. The decision and the rationale sit beside the architecture description. A decision without recorded options and a `because` clause is not complete.
+
+## Defaults
+
+- Customer-facing decision: no skill/`generated_by`/dogfood attribution; descriptive executive voice per `shared/references/engineering-standards/customer-facing-management-docs.md` (not STE/ESP-TS procedure imperatives; English → `asd-ste100-lint.py`, Spanish → `esp-ts-lint.py`)
+- Heading order stays the MADR order. The filled client file writes those headings in the engagement working language.

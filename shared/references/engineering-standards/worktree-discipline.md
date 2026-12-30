@@ -28,6 +28,26 @@ A worktree is ignorable because it is rebuildable from its branch. If a worktree
 - **Draft PR discipline** (better.md / AGENTS.md): parity + always-open-draft-PR is fully compatible with WTD — the draft PR is the association anchor; the worktree is disposable.
 - **CLG** (commit logic groups): each worktree ships its changes as one logical group to its PR.
 
+### 5. Fresh base and post-merge unlinking
+
+Create each worktree from a fresh base (`git fetch origin dev` first; branch
+from `origin/dev`). When its PR merges, unlink it: remove the worktree and
+delete the branch locally and remotely, except long-lived `main`/`dev`.
+Remote auto-delete only covers the remote ref (repo setting
+`delete_branch_on_merge=true`: lo setea el provisioner GGT y lo aserta su
+audit); local refs and worktree directories never delete themselves.
+
+### 6. Evidence home
+
+Durable evidence produced for a change lives at its final repo path inside
+the worktree: `openspec/changes/<change>/evidence/` for change-bound work
+(create the folder when missing), or the owning toolkit's `evidence/` folder
+otherwise. A worktree-root `evidence-*.md` becomes a repo-root file when the
+branch integrates, so root-level evidence is prohibited. Subordinate scratch
+contracts stay at the worktree root (gitignored, never committed). This is
+enforced by the git hooks (`check-evidence-location.sh`) and the code-smells
+detector (HARD on root-level `evidence-*.md`).
+
 ## Consequence
 - Every repo's `.gitignore` SHALL include the worktree dirs.
 - `git status` in a repo with active worktrees SHALL show the repos, not a forest of untracked `.agents/`.
@@ -40,7 +60,7 @@ A fresh worktree lacks `node_modules`/`dist`. The BGI doctrine
 tracked tree. To keep worktrees cheap and builds green, a gate symlinks the new
 worktree's `node_modules` to a shared gitignored cache:
 
-- **Gate:** `scripts/git-hooks/worktree-symlink-build-artifacts.sh`
+- **Gate:** `shared/bootstrap/scripts/worktree-symlink-build-artifacts.sh`
   (`~/.cache/better-toolkits/node_modules-<hash>`).
 - **Trigger:** `post-checkout` / `post-worktree` hook.
 - **Relation to BGI:** WTD declares worktrees transient/rebuildable (the *why*);

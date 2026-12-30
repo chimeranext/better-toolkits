@@ -31,7 +31,7 @@ claude plugin install assurance
 Use monorepo bootstrap:
 
 ```bash
-npx @chimeranext/better-toolkits setup
+curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor
 ```
 
 Or install `better-toolkits-bootstrap@better-toolkits` and run `/toolkits-initial-setup`.

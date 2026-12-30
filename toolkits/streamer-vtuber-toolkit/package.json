@@ -1,0 +1,22 @@
+{
+  "name": "@chimeranext/streamer-vtuber-toolkit",
+  "version": "0.1.0",
+  "description": "Streamer / VTuber toolkit — produce live: Live2D rigging and model management, OBS scene design via MCP, livestream planning, and VTuber show production.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "live2d-rig-from-image",
+        "live2d-manage-models",
+        "obs-design-scenes",
+        "livestream-plan-stage",
+        "vtuber-produce-shows"
+      ]
+    }
+  ]
+}

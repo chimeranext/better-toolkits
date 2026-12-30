@@ -8,8 +8,4 @@ disable-model-invocation: true
 
 # /dogfood — Skill facade
 
-Conceptual practice (`eating your own dog food`). Read and follow:
-
-[`references/dogfood/protocol.md`](../../references/dogfood/protocol.md)
-
-Not a `scripts/*` restriction-check script. Not a `BLOCKED` gate. Confirm live behavior (`~/.local/.google-workspace.env`, `zenity --forms/--checklist`, plugin load, `mcp list` connected) per the protocol.
+Read and follow [`references/dogfood/protocol.md`](../../references/dogfood/protocol.md) (protocol SSOT). Scope: Conceptual practice (`eating your own dog food`).

@@ -7,8 +7,4 @@ description: >
 
 # cicd-github-actions — multi-harness entry (migrated)
 
-> Source: `flutter-boilerplate-monorepo-template/skills/cicd/github-actions`.
-> Protocol SSOT: `toolkits/assurance-toolkit/references/governance/protocol.md`.
-> Template copy retained as shim.
-
-Workflows de testing → deploy; wiring de gates por etapa en CI.
+Read and follow [`references/cicd-github-actions/protocol.md`](../../references/cicd-github-actions/protocol.md) (protocol SSOT). Scope: > Source: `flutter-boilerplate-monorepo-template/skills/cicd/github-actions`.

@@ -106,7 +106,7 @@ removing the `workspaceOpen` entry (Cursor).
 ## After marketplace version bump (maintainers)
 
 CI requires a version bump in `.claude-plugin/marketplace.json` when release-relevant
-files change (`scripts/ci/marketplace_versioning.py`). Cursor does not always drop stale
+files change (`.github/scripts/marketplace_versioning.py`). Cursor does not always drop stale
 cached plugin trees after `agent plugin marketplace update`.
 
 1. List cached versions (optional):

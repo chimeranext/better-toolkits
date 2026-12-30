@@ -9,7 +9,7 @@
 **Impact:** No code behavior broken. No user-facing regression (auth rotation works, upload works, 5-tool catalog works). Impact is process: merge blocked until version/sync gate resolved.
 
 **Fix action plan:**
-1. Verify version bumps (`python3 scripts/ci/marketplace_versioning.py write --range origin/main..HEAD`).
+1. Verify version bumps (`python3 .github/scripts/marketplace_versioning.py write --range origin/main..HEAD`).
 2. Confirm deprecated shims removed (`check_no_stale_deprecated_shims.py` PASS).
 3. Confirm worktree removal (`.agents/worktrees/135-gws-rename`) scheduled for post-merge (HITL).
 4. Confirm `/secret-clear` executed (done — `mnm-secret` cleared).

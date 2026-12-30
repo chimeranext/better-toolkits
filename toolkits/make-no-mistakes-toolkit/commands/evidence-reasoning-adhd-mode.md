@@ -4,4 +4,4 @@ priority: 70
 ---
 # /evidence-reasoning-adhd-mode
 
-Alias de `/evidence-explicit-attribution`. Read and follow [`skills/evidence-explicit-attribution/SKILL.md`](../../skills/evidence-explicit-attribution/SKILL.md) (SSOT). Confirmado por `restrictions-check-ready-to-review-mergeable.sh` (`SCHEMA PASS`) y `restrictions.schema.json`.
+Alias de `/evidence-explicit-attribution`. Read and follow [`skills/evidence-explicit-attribution/SKILL.md`](../../skills/evidence-explicit-attribution/SKILL.md) (SSOT). Confirmado por `toolkits/make-no-mistakes-toolkit/scripts/restrictions-check-ready-to-review-mergeable.sh` (`SCHEMA PASS`) y `restrictions.schema.json`.

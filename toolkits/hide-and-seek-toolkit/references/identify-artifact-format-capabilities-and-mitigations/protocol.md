@@ -56,3 +56,11 @@ Pattern-based JS analysis (hexvero) can miss indirect code; mitigation flags are
 ## Cross-references
 
 [`parse-byte-structures-with-templates`](../parse-byte-structures-with-templates/protocol.md); [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md); [`protect-design-obfuscation-and-verify-builds`](../protect-design-obfuscation-and-verify-builds/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/identify-artifact-format-capabilities-and-mitigations/protocol.md`](../../references/identify-artifact-format-capabilities-and-mitigations/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

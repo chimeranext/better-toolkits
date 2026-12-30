@@ -138,3 +138,59 @@ The review will appear on the PR signed by `<app-name>[bot]`.
 - The private key (`*.pem`) is **never** committed, printed, or shared. It lives only in `~/.agents/`.
 - `~/.agents/.heimdall.env` must have mode `0600`.
 - The App is created with the least privilege possible (`pull_requests: write` + `issues: write`, minimum to post the review and comment on the thread).
+
+## Migrated from SKILL.md (SSS remediation)
+
+## What it achieves
+
+When you choose `--post --github-app` in `/local-pr-review`, the review **posts as your GitHub App**
+(`<app-name>[bot]`), not as `github-actions[bot]` nor as your user. It is the same
+model as CodeRabbit / Greptile, but with your own App and 100% local.
+
+It does not depend on the ChimeraNext App: each founder creates their own.
+
+## Step summary (details in the protocol)
+
+1. **Create the App in the ORG settings**:
+   `https://github.com/organizations/{organization-id}/settings/apps/new`
+
+- Permissions: `Pull requests: Read & write` + `Issues: Write` (to comment on the PR thread) + `Contents: Read-only` + `Metadata: Read-only`.
+   - Do **not** check `Expire user authorization tokens`, `Request user authorization (OAuth)`,
+     or `Enable Device Flow` (they are user OAuth; Heimdall uses installation tokens).
+
+2. **Generate and save the private key**: `~/.agents/heimdall-review.pem` (mode 0600).
+
+3. **Register in `~/.agents/.heimdall.env`**:
+   ```
+   HEIMDALL_GITHUB_APP_ID=<app_id>
+   HEIMDALL_GITHUB_APP_KEY=~/.agents/heimdall-review.pem
+   ```
+
+4. **Install the App** in your org and select the repos.
+
+5. **Verify** (dry-run first):
+   ```bash
+   heimdall-review pr <n> --github-app
+   heimdall-review pr <n> --post --github-app
+   ```
+
+## Manifest template
+
+`references/github-app-setup/github-app-manifest.json` — reusable for creating the App.
+
+## Verify installation across multiple orgs
+
+If the App will be installed across multiple organizations, use the standalone verification
+script (real example in `chimeranext/internal-org-gate` → `scripts/check-heimdall-app-installs.mjs`):
+
+```bash
+GH_TOKEN=... node scripts/check-heimdall-app-installs.mjs
+```
+
+Lists the orgs with the App installed vs. the missing ones. GitHub does not allow one
+App to install another automatically: this script only tells you where the admin's manual
+click is missing.
+
+## Launch the command
+
+Use `/assurance:github-app-setup` to run this guide interactively with the founder.

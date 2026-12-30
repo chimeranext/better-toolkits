@@ -14,12 +14,12 @@ claude plugin install better-toolkits-bootstrap@better-toolkits
 Headless / OpenCode-only:
 
 ```bash
-npx @chimeranext/better-toolkits setup
-npx @chimeranext/better-toolkits setup --dry-run
+curl -fsSL https://toolkits.chimeranext.dev/install-<harness>.sh | bash  # <harness> = opencode | claude | cursor
+node <clone>/shared/bootstrap/cli/bin/better-toolkits.js setup --dry-run
 # optional npm CLIs after stderr:
-npx @chimeranext/better-toolkits setup --also-npm
+node <clone>/shared/bootstrap/cli/bin/better-toolkits.js setup --also-npm
 # shared repo config (HITL):
-npx @chimeranext/better-toolkits setup --project
+node <clone>/shared/bootstrap/cli/bin/better-toolkits.js setup --project
 ```
 
 Protocol SSOT:

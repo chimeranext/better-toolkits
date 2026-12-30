@@ -54,6 +54,17 @@ python3 shared/references/ears/scripts/ears-lint.py --markdown "$BRIEF_FILE"
 
 `shared/hooks/bilingual/detect.py` also lints those candidates on create/edit. Informal AC (tests, docs, process) without `shall`/`debe` / EARS openers are skipped. After EARS, route full-file voice through ASD-STE100 (EN) or ESP-TS (ES) when the producer emits customer-facing requirement prose. See `shared/references/ears/README.md`.
 
+### Acceptance Criterion ids
+
+Every item under `### Acceptance Criteria` uses this Markdown shape so Linear web and mobile keep a readable list:
+
+```markdown
+- AC-01 [ ] Given {precondition}. When {exercise}. Then {observable result}.
+- AC-02 [x] When {event}, the {system} shall {observable behavior}.
+```
+
+The bullet comes **before** the id. The id uses at least two digits (`AC-01` … `AC-09`, then `AC-10`). Duplicate ids fail. Evidence comments cite the same id: `[FIX-EVIDENCE] AC-01`.
+
 ---
 
 ## Substantive vs. stub
@@ -66,6 +77,8 @@ Stub indicators:
 - Repeated `N/A` across every section (rather than thoughtful "N/A — this issue doesn't have a UX surface" with reasoning).
 - A 1-line description with the headers but no narrative.
 - Empty bullets in `Acceptance Criteria` or `Context Files`.
+- An Acceptance Criterion that is not `- AC-NN [ ]` / `- AC-NN [x]` (bullet, two-digit id, checkbox).
+- An Acceptance Criterion with no observable Then/Entonces and no shall/debe.
 - Placeholder paths like `path/to/file` not replaced with real paths.
 
 If any of these dominate the brief, treat the issue as **not redacted** and recommend running `/make-no-mistakes:spike-recommend {ID}` first.

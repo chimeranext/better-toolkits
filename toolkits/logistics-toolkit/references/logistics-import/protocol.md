@@ -4,7 +4,7 @@ Harness-agnostic body. Thin entry: `commands/logistics-import.md`.
 
 ## Preflight
 
-1. Verify `notion-batch` MCP is connected (tool available) and `NOTION_API_KEY` is set.
+1. Verify `notion-multi-workspace` MCP is connected (tool available) and `NOTION_API_KEY` is set.
 2. Parse root id (server accepts full URLs).
 3. Confirm output destination (writes outside workspace need explicit human OK).
 

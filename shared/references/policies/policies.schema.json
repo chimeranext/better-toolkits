@@ -38,6 +38,23 @@
         }
       },
       "additionalProperties": false
+    },
+    "long_lived_branches": {
+      "type": "object",
+      "required": ["branches"],
+      "properties": {
+        "branches": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "protect_against_deletion": { "type": "boolean" },
+        "never_pr_head": { "type": "boolean" },
+        "enforced_by": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

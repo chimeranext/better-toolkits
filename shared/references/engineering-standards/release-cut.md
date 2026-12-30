@@ -1,4 +1,4 @@
-# REL — Release Cut (doctrina)
+# REL — Release Cut (doctrine)
 
 ## Purpose
 

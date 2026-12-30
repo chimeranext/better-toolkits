@@ -1,9 +1,10 @@
 # Makefile — thin ergonomic wrapper for /toolkits-initial-setup (per-phase).
+# MfS: every recipe is ./scripts/make-*.sh only. See
+# shared/references/engineering-standards/makefile-scripts-only.md
 #
 # NOT an orchestrator replacement: phases need runtime harness detection + HITL.
-# This aliases the existing CLI/scripts. It does NOT fuse the two protocol parts:
-#   - Part L (LOCAL, dev machine): harness detect/audit/propose/install/verify.
-#   - Part R (REPO, remote/protection): GGT audit + policy provisioning (admin).
+#   - Part L (LOCAL): harness detect/audit/propose/install/verify.
+#   - Part R (REPO): GGT audit + policy provisioning (admin).
 # REPO targets are never part of `setup`; they are explicit and permission-gated.
 #
 # Usage:
@@ -16,63 +17,44 @@
 # Platform: POSIX (bash + node). Windows twin: Makefile.windows (PowerShell).
 
 SHELL := bash
-BETTER := node shared/bootstrap/cli/bin/better-toolkits.js
-PROMPT := bash shared/bootstrap/scripts/make-prompt.sh
 HARNESS ?=
 REPO ?= $(shell gh repo view --json nameWithOwner -q .nameWithOwner)
+export HARNESS
+export REPO
 
 .PHONY: help setup doctor verify \
         local-detect local-audit local-propose local-install local-verify \
         repo-audit repo-setup
 
 help:
-	@echo "LOCAL (Part L): setup, local-detect, local-audit, local-propose, local-install, local-verify, doctor"
-	@echo "REPO (Part R): repo-audit (read-only), repo-setup (requiere admin y gh)"
-
-# ============================ Part L — LOCAL (dev machine) ============================
+	./scripts/make-help.sh
 
 local-detect:
-	@echo "[Part L][phase 1] detectar harnesses (HARNESS='$(HARNESS)')"
-	@test -n "$(HARNESS)" && echo "  harness fijado: $(HARNESS)" || echo "  auto-detección: la hace el CLI en audit/install"
+	./scripts/make-local-detect.sh
 
 local-audit:
-	@echo "[Part L][phase 2] audit (read-only)"
-	$(BETTER) setup --phases audit --harness $(HARNESS)
+	./scripts/make-local-audit.sh
 
 local-propose:
-	@echo "[Part L][phase 3] propose — revisa los diffs propuestos (HITL)"
+	./scripts/make-local-propose.sh
 
 local-install:
-	@echo "[Part L][phase 5] install"
-	$(BETTER) setup --phases install --harness $(HARNESS)
+	./scripts/make-local-install.sh
 
 local-verify:
-	@echo "[Part L][phase 6] verify"
-	$(BETTER) setup --phases verify --harness $(HARNESS)
+	./scripts/make-local-verify.sh
 
 doctor:
-	$(BETTER) doctor
+	./scripts/make-doctor.sh
 
-verify: local-verify
+verify:
+	./scripts/make-local-verify.sh
 
-# Chain Part L phases in order, prompting the user between each phase.
 setup:
-	@for ph in detect audit propose install verify; do \
-	  $(MAKE) local-$$ph || exit 1; \
-	  [ "$$ph" = "verify" ] || $(PROMPT) "tras fase $$ph" || exit 1; \
-	done; \
-	echo "bootstrap LOCAL completo"
-
-# ============================ Part R — REPO (remote/protection) ============================
-# Explicit, separate, and HITL-gated. Never pulled in by `setup`.
+	./scripts/make-setup.sh
 
 repo-audit:
-	@test -n "$(REPO)" || { echo "define REPO=owner/repo (o necesitas gh)"; exit 1; }
-	@echo "[Part R] audit GGT (read-only) — repo $(REPO)"
-	bash scripts/ci/audit-repo-gitflow.sh --repo $(REPO)
+	./scripts/make-repo-audit.sh
 
-repo-setup: repo-audit
-	@echo "[Part R] provisioning de protección (ruleset/GGT/CODEOWNERS) — requiere admin"
-	$(PROMPT) "aplicar políticas REPO (admin)"
-	bash toolkits/assurance-toolkit/scripts/assurance-repo-setup/ensure-rule-set.sh
-	bash toolkits/assurance-toolkit/scripts/assurance-repo-setup/ensure-audit-repo.sh
+repo-setup:
+	./scripts/make-repo-setup.sh

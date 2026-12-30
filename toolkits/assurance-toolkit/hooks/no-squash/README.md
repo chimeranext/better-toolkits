@@ -46,4 +46,4 @@ copies under `toolkits/*/hooks/no-squash` must stay in sync (vendored for
 independent plugin publish).
 
 Vendor sync (copy this tree into `toolkits/*/hooks/no-squash/`):
-`bash scripts/sync-hooks-from-shared.sh` · Windows: `pwsh -File scripts/sync-hooks-from-shared.ps1`.
+`bash shared/bootstrap/scripts/sync-hooks-from-shared.sh` · Windows: `pwsh -File shared/bootstrap/scripts/sync-hooks-from-shared.ps1`.

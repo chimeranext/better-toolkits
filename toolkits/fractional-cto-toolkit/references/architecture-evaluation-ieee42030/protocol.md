@@ -31,3 +31,12 @@ projects/<slug>/architecture/architecture-evaluation.md
 - `/architecture-description-ieee42010` is the only command that invokes this one.
 - **Customer-facing output:** no skill names, `generated_by`, dogfood, or toolkit `ssot:` paths in the emitted body or frontmatter the client reads.
 - **Customer-facing voice:** the filled evaluation follows [CFM — Customer-facing management docs](../../../../shared/references/engineering-standards/customer-facing-management-docs.md). Descriptive executive prose in the engagement working language. No bare imperatives.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/architecture-evaluation-ieee42030/protocol.md`](../../references/architecture-evaluation-ieee42030/protocol.md) (protocol SSOT). `/architecture-description-ieee42010` invokes this skill when M-02 evaluates the architecture. The output is ISO/IEC/IEEE 42030:2019.
+
+## Defaults
+
+- Customer-facing evaluation: no skill/`generated_by`/dogfood attribution; descriptive executive voice per `shared/references/engineering-standards/customer-facing-management-docs.md` (not STE/ESP-TS procedure imperatives; English → `asd-ste100-lint.py`, Spanish → `esp-ts-lint.py`)
+- Filled body in the engagement working language. The protocol shell stays English.

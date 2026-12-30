@@ -18,7 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **subagents-opencode workers are headless runs, not TUIs:** the protocol now
+  prescribes `opencode run --standalone --auto --model <provider/model>
+  "<subordinate>"` (both flags belong to `run`, explicitly NOT the TUI — the
+  TUI rejects `--model`, verified on opencode v2.6.7). Launch, follow-ups
+  (`--session`), tracking by process exit, and retire (ledger + session
+  delete, no tab) rewritten accordingly; herdr TUI workers retired for
+  opencode slices.
+
 ### Added
+- **BIB AC ids:** Acceptance Criteria use `- AC-01 [ ]` (bullet, two-digit id, checkbox) for Linear readability. `detect.py` enforces unique ids. Generic QA handoff: `shared/references/engineering-standards/qa-handoff.md` with optional `qaHandoff` config.
 - **Pandoc export (neutral):** `shared/references/pandoc-export/better.tex` + `block-id.lua` + `resolve-template.sh` / `seed-cache.sh` — vault brand `_templates/export/*.tex` first; `better.tex` + `~/.config/better-toolkits/pandoc-export/` as fallback/seed.
 - **BDD lint:** `shared/references/bdd/scripts/bdd-lint.py` for Given/When/Then (Dado/Cuando/Entonces).
 - **29148 output path:** default `projects/<slug>/requirements/`; fallback under `Documentos/*`; documents only (no tracker issues).
@@ -30,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Practice note: https://kiro.dev/docs/specs/best-practices/
 
 ### Changed
+- **`/ready-to-review-mergeable` default branch gate:** before opening a draft PR and before leaving the PR Ready, the command reads both `defaultBranchRef` and `origin/HEAD`. It never assumes `main`. A missing source or a mismatch stops the command.
+- **`/secret-input` Linux display backends:** `secret-store.sh` detects Wayland vs X11. Zenity tries the default GTK renderer first (X11 and healthy Wayland). If GTK4 fails with Gdk Error 71 / dmabuf / EGL, it retries `GSK_RENDERER=cairo`. The command reports the real zenity error instead of treating the crash as a cancel.
 - **CvC + PRDS:** English commit/PR prose passes ASD-STE100 via
   `shared/references/asd-ste100/scripts/prose_gate.py` (pre-commit
   `asd-ste100-commit-prose`; PRDS `detect.py` after section checks).

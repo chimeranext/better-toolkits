@@ -1,0 +1,14 @@
+---
+name: web3-tools-optimism-query-data
+version: 0.1.0
+description: >
+  Optimism chain data reads: stub scaffold for the optimism slice of
+  blockchain-web3-toolkit. Use when the user asks for "optimism docs",
+  "optimism MCP", "optimism testnet", "optimism faucet", "optimism deploy", or
+  the Spanish triggers "optimism documentación", "optimism testnet",
+  "optimism cómo despliego", "optimism faucet", "optimism agentes MCP".
+---
+
+# web3-tools-optimism-query-data
+
+Read and follow [`references/web3-tools-optimism-query-data/protocol.md`](../../references/web3-tools-optimism-query-data/protocol.md) (protocol SSOT) once filled. Scope: optimism query slice; testnet first; the agent never holds the user's private key; the human signs.

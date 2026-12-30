@@ -1,5 +1,5 @@
 ---
-description: "Validate SKILL.md files against the Agent Skills specification (agentskills.io). Deterministic, offline, no external deps. Runs scripts/ci/validate-skills.py over the repo skills. Reports non-conformance (missing frontmatter, invalid name/description)."
+description: "Validate SKILL.md files against the Agent Skills specification (agentskills.io). Deterministic, offline, no external deps. Runs toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py over the repo skills. Reports non-conformance (missing frontmatter, invalid name/description)."
 argument-hint: "[roots...]"
 priority: 86
 ---
@@ -10,7 +10,7 @@ Read and follow [`references/validate-skills/protocol.md`](../references/validat
 Run the deterministic checker:
 
 ```bash
-python3 scripts/ci/validate-skills.py
+python3 toolkits/make-no-mistakes-toolkit/scripts/validate-skills.py
 ```
 
 `$ARGUMENTS` (opcional): raíces custom a validar. Exit: `0` OK · `1` problemas ·

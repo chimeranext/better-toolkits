@@ -1,0 +1,14 @@
+---
+name: web3-tools-monad-derive-docs
+version: 0.1.0
+description: >
+  Monad docs/MCP lookup: stub scaffold for the monad slice of
+  blockchain-web3-toolkit. Use when the user asks for "monad docs",
+  "monad MCP", "monad testnet", "monad faucet", "monad deploy", or
+  the Spanish triggers "monad documentación", "monad testnet",
+  "monad cómo despliego", "monad faucet", "monad agentes MCP".
+---
+
+# web3-tools-monad-derive-docs
+
+Read and follow [`references/web3-tools-monad-derive-docs/protocol.md`](../../references/web3-tools-monad-derive-docs/protocol.md) (protocol SSOT) once filled. Scope: monad derive slice; testnet first; the agent never holds the user's private key; the human signs.

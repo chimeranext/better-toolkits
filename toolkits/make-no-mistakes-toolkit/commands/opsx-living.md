@@ -17,7 +17,7 @@ Startup-agnostic `living.md` protocol — QA overlay (`QA overlayer`), not `open
 
 **Steps (normative):**
 1. Discover changes; pre-flight conflicts — if any conflict exists, stop and ask human for resolution (see `systematic-debugging` Phase 3: single hypothesis test).
-2. Run standards checker (`scripts/opsx_living_standards.py`) — writes ISO 29148 / IEEE 29119-3 / ISO 31000 cells (`PASS` / `PARTIAL` / `FAIL`). Recompute those cells on every run (no cached stale results).
+2. Run standards checker (`toolkits/make-no-mistakes-toolkit/scripts/opsx_living_standards.py`) — writes ISO 29148 / IEEE 29119-3 / ISO 31000 cells (`PASS` / `PARTIAL` / `FAIL`). Recompute those cells on every run (no cached stale results).
 3. Append audit rows + changelog blocks for **new** deltas (or revision blocks per HITL); refresh Part 2 with fold rules (`Proceedencia` under each `# Study: Second of Study` heading). Do **NOT** concatenate delta bodies.
 4. Link `openspec/features/<feature>.md` to `living.md`.
 5. `openspec validate --specs` (no `--store`) — verifies `living.md` independently without overwriting `specs/`.

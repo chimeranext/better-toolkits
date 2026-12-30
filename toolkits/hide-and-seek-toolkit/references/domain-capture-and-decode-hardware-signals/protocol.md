@@ -46,3 +46,11 @@ Capture-hardware and host-stack prerequisites per tool; alpha maturity (usb-rea)
 ## Cross-references
 
 [`domain-emulate-and-interact-with-external-devices`](../domain-emulate-and-interact-with-external-devices/protocol.md); [`protocol-decode-and-fuzz-message-formats`](../protocol-decode-and-fuzz-message-formats/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-capture-and-decode-hardware-signals/protocol.md`](../../references/domain-capture-and-decode-hardware-signals/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

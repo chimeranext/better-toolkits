@@ -19,7 +19,7 @@ languages on EARS templates (EN `shall` patterns vs ES `debe` patterns).
 | Emitter | What to lint |
 | --- | --- |
 | `requirements-authoring-ieee29148` | FR/NFR lines in the filled SRS (+ checklist/verification if they restate them) |
-| Bilingual Issue Brief (Linear / GitHub Issues) | Behavioral bullets under `### Acceptance Criteria` |
+| Bilingual Issue Brief (Linear / GitHub Issues) | Behavioral bullets under `### Acceptance Criteria` (`- AC-01 [ ]` …) |
 | `spike-recommend` / `spec-recommend` / any skill that `save_issue` / `gh issue create\|edit` | Same AC bullets before write |
 
 Informal AC (“unit tests pass”, “docs updated”) are **not** EARS candidates —

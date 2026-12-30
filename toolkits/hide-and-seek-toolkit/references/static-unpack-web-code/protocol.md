@@ -47,3 +47,11 @@ Coverage is bundler/packers-specific per upstream; wasm decompilation fidelity v
 ## Cross-references
 
 [`platform-intercept-web-and-app-traffic`](../platform-intercept-web-and-app-traffic/protocol.md); [`platform-decode-javascript-and-hermes-bytecode`](../platform-decode-javascript-and-hermes-bytecode/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/static-unpack-web-code/protocol.md`](../../references/static-unpack-web-code/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

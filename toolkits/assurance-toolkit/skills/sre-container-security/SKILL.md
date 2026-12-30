@@ -7,9 +7,4 @@ description: >
 
 # sre-container-security — multi-harness entry (migrated)
 
-> Source: `flutter-boilerplate-monorepo-template/skills/system-reliability-engineering/container-security`.
-> Protocol SSOT: `toolkits/assurance-toolkit/references/security/protocol.md`.
-> Template copy retained as shim.
-
-Image scanning + signing (notary/cosign), Falco runtime, CVE scanning.
-Alimenta supply-chain firmada.
+Read and follow [`references/sre-container-security/protocol.md`](../../references/sre-container-security/protocol.md) (protocol SSOT). Scope: > Source: `flutter-boilerplate-monorepo-template/skills/system-reliability-engineering/container-security`.

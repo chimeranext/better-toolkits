@@ -44,13 +44,6 @@
       ]
     },
     {
-      "name": "archive",
-      "version": "1",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "assurance",
       "version": "1",
       "files": [
@@ -142,13 +135,6 @@
     },
     {
       "name": "budget-pacing",
-      "version": "1",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "bulk-archive",
       "version": "1",
       "files": [
         "SKILL.md"

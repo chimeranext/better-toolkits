@@ -7,9 +7,4 @@ description: >
 
 # flutter-security — multi-harness entry (migrated)
 
-> Source: `flutter-boilerplate-monorepo-template/skills/flutter/security`.
-> Protocol SSOT: `toolkits/assurance-toolkit/references/security/protocol.md`.
-> Template copy retained as shim.
-
-Certificate pinning, secure storage, encryption, biometric auth, obfuscation,
-root/jailbreak detection. Maps to mobile MASVS traceability.
+Read and follow [`references/flutter-security/protocol.md`](../../references/flutter-security/protocol.md) (protocol SSOT). Scope: > Source: `flutter-boilerplate-monorepo-template/skills/flutter/security`.

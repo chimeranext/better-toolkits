@@ -6,8 +6,4 @@ description: >
 
 # formal-lift-instructions-to-ir
 
-Read and follow the protocol SSOT:
-
-[`references/formal-lift-instructions-to-ir/protocol.md`](../../references/formal-lift-instructions-to-ir/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/formal-lift-instructions-to-ir/protocol.md`](../../references/formal-lift-instructions-to-ir/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

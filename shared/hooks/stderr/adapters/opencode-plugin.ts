@@ -6,7 +6,9 @@
  * MNM_DISABLE_STDERR_HOOK=1. Skill/reference registration stays on (it is the
  * toolkit's OpenCode2 entry point); to skip it too, set MNM_DISABLE_HARNESS=1.
  *
- * Detector logic mirrors hooks/stderr/detect.py exactly (patterns, quote-stripping, executor handling, sink rules) - keep in sync.
+ * Detector logic SSOT: shared/hooks/stderr/detect.py. This adapter delegates to
+ * detect.py (sibling copy or toolkit source) via python3. Inline fallback is
+ * kept only when detect.py is unavailable (migration debt closed by delegation).
  *
  * Zero-dependency by design: no bare npm imports. The OpenCode server-side
  * plugin loader (observed v2.0.5) does not resolve bare package specifiers
@@ -104,6 +106,19 @@ function scanScriptFile(command: string): string {
 function deny(command: string): string | null {
   if (process.env.MNM_DISABLE_STDERR_HOOK === "1") return null
   if (!command || !command.trim()) return null
+  // Prefer the canonical detect.py (sibling copy or toolkit source) to avoid drift.
+  const candidates = [
+    join(ADAPTER_DIR, "detect.py"),
+    join(TOOLKIT_ROOT, "shared", "hooks", "stderr", "detect.py"),
+  ]
+  for (const detectPy of candidates) {
+    if (!existsSync(detectPy)) continue
+    const r = spawnSync("python3", [detectPy, "--command", command], { encoding: "utf-8", timeout: 5000 })
+    if (r.status === 2) return (r.stderr || "BLOCKED: stderr policy violation").trim()
+    if (r.status === 0) return null
+    // unexpected status: fall through to inline fallback
+  }
+  // Inline fallback (kept only when detect.py is unavailable).
   const scan = scanText(command) + "\n" + scanScriptFile(command)
   for (const pat of SILENCE) {
     if (pat.test(scan)) {
@@ -121,11 +136,12 @@ function deny(command: string): string | null {
   // stderr to a SEPARATE file is forbidden: separate error files get missed
   // in audits. Fold stderr into the same log instead.
   if (HAS_STDERR_FILE.test(foldScan)) {
-    return "PROHIBIDO: redirigir stderr a un archivo separado (2> archivo). Los errores en archivo aparte se omiten en auditorías. Usa `> out.log 2>&1` o `2>&1 | tee run.log`. Tampoco redirijas stderr a /dev/null (2>/dev/null, 2> /dev/null, 2>>/dev/null, &>/dev/null).";
+    return "PROHIBIDO: redirigir stderr a un archivo separado (2> archivo). Los errores en archivo aparte se omiten en auditorías. Usa `> out.log 2>&1` o `2>&1 | tee run.log`.";
   }
   if (BARE_FOLD.test(foldScan)) {
-    if (!(HAS_FILE_SINK.test(foldScan) || HAS_TEE_FILE.test(foldScan))) {
-      return "PROHIBIDO: 2>&1 desnudo pliega errores en stdout sin sink de log. Usa archivos (`> out.log 2>&1`) o `cmd 2>&1 | tee run.log`. Tampoco redirijas stderr a /dev/null (2>/dev/null, 2> /dev/null, 2>>/dev/null, &>/dev/null).";
+    const HAS_PIPE_VIEWER = /2\s*>&\s*1\s*\|\s*(?:head|tail|grep|rg|awk|sed|cut|sort|uniq|wc|less|more|cat|tee|jq|python3?|node|ruby|perl)\b/
+    if (!(HAS_FILE_SINK.test(foldScan) || HAS_TEE_FILE.test(foldScan) || HAS_PIPE_VIEWER.test(foldScan))) {
+      return "PROHIBIDO: 2>&1 desnudo pliega errores en stdout sin sink de log. Usa archivos (`> out.log 2>&1`), `cmd 2>&1 | tee run.log`, o un pipe a visor (`cmd 2>&1 | head`).";
     }
   }
   return null

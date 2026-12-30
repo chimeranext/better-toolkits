@@ -45,3 +45,11 @@ Target Go-version compatibility depends on selected release/parser (Redress); st
 ## Cross-references
 
 [`static-decompile-native-binaries`](../static-decompile-native-binaries/protocol.md); [`identify-artifact-format-capabilities-and-mitigations`](../identify-artifact-format-capabilities-and-mitigations/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-recover-go-runtime-metadata/protocol.md`](../../references/platform-recover-go-runtime-metadata/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

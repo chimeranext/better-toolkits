@@ -6,8 +6,4 @@ description: >
 
 # static-decompile-native-binaries
 
-Read and follow the protocol SSOT:
-
-[`references/static-decompile-native-binaries/protocol.md`](../../references/static-decompile-native-binaries/protocol.md)
-
-Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.
+Read and follow [`references/static-decompile-native-binaries/protocol.md`](../../references/static-decompile-native-binaries/protocol.md) (protocol SSOT). Scope: Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox...

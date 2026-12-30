@@ -17,6 +17,16 @@ language_build = [
   ".next/",
   ".turbo/",
   "__pycache__/",
+  # Slash-less cache names: the worktree gate creates these as symlinks to
+  # the shared cache, and trailing-slash patterns do not match symlink files.
+  ".next",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".tox",
+  "__pycache__",
+  "_build",
+  "htmlcov",
   "*.py[cod]",
   ".zig-cache/",
   "zig-cache/",

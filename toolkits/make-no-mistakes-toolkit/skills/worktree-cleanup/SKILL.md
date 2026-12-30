@@ -17,6 +17,4 @@ description: >
 
 # worktree-cleanup
 
-Read and follow [`protocol.md`](../../references/worktree-cleanup/protocol.md) (protocol SSOT). Frontmatter triggers unchanged.
-
-Claude Code slash path for the docker-inclusive reclaim: `/make-no-mistakes:disk-cleanup` (delegates stages 2–3 to this classifier).
+Read and follow [`references/worktree-cleanup/protocol.md`](../../references/worktree-cleanup/protocol.md) (protocol SSOT). Scope: Claude Code slash path for the docker-inclusive reclaim: `/make-no-mistakes:disk-cleanup` (delegates stages 2–3 to this classifier).

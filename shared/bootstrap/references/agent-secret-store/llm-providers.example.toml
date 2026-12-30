@@ -1,0 +1,52 @@
+# Non-secret LLM provider registry — copy to ~/.agents/llm-providers.toml.
+# Secrets live only in the file named by [secrets].env_path (mode 0600).
+# This file MUST NOT contain secret values.
+#
+# Override for tests/CI: LLM_PROVIDERS_FILE=/path/to/llm-providers.toml
+
+[secrets]
+env_path = "~/.agents/secrets.env"
+
+[models]
+
+# Ranking entries are array-of-tables items. `provider` is an alias declared
+# under [models.providers.*]; `model` is that provider's native model id.
+# The same model served by two providers is two separate entries.
+#
+# Optional metrics: OpenRouter publishes measured throughput_last_30m per
+# endpoint. NIM, OpenCode and Numes publish no throughput. Do not invent
+# values: any other metric needs your own measurement with measured_at.
+[[models.ranking]]
+provider = "openrouter"
+model = "nvidia/nemotron-3.5-lightning:free"
+
+[[models.ranking]]
+provider = "openrouter"
+model = "deepseek/deepseek-v4.1-flash:free"
+
+[[models.ranking]]
+provider = "nim"
+model = "nvidia/nemotron-3.5-lightning"
+
+[[models.ranking]]
+provider = "opencode"
+model = "deepseek/deepseek-v4.1-flash:free"
+
+[[models.ranking]]
+provider = "numes"
+model = "deepseek/deepseek-v4.1-flash:free"
+
+[models.providers.openrouter]
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[models.providers.nim]
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+
+[models.providers.opencode]
+# Local/self-hosted provider: omit api_key_env when it needs no credential.
+api_key_env = "OPENCODE_API_KEY"
+
+[models.providers.numes]
+api_key_env = "NUMES_API_KEY"

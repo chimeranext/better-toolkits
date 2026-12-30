@@ -53,3 +53,11 @@ Version/platform limits per tool (WinDbg MCP needs 1.2610.1001.0+ and one active
 ## Cross-references
 
 [`dynamic-trace-runtime-events`](../dynamic-trace-runtime-events/protocol.md); [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md); [`dynamic-dump-and-rebuild-running-processes`](../dynamic-dump-and-rebuild-running-processes/protocol.md); [`domain-emulate-firmware-with-device-models`](../domain-emulate-firmware-with-device-models/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/debug-step-through-running-code/protocol.md`](../../references/debug-step-through-running-code/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

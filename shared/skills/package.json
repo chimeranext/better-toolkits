@@ -1,6 +1,6 @@
 {
   "name": "@chimeranext/better-toolkits-shared",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Transversal skills for the better-toolkits monorepo.",
   "license": "BSL-1.1",
@@ -9,7 +9,14 @@
       "source": "chimeranext/better-toolkits",
       "skills": [
         "local-pr-review",
-        "requirements-authoring-ieee29148"
+        "requirements-authoring-ieee29148",
+        "gwscli",
+        "gwscli-shared",
+        "gmail-howto",
+        "gmail-triage",
+        "gdrive-howto",
+        "gdrive-recipe-find-large-files",
+        "gmail-recipe-create-filter"
       ]
     }
   ]

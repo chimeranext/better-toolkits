@@ -1,4 +1,4 @@
-# DPC — Dependency Caching (doctrina)
+# DPC — Dependency Caching (doctrine)
 
 ## Purpose
 

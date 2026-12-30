@@ -49,3 +49,11 @@ Prerequisites are strict in the source index: r2frida needs compatible radare2 +
 ## Cross-references
 
 [`dynamic-trace-runtime-events`](../dynamic-trace-runtime-events/protocol.md); [`dynamic-dump-and-rebuild-running-processes`](../dynamic-dump-and-rebuild-running-processes/protocol.md); [`dynamic-neutralize-anti-debug-and-anti-vm-checks`](../dynamic-neutralize-anti-debug-and-anti-vm-checks/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/dynamic-instrument-running-code/protocol.md`](../../references/dynamic-instrument-running-code/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

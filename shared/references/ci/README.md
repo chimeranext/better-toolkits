@@ -6,7 +6,7 @@ One-page reference. The machine-readable SSOT is
 **Naming convention:** every check name is `verb-type-subject` — lowercase,
 three segments, matching
 `^(check|test|scan|audit|build|verify|validate|enforce|deploy|publish|sync|guard|maintain|review|notify)-[a-z0-9]+-[a-z0-9]+$`.
-Validate with `python3 scripts/ci/check-ci-naming.py`.
+Validate with `python3 toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py`.
 
 **Invocation order:** phases run **1 → 10**; each phase's **core** checks are
 always included; **opt-in** checks are enabled only on explicit confirmation
@@ -37,4 +37,4 @@ table) are shown in parentheses.
 - `/ci-checks-setup` — interactive phase walk 1→10; emits the workflow set in phase order.
 - `/ci-checks-verify <check>` — diagnose a failing check (real run/query → cause + ranked actionables).
 - `/ci-checks-audit` — compare actual workflow jobs vs this catalog (missing core, extra/unnamed, duplicate runs, naming violations).
-- `python3 scripts/ci/check-ci-naming.py [--allow-legacy]` — naming validator.
+- `python3 toolkits/make-no-mistakes-toolkit/scripts/check-ci-naming.py [--allow-legacy]` — naming validator.

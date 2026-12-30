@@ -146,3 +146,11 @@ headless CLI (adb/apkanalyzer/CLI decompilers) preferred over GUI steps.
 [`dynamic-instrument-running-code`](../dynamic-instrument-running-code/protocol.md);
 [`platform-intercept-web-and-app-traffic`](../platform-intercept-web-and-app-traffic/protocol.md);
 [`identify-artifact-format-capabilities-and-mitigations`](../identify-artifact-format-capabilities-and-mitigations/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/platform-inspect-android-packages/protocol.md`](../../references/platform-inspect-android-packages/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

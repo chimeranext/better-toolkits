@@ -1,4 +1,4 @@
-# MPH — Main Protections & HITL Merge Guard (doctrina)
+# MPH — Main Protections & HITL Merge Guard (doctrine)
 
 ## Purpose
 
@@ -10,17 +10,18 @@ The control is layered: policy (ruleset), identity (2FA), and tool boundary
 ## Doctrine
 
 1. **Default branch is protected by a ruleset**, not by convention:
-   - Only a small, named team may bypass (e.g. `founders`). No other actor.
+   - Only organization admins may bypass. In this org the admins are the
+     founders. No other actor.
    - Required reviews and status checks are always on.
    - Direct pushes to the default branch are forbidden; changes arrive via PR.
    - **Merge method by flow (GitFlow):** feature branches integrate into `develop`
      by **rebase** (linear). `develop` integrates into `main` by **merge commit**
      (first-parent traceability). Squash is always forbidden (NSQ).
-2. **Bypass is an exception, not a right.** The bypass team exists to unblock
+2. **Bypass is an exception, not a right.** The bypass actor exists to unblock
    genuine bottlenecks — not to skip quality. Every bypass must be possible to
    audit.
 3. **Identity is enforced org-wide.** 2FA is required for all members of the
-   organization, including the bypass team.
+   organization, including every bypass actor.
 4. **Tool boundary guard:** a pre-execution hook intercepts any "bypass/admin"
    merge attempt (e.g. `gh pr merge --admin`) and requires **interactive human
    approval** (e.g. pkexec/sudo prompt) before the command runs. The approval is
@@ -60,8 +61,10 @@ The control is layered: policy (ruleset), identity (2FA), and tool boundary
 
 ## Application (generic)
 
-- **Ruleset:** name it after the guard team (e.g. `main-founders-only`);
-  `bypass_actors` = that team only; rules include `pull_request` (≥1 review,
+- **Ruleset:** name it after the guard team (e.g. `main-founders-only`).
+  `bypass_actors` = OrganizationAdmin only. Repository rulesets reject Team
+  actors with 422 even after an admin grant (verified 2026-12-14). Rules
+  include `pull_request` (≥1 review,
   **`require_code_owner_review: true`**, thread resolution, last-push approval,
   `allowed_merge_methods` = `merge` on `main`), `required_status_checks`
   (strict), `deletion`, `non_fast_forward`. `require_code_owner_review: true`

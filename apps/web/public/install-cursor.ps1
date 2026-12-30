@@ -5,9 +5,8 @@
 # - No dependency on a developer clone under Documents/GitHub.
 # - Custom MCPs: SSOT is shared/mcp in the monorepo; published as
 #   https://toolkits.chimeranext.dev/mcp/<name>.tar.gz (same assets as OpenCode).
-#   Share root is OS-native (not a hardcoded ~/.local/share path):
-#     Windows → %LOCALAPPDATA%\better-toolkits  (AppData\Local)
-#     else    → ~/.local/share/better-toolkits  (XDG)
+#   Share root is the multi-harness agent store (~/.agents on every OS):
+#     Windows → %USERPROFILE%\.agents
 #   MCPs under <share>/mcp; registered in ~/.cursor/mcp.json — not marketplace cache.
 # - Optional shallow clone under <share>/src for hooks + /refresh
 #   (BETTER_TOOLKITS_ROOT override supported).
@@ -15,27 +14,22 @@
 $ErrorActionPreference = "Stop"
 
 $MarketplaceUrl = "https://github.com/chimeranext/better-toolkits"
-# Resolve share root for this OS — never assume Unix ~/.local/share on Windows.
+# Resolve share root (multi-harness agent store, ~/.agents).
 if ($env:BETTER_TOOLKITS_SHARE) {
   $ShareRoot = $env:BETTER_TOOLKITS_SHARE
-} elseif ($IsWindows -or ($env:OS -eq "Windows_NT") -or ([System.Environment]::OSVersion.Platform -eq "Win32NT")) {
-  $localAppData = $env:LOCALAPPDATA
-  if (-not $localAppData) {
-    $localAppData = Join-Path $HOME "AppData/Local"
-  }
-  $ShareRoot = Join-Path $localAppData "better-toolkits"
 } else {
-  $ShareRoot = Join-Path $HOME ".local/share/better-toolkits"
+  $ShareRoot = Join-Path $HOME ".agents"
 }
 $CloneDir = if ($env:BETTER_TOOLKITS_ROOT) { $env:BETTER_TOOLKITS_ROOT } else { Join-Path $ShareRoot "src" }
 $McpBase = "https://toolkits.chimeranext.dev/mcp"
 $McpDest = Join-Path $ShareRoot "mcp"
 $McpServers = @(
-  "notion-chimeranext"
-  "posthog-chimeranext"
+  "notion-multi-workspace"
+  "posthog-multi-workspace"
   "google-workspace-apps"
   "social-media-ads-mcp"
-  "stitch-chimeranext"
+  "stitch-multi-workspace"
+  "devtools-e2e-browser"
 )
 $CursorHooksDir = Join-Path $HOME ".cursor/hooks"
 $CursorHooksJson = Join-Path $HOME ".cursor/hooks.json"
@@ -275,14 +269,14 @@ def upsert(name, entry):
     return "kept"
 
 actions = []
-actions.append(upsert("notion-chimeranext", {
+actions.append(upsert("notion-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/notion-chimeranext/server.js"],
+    "args": [f"{dest}/notion-multi-workspace/server.js"],
     "env": {"NOTION_API_KEY": "${env:NOTION_API_KEY}"},
 }))
-actions.append(upsert("posthog-chimeranext", {
+actions.append(upsert("posthog-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/posthog-chimeranext/server.js"],
+    "args": [f"{dest}/posthog-multi-workspace/server.js"],
     "env": {
         "POSTHOG_HOST": "${env:POSTHOG_HOST}",
         "POSTHOG_PERSONAL_API_KEY": "${env:POSTHOG_PERSONAL_API_KEY}",
@@ -297,13 +291,18 @@ actions.append(upsert("social-media-ads-mcp", {
     "command": "npx",
     "args": ["-y", "tsx", f"{dest}/social-media-ads-mcp/src/server.ts"],
 }))
-actions.append(upsert("stitch-chimeranext", {
+actions.append(upsert("stitch-multi-workspace", {
     "command": "node",
-    "args": [f"{dest}/stitch-chimeranext/server.js"],
+    "args": [f"{dest}/stitch-multi-workspace/server.js"],
     "env": {
         "STITCH_GCP_PROJECT": "${env:STITCH_GCP_PROJECT}",
         "STITCH_PROJECT_ID": "${env:STITCH_PROJECT_ID}",
     },
+}))
+actions.append(upsert("devtools-e2e-browser", {
+    "command": "node",
+    "args": [f"{dest}/devtools-e2e-browser/server.js"],
+    "env": {"BROWSER_CDP_URL": "${env:BROWSER_CDP_URL}"},
 }))
 path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
@@ -327,14 +326,14 @@ print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
   }
   $destUnix = ($McpDest -replace '\\', '/')
   $wanted = [ordered]@{
-    "notion-chimeranext" = @{
+    "notion-multi-workspace" = @{
       command = "node"
-      args    = @("$destUnix/notion-chimeranext/server.js")
+      args    = @("$destUnix/notion-multi-workspace/server.js")
       env     = @{ NOTION_API_KEY = '${env:NOTION_API_KEY}' }
     }
-    "posthog-chimeranext" = @{
+    "posthog-multi-workspace" = @{
       command = "node"
-      args    = @("$destUnix/posthog-chimeranext/server.js")
+      args    = @("$destUnix/posthog-multi-workspace/server.js")
       env     = @{
         POSTHOG_HOST             = '${env:POSTHOG_HOST}'
         POSTHOG_PERSONAL_API_KEY = '${env:POSTHOG_PERSONAL_API_KEY}'
@@ -349,13 +348,18 @@ print(f"[cursor] mcp.json updated ({path}): " + ",".join(actions))
       command = "npx"
       args    = @("-y", "tsx", "$destUnix/social-media-ads-mcp/src/server.ts")
     }
-    "stitch-chimeranext" = @{
+    "stitch-multi-workspace" = @{
       command = "node"
-      args    = @("$destUnix/stitch-chimeranext/server.js")
+      args    = @("$destUnix/stitch-multi-workspace/server.js")
       env     = @{
         STITCH_GCP_PROJECT = '${env:STITCH_GCP_PROJECT}'
         STITCH_PROJECT_ID  = '${env:STITCH_PROJECT_ID}'
       }
+    }
+    "devtools-e2e-browser" = @{
+      command = "node"
+      args    = @("$destUnix/devtools-e2e-browser/server.js")
+      env     = @{ BROWSER_CDP_URL = '${env:BROWSER_CDP_URL}' }
     }
   }
   $serversHash = @{}

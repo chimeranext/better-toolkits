@@ -1,6 +1,4 @@
-# Bug-squash capability — Delta spec
-
-Change: `2026-09-09-generalize-bug-squash`
+# bug-squash Specification
 
 ## Requirements
 ### Requirement: Single environment per round

@@ -102,6 +102,8 @@ ones that shape this profile, each with its full path:
 - **StS** (Stderr/Stream Standards) — never send a stream to null; fold stderr
   into the same sink (`> out.log 2>&1` or `2>&1 | tee run.log`); `2> file` forbidden.
   `shared/references/engineering-standards/stderr-stream-standards.md`
+- **SCS** (Secret/Config Separation) — `.env`/secrets.env holds secrets only; non-secret config (format/shape/URLs) lives in TOML/YAML/JSON. Derive secret-bearing headers at runtime (DAH) — never store pre-built header JSON in secrets, never `auth_headers_env` indirection to a secret blob.
+  `shared/references/engineering-standards/secret-config-separation.md`
 - **CLG** (Commit Logic Groups) — commit intermediate work in semantic groups.
   `shared/references/engineering-standards/commit-logic-groups.md`
 - **CvC** (Conventional Commits) — commit message format `type(scope): description`.
@@ -158,7 +160,7 @@ ones that shape this profile, each with its full path:
   `shared/references/engineering-standards/build-artifacts-gitignore.md`
 - **DPC** (Dependency Caching) — universal pattern (lockfile + frozen install +
   cached store); canonical manager per language (pnpm for Node/JS); setup via
-  `scripts/setup-worktree.sh` + `post-checkout` hook.
+  `shared/bootstrap/scripts/setup-worktree.sh` + `post-checkout` hook.
   `shared/references/engineering-standards/dependency-caching.md`
 
 The OpenSpec pipeline is MANDATORY (no shortcuts)
@@ -168,10 +170,15 @@ OpenSpec pipeline — never implemented directly on a working branch:
 
 1. **Open an OpenSpec change first** (`/opsx:propose` → proposal + design + specs + tasks).
 2. **Isolate in a dedicated worktree** (`.agents/worktrees/<slug>`), created from a
-   clean base, never on the main working tree.
+   fresh base (`git fetch origin dev` first; branch from `origin/dev`), never on
+   the main working tree.
 3. **Apply through `/opsx:apply`** → implement with discipline → `/dogfood` as the
    proof gate → `/ready-to-review-mergeable`.
 4. Land only through an approved PR (HITL). No direct merges, no bypasses.
+5. **Update living specs directly** — edit `openspec/specs/` files in the
+   change PR. No delta specs, no archive step. Legacy deltas are applied by
+   `toolkits/make-no-mistakes-toolkit/scripts/opsx-sync-apply.sh --change <slug>`,
+   which never archives and never moves the change folder.
 
 ### Draft PR discipline (mandatory)
 
@@ -189,8 +196,12 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
    built on top of another open PR, set the PR base to that PR's head branch
    (`gh pr edit <PR> --base <lower-pr-branch>`). Never open two PRs against the
    same trunk where one branch contains the other's commits (accidental superset).
-   `/ready-to-review-mergeable` and `scripts/ci/check-pr-stack-scope.sh` enforce this;
+   `/ready-to-review-mergeable` and `toolkits/make-no-mistakes-toolkit/scripts/check-pr-stack-scope.sh` enforce this;
    a violation blocks (Jidoka) until retargeted/split/closed with human confirmation.
+5. **Delete after merge (both sides):** once a feature PR merges, delete its
+   branch locally and remotely — except long-lived `main`/`dev` — and remove
+   its worktree. Remote heads auto-delete on merge when the repo setting is
+   on; local refs and worktrees never auto-delete, so unlink them explicitly.
 
 ### Merge discipline (mandatory)
 
@@ -221,8 +232,8 @@ If there is no `+` line, the branch's content is already in `<base>`.
 
 ### Clean working tree + worktree-only
 
-- The **main working tree always stays on the trunk and clean** — it holds no
-  uncommitted changes.
+- The **main working tree always stays on `dev` (the integration default
+  branch) and clean** — it holds no uncommitted changes.
 - All new work lives in a dedicated `.agents/worktrees/<slug>` (1 issue =
   1 OpenSpec = 1 branch = 1 PR), created from a clean base.
 - **Pre-push guard:** reject a push if `git status --porcelain` shows
@@ -250,7 +261,9 @@ make symlink-build
 
 If the first build in a fresh worktree fails with `ERR_MODULE_NOT_FOUND`, the
 symlink was not applied — stop (Jidoka), apply the gate, and re-install; never
-bypass the guard. This enforces BGI (build artifacts symlinked out of the
+bypass the guard. If it still fails after outputs were relocated, stop too:
+compiled outputs (`.next`, `dist`, `target`, …) must stay local — only
+dependency directories (`node_modules`, venvs) are shared by symlink. This enforces BGI (build artifacts symlinked out of the
 tracked tree) and WTD (worktrees transient, cheap rebuild).
 
 
@@ -261,6 +274,69 @@ for the work, create one first. This rule persists in the agent profile, in
 
 Prefer `/subagents-opencode` for delegating independent tasks to worker TUIs via
 herdr, and `/dogfood` to gate any piece of work before it is considered done.
+
+### Per-service MCP credential files (multi-workspace)
+
+Multi-workspace MCP servers resolve one credential per workspace from a
+flat TOML file per service. This profile is the SSOT for the default
+paths. Server code also defaults to these paths; keep both in sync.
+
+| Service | Credentials file | Path override env | Legacy env fallback |
+|---|---|---|---|
+| Linear | `~/.config/linear/credentials.toml` | `LINEAR_CREDENTIALS_FILE` | `LINEAR_API_KEY` |
+| Slack | `~/.config/slack/credentials.toml` | `SLACK_CREDENTIALS_FILE` | `SLACK_BOT_TOKEN` |
+| Notion | `~/.config/notion/credentials.toml` | `NOTION_CREDENTIALS_FILE` | `NOTION_API_KEY` |
+| PostHog | `~/.config/posthog/credentials.toml` (`<alias>`, `<alias>_host`, `<alias>_project_id`) | `POSTHOG_CREDENTIALS_FILE` | `POSTHOG_PERSONAL_API_KEY` (+HOST/PROJECT_ID) |
+| Stitch | `~/.config/stitch/credentials.toml` (`<alias>_gcp_project`, `<alias>_project_id`; token minted via gcloud per call) | `STITCH_CREDENTIALS_FILE` | `STITCH_GCP_PROJECT` / `STITCH_PROJECT_ID` |
+| Ads (social-media-ads) | `~/.config/ads/credentials.toml` (`<alias>_<network>_access_token`, Google also `<alias>_google_developer_token`; one startup/vertical/project bundle per alias, any subset of meta/tiktok/linkedin/google/youtube/spotify) | `ADS_CREDENTIALS_FILE` | `MEDIA_BUYER_*` env + legacy `credentials.json` |
+| Google Drive (aliases) | `~/.config/google-workspace/remotes.toml` (alias map only; secrets stay in rclone.conf sections) | `RCLONE_REMOTE` / `RCLONE_CONFIG` | — |
+| Google Gmail | `~/.config/google-workspace/gmail-tokens/<account>.json` | `GMAIL_TOKEN_JSON` / `GMAIL_TOKENS_DIR` | — |
+
+Ads also accepts per-call `credentials` fields, which win
+field-wise over TOML and env resolution for that call. Its tools
+take a `workspace` parameter to select the TOML alias.
+Related local TOML configs agents should know: Herdr agent terminals
+(`~/.config/herdr/config.toml`) and Wrangler Cloudflare auth
+(`~/.config/.wrangler/config/default.toml`, holds OAuth tokens —
+prefer `CLOUDFLARE_API_TOKEN` env for agents; never print values).
+
+File shape (SCS slot->alias default, non-secret TOML): TOML stores
+`secrets_env` (path to secrets store), `default` alias, and slot-to-alias
+mapping (`WORKSPACE_PREFIX01 = "alias"`). TOML MUST NOT contain secret
+values. Secrets live only in `~/.agents/secrets.env` under literal macro
+keys (example: `%HOSTNAME%_MCP_LINEAR_%LINEAR_WORKSPACE01%_API_KEY=<secret>`).
+Mode `0600` is recommended for secrets files.
+Resolution order for every call: explicit `workspace` parameter, then
+TOML `default` alias, then slot->alias map in TOML, then secret macro key
+in `secrets_env`. A direct provider env var may be used as legacy
+override only when no explicit workspace is requested. An unknown alias
+fails listing available alias names only, with no values.
+Users create one integration per workspace themselves and write the
+secret into `~/.agents/secrets.env` in their own terminal. Agents never
+type or display token values.
+Notion creation detail: build each integration in the developer
+portal (`app.notion.com/developers?spaceId=<workspace-id>`, workspace
+fixed at creation) with the static API token method and no
+expiration (or a one-year window with documented rotation) for
+private automation. OAuth belongs to the official
+hosted MCP and Marketplace-style apps; the custom server never uses
+it. Finite expiry only when a token is shared widely, with manual
+rotation in the TOML.
+Google workspace servers use different stores by design: Drive
+credentials stay in the rclone config, and Gmail tokens stay in
+`~/.config/google-workspace/gmail-tokens/<account>.json`.
+
+Local MCP processes spawn per session directory and are not
+auto-respawned by `opencode reload`: a dead server lazy-reconnects
+on its next tool call only when its resolved command works, or via
+`/mcps` reconnect / a fresh session. Canonical local registrations
+set `pool: true`, so one shared process serves every directory on
+the machine. After any MCP or config change, and before pushing,
+run `bash shared/scripts/check-mcp-status.sh` (direct spawn probes
+are session-independent; also wired as a local commit + pre-push
+hook): any `Error` line or failed probe is a Jidoka stop — fix the
+resolution source first, never paper over it with symlinks or
+retries against a broken command.
 
 ### When a CI check fails
 

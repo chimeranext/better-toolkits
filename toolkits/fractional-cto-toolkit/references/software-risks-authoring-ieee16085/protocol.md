@@ -87,3 +87,28 @@ family.
   filled 16085 bodies (same rules as the SPMP).
 - Catalog choice is explicit before writing.
 - Does not replace `/iso31000` and does not claim 31000 alone satisfies 16326.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow
+[`references/software-risks-authoring-ieee16085/protocol.md`](../../references/software-risks-authoring-ieee16085/protocol.md)
+(protocol SSOT). Templates live in the SPMP catalog:
+
+[`references/software-project-management-plan/catalog.md`](../../references/software-project-management-plan/catalog.md)
+
+Consume:
+
+- `templates/iso-16085-risk-management-plan.md` (§8.1)
+- `templates/iso-16085-risk-treatment-plan.md` (§8.2, per Eisenhower / threshold rules)
+
+## Defaults
+
+- Normative: ISO/IEC/IEEE 16085:2021 (satisfies 16326 Clause 7 risk-management plan content via §8.1.2)
+- Always emit or refresh the RM plan when this skill runs for an engagement project
+- Treatments: **required** for critical (urgent ∧ important); **offer** for only-urgent or only-important; **acceptable** (no §8.2) when neither
+- Link from/to the SPMP §8.3; cite 16085 in SPMP §2 when adopting the companion
+- Client-facing artifacts: no skill/`generated_by`/dogfood attribution in body or frontmatter
+- Customer-facing voice per
+  `shared/references/engineering-standards/customer-facing-management-docs.md`
+  (not STE/ESP-TS procedure imperatives; English filled copy →
+  `asd-ste100-lint.py`, Spanish → `esp-ts-lint.py`)

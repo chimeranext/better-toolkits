@@ -129,6 +129,25 @@ cannot see. See [`formal-model.md`](formal-model.md) for the plain-language
 explanation (textual vs semantic conflicts, what each invariant means, and when
 the model is worth it vs. overkill).
 
+## Model selection
+
+Choose a worker model from the owner ranking before dispatch.
+
+- Sources, in precedence order: `~/.agents/llm-providers.toml`
+  (`[models] ranking`, personal) then `config.toml` at the repo root
+  (`[models] ranking`, team default).
+- Each entry names the serving provider alias and that provider's native
+  model id. The first entry that resolves wins. A model served by two
+  providers is two entries.
+- Resolve credentials by the provider's `api_key_env` name. Never print
+  the value.
+- Pass the chosen model through the harness configuration or its
+  documented model flag. Do not invent a flag.
+- If no entry resolves, stop and report. Do not silently fall back to
+  another model.
+- Validate the model id against the provider catalog at use time:
+  upstream ids drift.
+
 ## References
 
 - superpowers/dispatching-parallel-agents: https://github.com/obra/superpowers/blob/main/skills/dispatching-parallel-agents/SKILL.md
@@ -137,3 +156,7 @@ the model is worth it vs. overkill).
 - Oakheart Lab — subagent-driven development: https://blog.oakheartlab.com/p/subagent-driven-development-how-to
 - Claude Code sub-agent best practices: https://claudefa.st/blog/guide/agents/sub-agent-best-practices
 - Per-harness capabilities: [`subagents-harness-capabilities.md`](../subagents-harness-capabilities.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/parallel-subagents/protocol.md`](../references/parallel-subagents/protocol.md) (protocol SSOT).

@@ -1,0 +1,64 @@
+# Project-level non-secret local/dogfood config — generic for any repo that
+# consumes better-toolkits plugins. Copy to config/local-stack.toml (or the
+# path your repo documents). Secrets live ONLY in [secrets].env_path
+# (gitignored, mode 0600, under the repo tree — never ~/.agents/).
+#
+# This file MUST NOT contain secret values.
+#
+# Override: LOCAL_STACK_FILE=/path/to/local-stack.toml
+# (repos MAY document STACK_CONFIG_FILE / PROJECT_STACK_FILE instead.)
+
+[secrets]
+env_path = ".env.secrets"
+
+# Host ports for local Compose / processes. Loaders export repo-chosen names
+# (e.g. POSTGRES_PORT, REDIS_PORT) — keys here are schema, not product brands.
+
+[ports]
+postgres = 5432
+redis = 6379
+object_store_api = 9000
+object_store_console = 9001
+http_api = 8080
+web = 3000
+
+[urls]
+http_api = "http://127.0.0.1:8080"
+web = "http://127.0.0.1:3000"
+
+[urls.cors]
+# Export as comma-separated or repeated env vars per repo convention.
+origins = [
+  "http://127.0.0.1:3000",
+  "http://localhost:3000",
+]
+
+# Object storage public fields (S3-compatible or otherwise). Credentials = *_env.
+
+[object_store]
+endpoint = "http://127.0.0.1:9000"
+region = "us-east-1"
+bucket = "local-uploads"
+access_key_id_env = "OBJECT_STORE_ACCESS_KEY_ID"
+secret_access_key_env = "OBJECT_STORE_SECRET_ACCESS_KEY"
+root_user_env = "OBJECT_STORE_ROOT_USER"
+root_password_env = "OBJECT_STORE_ROOT_PASSWORD"
+
+[postgres]
+host = "127.0.0.1"
+port = 5432
+database = "app"
+user_env = "POSTGRES_USER"
+password_env = "POSTGRES_PASSWORD"
+database_url_env = "DATABASE_URL"
+
+[redis]
+host = "127.0.0.1"
+port = 6379
+url_env = "REDIS_URL"
+
+# App runtime secrets — names only; values in env_path.
+
+[app]
+jwt_secret_env = "JWT_SECRET"
+cookie_secret_env = "COOKIE_SECRET"

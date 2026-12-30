@@ -29,6 +29,11 @@ Format: `conventions/code-conventions-audit-YYYY-MM-DD.md` (append-only, ISO fil
 2. **Clean-code standards**: PRDS / DSMS / IFS / CPS / BrS / QT4L
    (`shared/references/engineering-standards/`).
 3. **Language records**: `shared/references/conventions/language/*`.
+4. **Platform infrastructure records**: `shared/references/conventions/platform/infrastructure/*`
+   (`[INF]` baselines: IaC/Terraform, container image, CI pipeline,
+   observability, runtime secrets, environment promotion). Reported under
+   the same warn-no-block invariant; this source consumes the records, it
+   does not own them.
 
 ## Flow
 

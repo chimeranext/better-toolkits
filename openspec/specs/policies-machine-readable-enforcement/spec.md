@@ -1,4 +1,4 @@
-# Policies Machine-Readable Enforcement Spec
+# policies-machine-readable-enforcement Specification
 
 ## Requirements
 ### Requirement: Policy SSOT is machine-readable and validatable

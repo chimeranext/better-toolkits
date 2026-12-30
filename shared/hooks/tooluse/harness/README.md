@@ -24,12 +24,12 @@ Deterministic local guards, shared across harnesses:
 >
 > **OpenCode/Cursor** use absolute paths to the shared scripts in the clone.
 >
-> **Windows / PowerShell:** use `scripts/ci/install-tooluse-guards.ps1` to copy the
+> **Windows / PowerShell:** use `shared/bootstrap/scripts/install-tooluse-guards.ps1` to copy the
 > shared guards into the central hooks home (default `C:\Users\<user>\.agents\hooks`,
 > or `-root <dir>`):
 >
 > ```powershell
-> pwsh -File scripts/ci/install-tooluse-guards.ps1
+> pwsh -File shared/bootstrap/scripts/install-tooluse-guards.ps1
 > ```
 
 ## Behavior

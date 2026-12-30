@@ -8,7 +8,7 @@ Adheres to the official OpenSpec OPSX workflow (`docs/opsx.md` in `Fission-AI/Op
 
 # /opsx:onboard $ARGUMENTS
 
-**Guided walkthrough of an end-to-end change (expanded workflow).** Leads through the full flow step-by-step (scaffold → planning artifacts → apply → sync → archive), explaining as it goes.
+**Guided walkthrough of an end-to-end change (expanded workflow).** Leads through the full flow step-by-step (scaffold → planning artifacts → apply → living-spec update), explaining as it goes.
 
 **Exit means:** the user has been walked through one complete change lifecycle. It does **not** mean anything was merged without HITL.
 
@@ -17,7 +17,7 @@ Adheres to the official OpenSpec OPSX workflow (`docs/opsx.md` in `Fission-AI/Op
 ## §1 Walk the lifecycle
 
 - Guide through each stage in order, performing the relevant action per stage and pausing for the human as required.
-- Use the appropriate sibling commands' semantics at each stage: `/opsx:new` / `propose`, `/opsx:continue` / `ff`, `/opsx:apply`, `/opsx:sync`, `/opsx:archive`.
+- Use the appropriate sibling commands' semantics at each stage: `/opsx:new` / `propose`, `/opsx:continue` / `ff`, `/opsx:apply`, `/opsx:sync`.
 
 ## §2 HITL at every gate
 

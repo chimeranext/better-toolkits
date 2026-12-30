@@ -7,8 +7,4 @@ description: >
 
 # sre-slo-sli-sla — multi-harness entry (migrated)
 
-> Source: `flutter-boilerplate-monorepo-template/skills/system-reliability-engineering/slo-sli-sla`.
-> Protocol SSOT: `toolkits/assurance-toolkit/references/governance/protocol.md`.
-> Template copy retained as shim.
-
-SLOs, error budgets, MTTD/MTTR (SRE workbook). Feeds outcome-based metrics.
+Read and follow [`references/sre-slo-sli-sla/protocol.md`](../../references/sre-slo-sli-sla/protocol.md) (protocol SSOT). Scope: > Source: `flutter-boilerplate-monorepo-template/skills/system-reliability-engineering/slo-sli-sla`.

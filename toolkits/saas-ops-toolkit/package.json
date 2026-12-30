@@ -1,0 +1,23 @@
+{
+  "name": "saas-ops-toolkit",
+  "version": "0.1.0",
+  "description": "SaaS tool operation toolkit — tasks (ClickUp), bases (Airtable), meetings (Calendly), forms (Typeform), email campaigns (ActiveCampaign), CRM lead records (NoCRM). Tool operation only; revenue strategy stays in revenue-growth-toolkit.",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "skills": [
+    {
+      "source": "chimeranext/better-toolkits",
+      "skills": [
+        "activecampaign-manage-campaigns",
+        "airtable-manage-bases",
+        "calendly-schedule-meetings",
+        "clickup-manage-tasks",
+        "nocrm-manage-pipeline",
+        "typeform-build-forms"
+      ]
+    }
+  ]
+}

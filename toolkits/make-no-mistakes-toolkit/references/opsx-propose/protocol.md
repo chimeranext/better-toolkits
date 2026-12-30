@@ -10,7 +10,7 @@ Adheres to the official OpenSpec OPSX workflow (`docs/opsx.md` in `Fission-AI/Op
 
 **Create a change and generate planning artifacts in one step.** This is the default path for kicking off an OpenSpec change: it scaffolds the change and produces the planning artifacts (proposal → specs → design → tasks for the `spec-driven` schema) before implementation.
 
-**Exit means:** the change exists with its planning artifacts created and coherent. It does **not** mean code changed, specs merged into main, or anything archived.
+**Exit means:** the change exists with its planning artifacts created and coherent. It does **not** mean code changed or specs merged into main.
 
 ---
 
@@ -56,7 +56,7 @@ Parity: **1 issue = 1 branch = 1 worktree = 1 PR**.
 
 - Do not apply (that is `/opsx:apply`).
 - Do not merge specs into main (that is `/opsx:sync`).
-- Do not archive (that is `/opsx:archive`).
+- Do not edit living specs here; spec edits land directly in `openspec/specs/` during apply.
 
 ## Source
 

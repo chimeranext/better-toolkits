@@ -31,4 +31,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUDIT_GIT_TOKEN: ${{ secrets.AUDIT_GIT_TOKEN }}
           AUDIT_REPO: chimeranext/internal-audits
-        run: bash scripts/ci/audit-bypass.sh
+        run: bash toolkits/assurance-toolkit/scripts/audit-bypass.sh

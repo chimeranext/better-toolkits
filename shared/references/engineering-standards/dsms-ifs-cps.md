@@ -35,6 +35,7 @@ Organize folders and modules by **domain/capability first**, then by technical l
 - App domains (Laravel: `app/Domain/{Feature}/…`; Node: `apps/{context}/` or `src/features/{feature}/`)
 - Feature modules and bounded contexts
 - Mobile: `lib/features/{feature}/{presentation|domain|data}/`
+- Infra manifests (Kustomize): `k8s/base/{component}/` + `k8s/overlays/{env}/` (component base = domain unit, overlay = env composition)
 
 **Does not apply to:** pure technical libraries with no domain slices; one-off scripts; forced retrofit of legacy trees without a migration plan.
 
@@ -47,6 +48,7 @@ Organize folders and modules by **domain/capability first**, then by technical l
 5. **UI repos:** Atomic Design layers are the technical layer under each feature.
 6. **Feature types:** Cross-layer shapes MAY live in `{feature}/types.ts` (or `{feature}/types/`).
 7. **No parallel trees:** Do not maintain both flat `src/atoms/` and `src/components/{feature}/atoms/`.
+8. **Infra/k8s default:** for declarative manifests, apply DSMS as base-per-component + overlay-per-env (see `shared/references/conventions/platform/infrastructure/k8s-manifest-baseline.md`). Local dev default is Minikube from the start (see `local-cluster-baseline.md`), not bare `podman run` ad-hoc containers.
 
 ### Anti-patterns
 

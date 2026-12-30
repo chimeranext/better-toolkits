@@ -45,3 +45,11 @@ Variant/backend mismatch is the common failure mode (both tools state it); emula
 ## Cross-references
 
 [`domain-capture-and-decode-hardware-signals`](../domain-capture-and-decode-hardware-signals/protocol.md)
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow the protocol SSOT:
+
+[`references/domain-emulate-and-interact-with-external-devices/protocol.md`](../../references/domain-emulate-and-interact-with-external-devices/protocol.md)
+
+Scope/safety: Authorization gate: only software you own or hold written permission to analyze; dynamic execution only in an isolated, disposable sandbox with no production credentials. Obfuscation raises analysis cost; it is never a security boundary.

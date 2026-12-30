@@ -59,3 +59,11 @@ evaluar *learnability* con un cognitive walkthrough (flujo nuevo para el usuario
 
 El patrón está **documentado** cuando un dev puede implementarlo en otro framework solo
 con este protocolo + las variantes. No es un script; es una spec de UI.
+
+## Migrated from SKILL.md (SSS remediation)
+
+Read and follow [`references/ribbon-ui/protocol.md`](../references/ribbon-ui/protocol.md) (protocol SSOT).
+
+Este patrón se aplica cuando necesitas un **Ribbon colapsible** (tab bar + tool area
+de grupos) en una app de escritorio. Reporta la variante objetivo (React/iced/Flutter)
+y sigue la anatomía del protocolo.
