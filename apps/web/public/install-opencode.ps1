@@ -22,7 +22,25 @@ if (-not (Test-Path $config)) {
   Write-Output "[opencode] skills catalog ensured"
 }
 
-# Provision non-secret SCS config templates (no secrets written).
+# 5. Provision a2a-bridge config template (non-secret; never overwrites).
+$a2aBridgeConfig = Join-Path $HOME ".agents/a2a-bridge.toml"
+New-Item -ItemType Directory -Force -Path (Join-Path $HOME ".agents") | Out-Null
+if (-not (Test-Path $a2aBridgeConfig)) {
+  @"
+# a2a-bridge config (non-secret). Secrets stay in ~/.agents/secrets.env.
+# Peer A2A base URL (the other machine).
+peer_url = "http://127.0.0.1:8001"
+# Non-secret header format. {token} is replaced at runtime with the value
+# read from secrets.env key %HOSTNAME%_MCP_A2A_WAKE_TOKEN.
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+"@ | Set-Content -Path $a2aBridgeConfig -Encoding UTF8
+  Write-Output "[opencode] a2a-bridge config template written to $a2aBridgeConfig"
+} else {
+  Write-Output "[opencode] a2a-bridge config exists at $a2aBridgeConfig (not overwritten)"
+}
+
+# 6. Provision non-secret SCS config templates (no secrets written).
 function New-ScsConfig {
   [CmdletBinding(SupportsShouldProcess = $true)]
   param([string]$Name, [string]$Dir, [string]$File, [string]$Content)

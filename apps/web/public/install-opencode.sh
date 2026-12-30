@@ -47,7 +47,7 @@ fi
 # and run `npm ci` so it works without a clone.
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
 MCP_DEST="${HOME}/.agents/mcp"
-MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps devtools-e2e-browser"
+MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps devtools-e2e-browser a2a-bridge"
 
 mkdir -p "${MCP_DEST}"
 
@@ -130,6 +130,10 @@ servers.setdefault("devtools-e2e-browser", {
     "command": ["node", dest + "/devtools-e2e-browser/server.js"],
     "environment": {"BROWSER_CDP_URL": "{env:BROWSER_CDP_URL}"},
 })
+servers.setdefault("a2a-bridge", {
+    "type": "local", "pool": true,
+    "command": ["node", dest + "/a2a-bridge/server.js"],
+})
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(doc, fh, indent=2)
     fh.write("\n")
@@ -137,7 +141,25 @@ PY
 	echo "[opencode] MCP servers registered in ${CONFIG}"
 fi
 
-# 5. Provision non-secret SCS config templates (no secrets written).
+# 5. Provision a2a-bridge config template (non-secret; never overwrites).
+A2A_BRIDGE_CONFIG="${HOME}/.agents/a2a-bridge.toml"
+mkdir -p "${HOME}/.agents"
+if [ ! -f "${A2A_BRIDGE_CONFIG}" ]; then
+	cat > "${A2A_BRIDGE_CONFIG}" <<'A2ATOML'
+# a2a-bridge config (non-secret). Secrets stay in ~/.agents/secrets.env.
+# Peer A2A base URL (the other machine).
+peer_url = "http://127.0.0.1:8001"
+# Non-secret header format. {token} is replaced at runtime with the value
+# read from secrets.env key %HOSTNAME%_MCP_A2A_WAKE_TOKEN.
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+A2ATOML
+	echo "[opencode] a2a-bridge config template written to ${A2A_BRIDGE_CONFIG}"
+else
+	echo "[opencode] a2a-bridge config exists at ${A2A_BRIDGE_CONFIG} (not overwritten)"
+fi
+
+# 6. Provision non-secret SCS config templates (no secrets written).
 provision_scs_config() {
 	local name="$1" dir="$2" file="$3" content="$4"
 	mkdir -p "${dir}"

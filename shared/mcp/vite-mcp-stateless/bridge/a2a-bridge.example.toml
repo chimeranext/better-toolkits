@@ -1,0 +1,29 @@
+# a2a-bridge config (NO secretos) — plantilla versionable.
+# Copiar a ~/.agents/a2a-bridge.toml y ajustar URLs.
+# Path override: $A2A_BRIDGE_CONFIG.
+#
+# Secreto: SOLO el valor del token en ~/.agents/secrets.env bajo la clave
+# %HOSTNAME%_MCP_A2A_WAKE_TOKEN (una clave por máquina). Nunca poner el
+# token aquí, en chat ni en logs.
+#
+# El bridge deriva SIEMPRE el header en runtime (no lee JSON prearmado):
+# lee el token de secrets.env y lo inyecta en el formato de abajo.
+
+# URL base A2A del peer (la OTRA máquina). Config plana, no secreto.
+peer_url = "http://192.168.1.215:8001"
+
+# URL base de ESTE servidor (para a2a_inbox). Config plana, no secreto.
+self_url = "http://192.168.1.87:8001"
+
+# Formato de auth (no secreto). El valor {token} se reemplaza por el token
+# leído de secrets.env (%HOSTNAME%_MCP_A2A_WAKE_TOKEN).
+auth_header_name = "X-A2A-Wake-Token"
+auth_header_value_template = "{token}"
+
+# Timeout por request en ms (opcional).
+# timeout_ms = 20000
+
+# Estado de modelo (por participante). No todos los modelos leen imágenes.
+# model = "provider/model-id"
+# supports_image_input = false
+# peer_supports_image_input = false
