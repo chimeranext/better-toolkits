@@ -7,8 +7,8 @@ Harness-agnostic body. Thin entry: `commands/academic-scholar-research.md`.
 # Academic scholar research: $ARGUMENTS
 
 Fetch a Notion page/database **tree** to markdown files with **verbatim URLs**
-(bookmarks, videos, embeds, files). Uses the custom `notion-chimeranext` MCP
-(`shared/mcp/notion-chimeranext/`, REST API, ViteMCP stateless) — NOT the native
+(bookmarks, videos, embeds, files). Uses the custom `notion-multi-workspace` MCP
+(`shared/mcp/notion-multi-workspace/`, REST API, ViteMCP stateless) — NOT the native
 Notion MCP, which drops bookmark destinations (renders
 `<unknown url="page#fragment">`).
 
@@ -21,9 +21,9 @@ Notion MCP, which drops bookmark destinations (renders
 
 ## Phase 1 — Preflight
 
-1. Check `notion-chimeranext` is connected (tool available). If not:
+1. Check `notion-multi-workspace` is connected (tool available). If not:
    - Is `NOTION_API_KEY` exported (`echo ${#NOTION_API_KEY}` >0)?
-   - Is the server in OpenCode MCP config (see `shared/mcp/notion-chimeranext/README.md`)?
+   - Is the server in OpenCode MCP config (see `shared/mcp/notion-multi-workspace/README.md`)?
    - Is the integration invited (Share) to the target pages?
    - Never invent URLs or token values; stop and report which check failed.
 2. Parse root id (the server accepts full URLs too).
@@ -56,7 +56,7 @@ Notion MCP, which drops bookmark destinations (renders
 Skill de investigación profunda (inspirado en Google Gemini Deep Research) que produce
 capítulos de curso estructurados para el repo `../academia`. Combina:
 
-1. **Notion recursive crawl** — vía `notion-chimeranext` MCP (REST API) para resolver el
+1. **Notion recursive crawl** — vía `notion-multi-workspace` MCP (REST API) para resolver el
    blind spot de bookmarks del MCP nativo.
 2. **Scrapers web** — `crw` (rápido, URL→markdown), `Scrapling` (stealth/dynamic
    fallback), `yt-dlp` (transcripts), `webfetch` (último recurso).
@@ -188,7 +188,7 @@ guides:
 - `local_path` of hub = folder; each subguide = `.md`. The wrapper dumps there.
 - `resources` = inventory of external URLs only; NOT resolved in the sitemap.
 - If `local_path` doesn't exist when the wrapper runs → fail explicitly (never silently).
-- The YAML is regenerable from `notion-chimeranext`; never edit by hand.
+- The YAML is regenerable from `notion-multi-workspace`; never edit by hand.
 
 ## Reusabilidad
 
@@ -198,6 +198,6 @@ es la instancia de referencia.
 
 ## Related
 
-- `shared/mcp/notion-chimeranext/` — custom MCP (REST API) que bypassa el blind spot del nativo.
+- `shared/mcp/notion-multi-workspace/` — custom MCP (REST API) que bypassa el blind spot del nativo.
 - `references/academic-scholar-research/protocol.md` — command SSOT.
 - `commands/academic-scholar-research.md` — thin entry.

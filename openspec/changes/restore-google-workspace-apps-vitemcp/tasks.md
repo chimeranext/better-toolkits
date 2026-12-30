@@ -23,6 +23,6 @@
 ## 4. Verification and dogfood
 
 - [x] 4.1 Syntax/shell checks: `bash -n` + `shellcheck` on edited installers and publish script; JSON parse for `opencode.json`
-- [x] 4.2 Sync the global install dest (`~/.local/share/better-toolkits/mcp/google-workspace-apps/`) from the folder + `npm ci`; remove the stale `.ts` there; register the server in live OpenCode/Cursor/Claude configs (Cursor: replace its old `google-workspace-apps` entry; backups first)
+- [x] 4.2 Sync the global install dest (`~/.agents/mcp/google-workspace-apps/`) from the folder + `npm ci`; remove the stale `.ts` there; register the server in live OpenCode/Cursor/Claude configs (Cursor: replace its old `google-workspace-apps` entry; backups first)
 - [x] 4.3 Dogfood against the real `gdrive` remote: `list` read-only, upload->download roundtrip of a temp file via the new server code paths, cleanup of the remote temp file; report only names/statuses, never credential values
 - [x] 4.4 Marketplace version bump (bootstrap) via `marketplace_versioning.py`; commit in logic groups; push stacked branch and open draft PR with base `docs/docusaurus-site-standards`

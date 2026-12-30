@@ -23,6 +23,15 @@ with `shared/references/ears/scripts/ears-lint.py` when that pack is present.
 Informal AC bullets are ignored. Pipeline: EARS structure, then STE/ESP-TS
 at the producer skill (not in this detector).
 
+Every AC item MUST use Linear-readable Markdown:
+
+  - AC-01 [ ] {criterion}
+  - AC-02 [x] {criterion}
+
+The bullet comes first, then a two-digit (or wider) `AC-NN` id, then the
+checkbox. Duplicate ids fail. Each criterion needs an observable Then /
+Entonces, or an EARS shall/debe obligation.
+
 Exit codes when run as CLI:
   0 — allow
   2 — deny (print reason to stderr)
@@ -50,6 +59,15 @@ NEXT_TOP = re.compile(r"(?m)^[ \t]*##(?![ \t]*#)[ \t]+")
 NEXT_SUB = re.compile(r"(?m)^[ \t]*#{2,3}[ \t]+")
 
 STUB = re.compile(r"(?i)\b(TBD|TODO)\b|^\s*[?…N/A]{1,4}\s*$")
+
+# Linear/GitHub list item: bullet, AC-NN id, checkbox, criterion text.
+AC_ITEM = re.compile(
+    r"^[ \t]*[-*+][ \t]+(AC-\d{2,})[ \t]+\[([ xX])\][ \t]+(\S.*\S|\S)[ \t]*$"
+)
+AC_ID_TOKEN = re.compile(r"\bAC-\d{2,}\b", re.I)
+THEN_TOKEN = re.compile(r"\b(then|entonces)\b", re.I)
+OBLIGATION = re.compile(r"\b(shall|debe|deberá|debera)\b", re.I)
+LEGACY_CHECKBOX = re.compile(r"^[ \t]*[-*+][ \t]+\[[ xX]\][ \t]+\S")
 
 HERE = Path(__file__).resolve().parent
 
@@ -147,6 +165,51 @@ def substantive_check(body: str) -> list[str]:
     return issues
 
 
+def ac_id_check(body: str) -> list[str]:
+    """Require `- AC-NN [ ]` items under Acceptance Criteria."""
+    issues: list[str] = []
+    section = sub_section(body, ACCEPTANCE)
+    if section is None:
+        return issues
+    seen: set[str] = set()
+    items = 0
+    for raw in section.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            continue
+        if line.strip().startswith("{") or line.strip().startswith("#"):
+            continue
+        matched = AC_ITEM.match(line)
+        if matched:
+            items += 1
+            ac_id = matched.group(1).upper()
+            text = matched.group(3).strip()
+            if ac_id in seen:
+                issues.append(f"duplicate AC id: {ac_id}")
+            else:
+                seen.add(ac_id)
+            if not (THEN_TOKEN.search(text) or OBLIGATION.search(text)):
+                issues.append(
+                    f"{ac_id} lacks an observable Then/Entonces or shall/debe"
+                )
+            continue
+        if LEGACY_CHECKBOX.match(line) or AC_ID_TOKEN.search(line):
+            issues.append(
+                "AC item must be `- AC-NN [ ]` (bullet, two-digit id, checkbox): "
+                + line.strip()
+            )
+        elif line.lstrip().startswith(("-", "*", "+")):
+            issues.append(
+                "AC item must be `- AC-NN [ ]` (bullet, two-digit id, checkbox): "
+                + line.strip()
+            )
+    if items == 0:
+        issues.append(
+            "Acceptance Criteria needs at least one `- AC-01 [ ]` item"
+        )
+    return issues
+
+
 def ears_ac_check(body: str) -> list[str]:
     """Lint behavioral AC bullets with EARS when the pack is available.
 
@@ -189,6 +252,15 @@ def evaluate(body: str) -> str | None:
     stub = substantive_check(body)
     if stub:
         return "BILINGUAL: " + "; ".join(stub) + " (stub ≠ brief sustantivo)"
+    ac_ids = ac_id_check(body)
+    if ac_ids:
+        return (
+            "BILINGUAL+AC-ID: "
+            + " | ".join(ac_ids)
+            + ". Cada criterio usa `- AC-01 [ ]` (bullet, id de dos dígitos, "
+            "checkbox) y un Then/Entonces observable o shall/debe. "
+            "Plantilla: `templates/bilingual-issue-brief.md`."
+        )
     ears = ears_ac_check(body)
     if ears:
         return (

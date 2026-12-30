@@ -5,8 +5,8 @@
 ### Requirement: Genera tarballs de los 5 MCP servers
 
 El comando `/publish-better-toolkits-update` SHALL generar un tarball por cada MCP
-server local (`notion-chimeranext`, `posthog-chimeranext`, `google-workspace-apps`,
-`social-media-ads-mcp`, `stitch-chimeranext`) desde su fuente en `shared/mcp/` y
+server local (`notion-multi-workspace`, `posthog-multi-workspace`, `google-workspace-apps`,
+`social-media-ads-mcp`, `stitch-multi-workspace`) desde su fuente en `shared/mcp/` y
 `shared/mcp/google-workspace-apps/`, y colocarlo en `apps/web/public/mcp/<name>.tar.gz`.
 
 #### Scenario: Los 5 assets se generan

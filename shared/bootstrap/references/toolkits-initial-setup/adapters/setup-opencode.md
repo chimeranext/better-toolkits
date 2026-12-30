@@ -250,7 +250,7 @@ Report a table:
    *existing* `~/.bashrc` / `~/.zshrc` (never creates rc files, never touches
    secret values). When `SLACK_MCP_CLIENT_SECRET` is still absent and stdin is
    a TTY, `setup` prompts for the value right there (GUI via zenity/kdialog,
-   else terminal no-echo) through `setup-opencode-mcp-slack.sh`, which persists
+   else terminal no-echo) through `setup-opencode-mcp-slack-multi-workspace.sh`, which persists
    it mode 0600 — the same script `/secret-input` users run manually.
    Non-interactive runs only print the manual next steps; `audit` flags an
    unsourced or unexported secret as `(!)`. The OAuth code exchange runs in
@@ -279,7 +279,7 @@ Report a table:
 
    - **A) Ya tengo mi Slack App configurada y tengo a mano el Client ID y el
      Client Secret.** → collect both (GUI form or terminal, no echo) and wire
-     `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack.sh`,
+     `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack-multi-workspace.sh`,
      then run §8–§10 to completion.
    - **B) Necesitamos configurar nuestro Slack App ID desde cero.** → walk
      §2–§7 of `opencode-mcp-config/protocol.md` first (create app, scopes,
@@ -393,12 +393,12 @@ replica (generated/merged by `setup install`), not the source of truth.
 
 | Server | Type | Config | Auth |
 |---|---|---|---|
-| `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-chimeranext/server.js` | `LINEAR_API_KEY` via `{env:}` |
-| `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-chimeranext/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
+| `linear-multi-workspace` | local (ViteMCP) | `node shared/mcp/linear-multi-workspace/server.js` | `LINEAR_API_KEY` via `{env:}` |
+| `slack-multi-workspace` | local (ViteMCP) | `node shared/mcp/slack-multi-workspace/server.js` | `SLACK_BOT_TOKEN` via `{env:}` |
 | `google-multi-workspace` | local (ViteMCP) | `node shared/mcp/google-workspace-apps/server.js` | local rclone/OAuth config (no secret in JSON) |
-| `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-chimeranext/server.js` | `NOTION_API_KEY` via `{env:}` |
-| `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-chimeranext/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
-| `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-chimeranext/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
+| `notion-multi-workspace` | local (ViteMCP) | `node shared/mcp/notion-multi-workspace/server.js` | `NOTION_API_KEY` via `{env:}` |
+| `posthog-multi-workspace` | local (ViteMCP) | `node shared/mcp/posthog-multi-workspace/server.js` | `POSTHOG_HOST`/`POSTHOG_PERSONAL_API_KEY`/`POSTHOG_PROJECT_ID` via `{env:}` |
+| `stitch-multi-workspace` | local (ViteMCP) | `node shared/mcp/stitch-multi-workspace/server.js` | `STITCH_GCP_PROJECT`/`STITCH_PROJECT_ID` via `{env:}` |
 | `ads-multi-workspace` | local (ViteMCP) | `npx -y tsx shared/mcp/social-media-ads-mcp/src/server.ts` | per-provider env (see server README) |
 | `devtools-e2e-browser` | local (ViteMCP) | `node shared/mcp/devtools-e2e-browser/server.js` + `BROWSER_CDP_URL` via `{env:}` | none (headed Chrome CDP singleton) |
 | `context7` | remote (external) | `https://mcp.context7.com/mcp` | none (optional `CONTEXT7_API_KEY`) |

@@ -31,16 +31,16 @@ database level; query returns pages for regular data sources), and
 
 Setup (contract gate BGI): `node_modules` was absent in the
 worktree, so it was symlinked from the main checkout
-(`better-toolkits/shared/mcp/notion-chimeranext/node_modules`).
+(`better-toolkits/shared/mcp/notion-multi-workspace/node_modules`).
 The symlink is git-ignored and is not part of any commit.
 
 | Command | Result |
 | --- | --- |
-| `npm --prefix shared/mcp/notion-chimeranext test` (before changes, v0.2.2) | exit 0 — 18 pass, 0 fail |
+| `npm --prefix shared/mcp/notion-multi-workspace test` (before changes, v0.2.2) | exit 0 — 18 pass, 0 fail |
 | `openspec validate notion-datasource-api-migration` (design stage and final) | `Change 'notion-datasource-api-migration' is valid` |
-| `node --check shared/mcp/notion-chimeranext/server.js` | exit 0 |
-| `npm --prefix shared/mcp/notion-chimeranext test` (after changes, v0.3.0) | exit 0 — 26 pass, 0 fail (18 pre-existing + 8 new) |
-| `timeout 5 node shared/mcp/notion-chimeranext/server.js < /dev/null` | exit 0 — log: `[ViteMCP info] server is running on stdio` |
+| `node --check shared/mcp/notion-multi-workspace/server.js` | exit 0 |
+| `npm --prefix shared/mcp/notion-multi-workspace test` (after changes, v0.3.0) | exit 0 — 26 pass, 0 fail (18 pre-existing + 8 new) |
+| `timeout 5 node shared/mcp/notion-multi-workspace/server.js < /dev/null` | exit 0 — log: `[ViteMCP info] server is running on stdio` |
 | `grep` for `2022-06-28`, legacy `/databases/{id}/query`, `0.2.2` in `server.js`/`package.json` | no matches in server code; remaining `0.2.2` in `package-lock.json` is the `@borewit/text-codec` dependency entry, untouched per claimed scope |
 
 New tests (all mocked fetch, no network, no token):

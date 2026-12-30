@@ -40,7 +40,7 @@ export function canonicalServers(opts = {}) {
   const nodeRuntime =
     opts.nodeRuntime || whichBin("node", join(home, ".local", "node-v22", "bin", "node"), opts.pathEnv);
   const mcpDest =
-    opts.mcpDest || join(home, ".local", "share", "better-toolkits", "mcp");
+    opts.mcpDest || join(home, ".agents", "mcp");
   return {
     "ads-multi-workspace": {
 
@@ -87,14 +87,14 @@ export function canonicalServers(opts = {}) {
 
       type: "local",
       pool: true,
-      command: ["node", join(mcpDest, "linear-chimeranext", "server.js")],
+      command: ["node", join(mcpDest, "linear-multi-workspace", "server.js")],
       environment: { LINEAR_API_KEY: "{env:LINEAR_API_KEY}" },
     },
     "notion-multi-workspace": {
 
       type: "local",
       pool: true,
-      command: ["node", join(mcpDest, "notion-chimeranext", "server.js")],
+      command: ["node", join(mcpDest, "notion-multi-workspace", "server.js")],
       environment: { NOTION_API_KEY: "{env:NOTION_API_KEY}" },
     },
     "open-ontologies": {
@@ -107,7 +107,7 @@ export function canonicalServers(opts = {}) {
 
       type: "local",
       pool: true,
-      command: ["node", join(mcpDest, "posthog-chimeranext", "server.js")],
+      command: ["node", join(mcpDest, "posthog-multi-workspace", "server.js")],
       environment: {
         POSTHOG_HOST: "{env:POSTHOG_HOST}",
         POSTHOG_PERSONAL_API_KEY: "{env:POSTHOG_PERSONAL_API_KEY}",
@@ -118,14 +118,14 @@ export function canonicalServers(opts = {}) {
 
       type: "local",
       pool: true,
-      command: ["node", join(mcpDest, "slack-chimeranext", "server.js")],
+      command: ["node", join(mcpDest, "slack-multi-workspace", "server.js")],
       environment: { SLACK_BOT_TOKEN: "{env:SLACK_BOT_TOKEN}" },
     },
     "stitch-multi-workspace": {
 
       type: "local",
       pool: true,
-      command: ["node", join(mcpDest, "stitch-chimeranext", "server.js")],
+      command: ["node", join(mcpDest, "stitch-multi-workspace", "server.js")],
       environment: {
         STITCH_GCP_PROJECT: "{env:STITCH_GCP_PROJECT}",
         STITCH_PROJECT_ID: "{env:STITCH_PROJECT_ID}",
@@ -196,7 +196,7 @@ export function applyMcpStep(step) {
  * secret must be exported in every shell — otherwise `opencode mcp auth slack`
  * can never complete and the MCP panel is stuck at Sign In. These helpers keep
  * one idempotent source line per *existing* rc file pointing at the 0600 env
- * file `~/.agents/secrets.env` that `setup-opencode-mcp-slack.sh` (or
+ * file `~/.agents/secrets.env` that `setup-opencode-mcp-slack-multi-workspace.sh` (or
  * `/secret-input` → `/secret-use`) persists. Secret values are never read or
  * written here.
  */
@@ -254,7 +254,7 @@ export function planShellEnvStep(opts = {}, repoRoot = null) {
     kind: "shell-env",
     detail: `source ~/.agents/${ENV_FILE_NAME} in ${st.unsourced.join(", ")}`,
     status: st,
-    script: repoRoot ? join(repoRoot, "shared", "bootstrap", "scripts", "setup-opencode-mcp-slack.sh") : null,
+    script: repoRoot ? join(repoRoot, "shared", "bootstrap", "scripts", "setup-opencode-mcp-slack-multi-workspace.sh") : null,
   };
 }
 
@@ -280,7 +280,7 @@ export function applyShellEnvStep(step, opts = {}) {
     console.log(`  next: source ${st.envFile} && opencode mcp logout slack && opencode mcp auth slack`);
   } else {
     console.log("  next: persist the secret, then auth (browser OAuth is manual):");
-    console.log("    bash shared/bootstrap/scripts/setup-opencode-mcp-slack.sh");
+    console.log("    bash shared/mcp/slack-multi-workspace/setup-opencode-mcp-slack-multi-workspace.sh");
     console.log(`    source ${st.envFile} && opencode mcp logout slack && opencode mcp auth slack`);
   }
   // The OAuth code exchange runs in the opencode SERVER process: a server

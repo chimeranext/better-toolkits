@@ -45,6 +45,16 @@ A brief passes only if it contains all four markers, in order:
 Stubs ("TBD", "TODO", `N/A` everywhere, empty bullets, placeholder paths) fail
 the substantive check — a brief with headers but no content is NOT accepted.
 
+## Acceptance Criteria — ids and checkboxes
+
+Every AC item is a Markdown list line:
+
+```markdown
+- AC-01 [ ] Given {precondition}. When {exercise on the app or API}. Then {observable result}.
+```
+
+The bullet comes first so Linear web and mobile render a list. The id sits before the checkbox and uses at least two digits. `detect.py` denies a create/edit whose AC block lacks this shape or reuses an id.
+
 ## Acceptance Criteria — EARS for behavioral lines
 
 Behavioral AC (system obligations) use **EARS** before write-back:
@@ -88,5 +98,6 @@ No existe opt-out por config. Único bypass explícito y logueado:
 
 - [PRDS](prds.md) — PR body standards (Summary/Tracker/Test plan/Scope). BIB governs the **issue**; PRDS governs the **PR**.
 - [QA traceability (QT4L)](qa-traceability-four-layers.md) — scenario → verification in `tasks.md`.
+- [QA handoff](qa-handoff.md) — generic In Review handoff, optional QA assignee, evidence on tick.
 - Fill-in template + markers: `toolkits/make-no-mistakes-toolkit/templates/bilingual-issue-brief.md`, `docs/bilingual-format-standard.md`.
 - EARS pack: [`../ears/README.md`](../ears/README.md).

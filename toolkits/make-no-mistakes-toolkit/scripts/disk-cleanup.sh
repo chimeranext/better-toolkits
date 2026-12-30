@@ -53,6 +53,7 @@ WORKTREE_CLEANUP="${SCRIPT_DIR}/worktree-cleanup.mjs"
 
 SUBCOMMAND=""
 APPLY=1
+EXPLICIT_APPLY=0
 REPO_PATH="${DISK_CLEANUP_DEFAULT_SCOPE:-$HOME/Documentos/GitHub}"
 TARGET_GB=""
 
@@ -644,6 +645,28 @@ stage_build_artifacts() {
     report_reclaimed "build/target artifacts" "$before" "$after"
 }
 
+# ── Stage 6: orphan docker root (one-shot, dry-run by default, delegated) ───
+# Deletes a stale /var/lib/docker that no live runtime uses. Delegates to
+# purge-orphan-docker-root.sh so there is exactly one destructive implementation.
+# Defaults to a dry run; --apply is required to delete. Never touches the
+# rootless podman store or the live runtime root (the script enforces both).
+stage_orphan_docker_root() {
+    rule "Stage 6 — orphan docker root (delegated; dry-run unless --apply)"
+    local purger="${SCRIPT_DIR}/purge-orphan-docker-root.sh"
+    if [ ! -f "$purger" ]; then
+        log "UNAVAILABLE: ${purger} not present. This stage did not run."
+        return 0
+    fi
+    # The purger defaults to a dry run. Stage 6 is dry-run unless the caller
+    # passed an explicit --apply (the parent's default-apply for stages 1-4 must
+    # NOT leak into this destructive, one-shot stage).
+    local extra=""
+    if [ "$EXPLICIT_APPLY" -eq 1 ]; then
+        extra="--apply"
+    fi
+    bash "$purger" --path "/var/lib/docker" $extra
+}
+
 # ── Stage 4: docker volumes (emergency: reclaimed; dry-run lists) ────────────
 # In emergency (--apply) the volumes are removed because they are reconstructible
 # dev/cache/data. Stopped/created containers that pin volumes are removed first.
@@ -741,10 +764,15 @@ Subcommands (ascending order of risk):
   build-artifacts  Recursively remove regenerable build/target artifacts under
                   ~/Documentos/GitHub/* (node_modules, target/, dist/, build/,
                   .cache/). --list-only previews
+  orphan-docker-root  One-shot purge of an orphan /var/lib/docker that no live
+                  runtime uses. DELEGATES to purge-orphan-docker-root.sh.
+                  Defaults to a dry run; --apply is required to delete.
+                  Never touches the rootless podman store or the live root.
+                  --list-only previews
   podman-volumes   Podman volumes: removes stopped/created containers, prunes
                   volumes (native). --list-only previews
   podman           Both podman-images then podman-volumes
-  all              measure -> stages 1-4 (incl. podman), stopping at --target
+  all              measure -> stages 1-6 (incl. podman + orphan root), stopping at --target
 
 Options:
   --list-only         Preview only; no removals. Default applies stages 1-4.
@@ -756,6 +784,11 @@ Stages 2 and 3 are performed by scripts/worktree-cleanup.mjs, which owns the
 worktree classifier. When it is absent the stage reports UNAVAILABLE — that is
 not the same as clean, and this script will not pretend otherwise.
 
+Stage 6 (orphan-docker-root) is performed by scripts/purge-orphan-docker-root.sh,
+which is a one-shot, dry-run-by-default tool: unlike stages 1-4, it deletes only
+with --apply. It refuses when the target is the live runtime root or the rootless
+podman store, and refuses --apply unless it can prove the tree has no open files.
+
 Never accepted: --branches, --force. Removing a worktree is recoverable while
 its branch survives; deleting the branch is not, so there is no path to it.
 EOF
@@ -765,7 +798,7 @@ parse_args() {
     [ $# -ge 1 ] || { usage; exit 1; }
 
     case "$1" in
-        measure|docker-images|podman-images|node-modules|worktrees|docker-volumes|podman-volumes|podman|build-artifacts|all)
+        measure|docker-images|podman-images|node-modules|worktrees|docker-volumes|podman-volumes|podman|build-artifacts|orphan-docker-root|all)
             SUBCOMMAND="$1"; shift ;;
         -h|--help|help) usage; exit 0 ;;
         *) die "Unknown subcommand: $1 (try --help)" ;;
@@ -774,7 +807,7 @@ parse_args() {
     while [ $# -gt 0 ]; do
         case "$1" in
             --list-only|--dry-run) APPLY=0; shift ;;
-            --apply) APPLY=1; shift ;;   # explicit; already the default
+            --apply) APPLY=1; EXPLICIT_APPLY=1; shift ;;   # explicit; already the default
             --repo-path) REPO_PATH="${2:?--repo-path needs a value}"; shift 2 ;;
             --target) TARGET_GB="${2:?--target needs a value in GB}"; shift 2 ;;
             --branches|--force)
@@ -806,6 +839,7 @@ main() {
         worktrees)      stage_worktrees ;;
         docker-volumes) stage_docker_volumes ;;
         build-artifacts) stage_build_artifacts ;;
+        orphan-docker-root) stage_orphan_docker_root ;;
         podman-volumes) stage_podman_volumes ;;
         podman)        stage_podman_images; stage_podman_volumes ;;
         all)
@@ -838,6 +872,11 @@ main() {
                                         rule "Target of ${TARGET_GB} GB met after stage 4b — stopping here."
                                     else
                                         stage_build_artifacts
+                                        if target_met; then
+                                            rule "Target of ${TARGET_GB} GB met after stage 5 — stopping here."
+                                        else
+                                            stage_orphan_docker_root
+                                        fi
                                     fi
                                 fi
                             fi

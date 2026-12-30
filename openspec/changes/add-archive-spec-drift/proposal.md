@@ -5,13 +5,13 @@ Change ID: `add-archive-spec-drift`
 ## Why
 
 Issue #180: los changes ya merged `2026-10-30-disk-cleanup-podman-stage`
-(PR #170) y `posthog-chimeranext-mcp` (PR #172) no archivaron su delta spec
+(PR #170) y `posthog-multi-workspace-mcp` (PR #172) no archivaron su delta spec
 en el store principal; `sweep-unstaged` reporta DRIFT repo-wide.
 
 ## What Changes
 
 - Copiar los deltas ya merged a `openspec/specs/` (requerimiento ARCHIVED en
-  cada capability): `disk-cleanup-podman` y `shared-mcp/posthog-chimeranext`.
+  cada capability): `disk-cleanup-podman` y `shared-mcp/posthog-multi-workspace`.
 - Sin skill, sin código: solo el store de specs (rol de opsx-archive).
 
 ## Capabilities
@@ -23,7 +23,7 @@ en el store principal; `sweep-unstaged` reporta DRIFT repo-wide.
 ### Modified Capabilities
 
 - `disk-cleanup-podman` (ADD requirements desde delta #170)
-- `shared-mcp/posthog-chimeranext` (ADD requirements desde delta #172)
+- `shared-mcp/posthog-multi-workspace` (ADD requirements desde delta #172)
 
 ## Impact
 

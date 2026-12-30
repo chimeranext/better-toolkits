@@ -26,13 +26,13 @@ bash shared/bootstrap/scripts/publish-better-toolkits-update.sh [--dry-run] [--d
 ## Output
 
 ```
-[publish] wrote apps/web/public/mcp/notion-chimeranext.tar.gz
-[publish] wrote apps/web/public/mcp/posthog-chimeranext.tar.gz
+[publish] wrote apps/web/public/mcp/notion-multi-workspace.tar.gz
+[publish] wrote apps/web/public/mcp/posthog-multi-workspace.tar.gz
 [publish] wrote apps/web/public/mcp/social-media-ads-mcp.tar.gz
-[publish] wrote apps/web/public/mcp/stitch-chimeranext.tar.gz
+[publish] wrote apps/web/public/mcp/stitch-multi-workspace.tar.gz
 [publish] done.
 ```
 
 ## Consumed by
 
-- `apps/web/public/install-opencode.sh` (the `curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash` one-liner) downloads these assets to `~/.local/share/better-toolkits/mcp/` and runs `npm ci`.
+- `apps/web/public/install-opencode.sh` (the `curl -fsSL https://toolkits.chimeranext.dev/install-opencode.sh | bash` one-liner) downloads these assets to `~/.agents/mcp/` and runs `npm ci`.

@@ -1,7 +1,6 @@
 # 3D Graphics CAD Specification
 
 ## Purpose
-
 Define the technical architecture and capabilities for the **3D Graphics CAD Toolkit** — a Rust-based desktop application that provides comprehensive 3D modeling, visualization, and industrial automation through rv-ODT schema integration, NVIDIA Omniverse/OpenUSD connectivity, and Bevy/Iced RS UI.
 
 ## Requirements
@@ -19,7 +18,6 @@ The toolkit SHALL provide a **Rust-native desktop application** with:
 
 - **WHEN** a user launches the application
 - **THEN** the application initializes the stateless MCP server, loads the rv-ODT schema, establishes OpenUSD connections, and launches the Bevy/Iced RS UI
-
 ### Requirement: 3D Model Operations
 
 The toolkit SHALL support comprehensive 3D model operations:
@@ -37,7 +35,6 @@ The toolkit SHALL support comprehensive 3D model operations:
 
 - **WHEN** a user exports a model
 - **THEN** the model is exported in the requested format (STL/GLB/USD) with rv-ODT configuration preserved
-
 ### Requirement: rv-ODT Schema Integration
 
 The toolkit SHALL treat rv-ODT as the **single source of truth**:
@@ -52,7 +49,6 @@ The toolkit SHALL treat rv-ODT as the **single source of truth**:
 
 - **WHEN** a user loads a digital twin configuration
 - **THEN** the rv-ODT schema is validated, processed, and applied to 3D models and workflows
-
 ### Requirement: Industrial Automation Workflows
 
 The toolkit SHALL support rv-ODT-driven industrial automation:
@@ -71,7 +67,6 @@ The toolkit SHALL support rv-ODT-driven industrial automation:
 - **THEN** the Bevy UI provides real-time visualization and control
 - **WHEN** the workflow completes
 - **THEN** results are logged and stored in rv-ODT schema
-
 ### Requirement: Native Rust Tool Integration
 
 The toolkit SHALL provide **Rust-native tool integration** through the MCP server:
@@ -88,7 +83,6 @@ The toolkit SHALL provide **Rust-native tool integration** through the MCP serve
 - **THEN** the tool is registered with the MCP server, configured via rv-ODT schema, and made available for execution
 - **WHEN** a tool is executed
 - **THEN** the tool runs in the native Rust environment with access to rv-ODT data
-
 ### Requirement: Cross-Platform Desktop Application
 
 The toolkit SHALL support **cross-platform deployment**:
@@ -105,7 +99,6 @@ The toolkit SHALL support **cross-platform deployment**:
 - **THEN** the application detects the platform and provides appropriate native integration
 - **WHEN** a user runs the application on different platforms
 - **THEN** the application maintains consistent functionality across all platforms
-
 ### Requirement: Bevy Engine Integration
 
 The toolkit SHALL integrate **Bevy Engine** for 3D rendering:
@@ -124,7 +117,6 @@ The toolkit SHALL integrate **Bevy Engine** for 3D rendering:
 - **THEN** Bevy Engine updates the rendering based on user input
 - **WHEN** a user exports a model
 - **THEN** Bevy Engine exports the model in the requested format
-
 ### Requirement: Iced RS UI Integration
 
 The toolkit SHALL integrate **Iced RS UI Framework** for user interface:
@@ -143,7 +135,6 @@ The toolkit SHALL integrate **Iced RS UI Framework** for user interface:
 - **THEN** Iced RS UI updates based on 3D model state
 - **WHEN** a user configures a workflow
 - **THEN** Iced RS UI provides configuration interfaces
-
 ### Requirement: OpenUSD Integration
 
 The toolkit SHALL integrate **NVIDIA Omniverse/OpenUSD** for advanced 3D operations:
@@ -162,7 +153,6 @@ The toolkit SHALL integrate **NVIDIA Omniverse/OpenUSD** for advanced 3D operati
 - **THEN** the modifications are synchronized with OpenUSD
 - **WHEN** a user exports a scene
 - **THEN** the scene is exported in USD format
-
 ### Requirement: open polygen Integration
 
 The toolkit SHALL integrate **open polygen** for 3D-to-CAD transformation:
@@ -181,7 +171,6 @@ The toolkit SHALL integrate **open polygen** for 3D-to-CAD transformation:
 - **THEN** open polygen creates parametric CAD models from 3D data
 - **WHEN** a user exports a CAD model
 - **THEN** open polygen exports the model in CAD-compatible format
-
 ### Requirement: Configuration Management
 
 The toolkit SHALL provide **comprehensive configuration management**:
@@ -200,7 +189,6 @@ The toolkit SHALL provide **comprehensive configuration management**:
 - **THEN** the configuration is validated and updated
 - **WHEN** a user exports a configuration
 - **THEN** the configuration is exported in rv-ODT format
-
 ### Requirement: Security
 
 The toolkit SHALL provide **comprehensive security features**:
@@ -219,7 +207,6 @@ The toolkit SHALL provide **comprehensive security features**:
 - **THEN** operations are audited and logged
 - **WHEN** sensitive data is accessed
 - **THEN** the data is encrypted
-
 ### Requirement: Performance
 
 The toolkit SHALL provide **high-performance capabilities**:
@@ -238,7 +225,6 @@ The toolkit SHALL provide **high-performance capabilities**:
 - **THEN** the model is exported quickly with minimal resource usage
 - **WHEN** a user performs complex operations
 - **THEN** the operations are performed efficiently with optimal resource utilization
-
 ### Requirement: Extensibility
 
 The toolkit SHALL provide **extensible architecture**:
@@ -257,7 +243,6 @@ The toolkit SHALL provide **extensible architecture**:
 - **THEN** the user can customize through configuration
 - **WHEN** a user wants to integrate with external systems
 - **THEN** the user can integrate through the API
-
 ### Requirement: Developer Experience
 
 The toolkit SHALL provide **excellent developer experience**:

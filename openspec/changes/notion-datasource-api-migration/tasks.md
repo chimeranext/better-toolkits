@@ -5,7 +5,7 @@
 - [x] 1.1 Write proposal, design, delta spec, and tasks under `openspec/changes/notion-datasource-api-migration/`
 - [x] 1.2 Fix behavior in design: `VERSION` bump, resolve via retrieve database, first-data-source rule, 404 hint preserved, pagination reused
 
-## 2. Server migration (`shared/mcp/notion-chimeranext/server.js`)
+## 2. Server migration (`shared/mcp/notion-multi-workspace/server.js`)
 
 - [x] 2.1 Set `VERSION` to `2025-09-03`
 - [x] 2.2 Add `firstDataSourceId(db)`, `resolveDataSourceId(...)`, and `queryDataSource(...)`; rework `queryDb` to resolve then query (exported for tests)
