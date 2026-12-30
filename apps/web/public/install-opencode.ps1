@@ -40,4 +40,4 @@ auth_header_value_template = "{token}"
   Write-Output "[opencode] a2a-bridge config exists at $a2aBridgeConfig (not overwritten)"
 }
 
-Write-Output "[opencode] done. Restart OpenCode to load the catalog." 
+Write-Output "[opencode] done. Restart OpenCode to load the catalog."
