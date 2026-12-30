@@ -4,7 +4,6 @@
 set -euo pipefail
 CONFIG_DIR="$HOME/.config/linear"
 CONFIG_FILE="$CONFIG_DIR/credentials.toml"
-SECRETS_FILE="$HOME/.agents/secrets.env"
 mkdir -p "$CONFIG_DIR"
 if [ ! -f "$CONFIG_FILE" ]; then
   cat > "$CONFIG_FILE" <<'TOML'
