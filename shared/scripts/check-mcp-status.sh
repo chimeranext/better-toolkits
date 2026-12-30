@@ -28,7 +28,7 @@ DEST="${MCP_HEALTH_DEST:-$HOME/.agents/mcp}"
 if [ ! -d "$DEST" ]; then
     echo "check-mcp-status: installed MCP destination absent ($DEST) — skip spawn probes"
 else
-    for folder in google-workspace-apps linear-multi-workspace notion-multi-workspace posthog-multi-workspace slack-multi-workspace stitch-multi-workspace; do
+    for folder in a2a-bridge google-workspace-apps linear-multi-workspace notion-multi-workspace posthog-multi-workspace slack-multi-workspace stitch-multi-workspace; do
         srv="$DEST/$folder/server.js"
         if [ ! -f "$srv" ]; then
             echo "check-mcp-status: FAIL missing installed server $srv"

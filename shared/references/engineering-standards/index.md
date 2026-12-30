@@ -1,4 +1,4 @@
-# Engineering standards — index (46 practices) — SSOT
+# Engineering standards — index (48 practices) — SSOT
 
 > SSOT at monorepo level: `shared/references/engineering-standards/index.md`.
 > Are you an agent? Reference these standards by monorepo-relative path
@@ -55,6 +55,7 @@
 | **45. DSS** | Docusaurus Site Standards | Docs sites: all author markdown in the site tree (one file per source/competitor, ledgers track / hypotheses publish), `docSidebar` per tab, Diátaxis Ingeniería with Labs inside, `NN-` numbering with intact routes, OpenAPI via generated committed spec + `x-evidence` + Dart/Dio `x-codeSamples`, MUI tokens with dark-by-default, Ubuntu self-hosted, MDX traps, verified Holocron replicability | [docusaurus-site-standards.md](docusaurus-site-standards.md) |
 | **46. MfS** | Makefile Scripts Only | Every Make target recipe is a thin call to a versioned, idempotent, DRY script under `scripts/` (or documented twin). No inline `docker`/`pnpm`/`flock`/`$(MAKE) -C` recipes. Detector: `shared/hooks/makefile-scripts/detect.py`. | [makefile-scripts-only.md](makefile-scripts-only.md) |
 | **47. TDM** | Toolchain / Dependency Management | The host always carries a global coverage floor. A project's own pin wins for that project. The global stays installed and is simply not selected. An unpinned project falls back to host coverage. Source when newer installs from source with integrity verification. A per-project lockfile (Pixi or Nix) is the version source of truth. Runtime and ABI stay consistent local and CI. | [toolchain-dependency-management.md](toolchain-dependency-management.md) |
+| **48. SCS** | Secret/Config Separation | `.env`/secrets.env holds secrets only. Non-secret config (format/shape/URLs) lives in TOML/YAML/JSON. Derive secret-bearing headers at runtime (DAH) — never store pre-built header JSON in secrets, never `auth_headers_env` indirection to a secret blob. | [secret-config-separation.md](secret-config-separation.md) |
 
 **[INF] Infrastructure conventions.** Operational baselines by topic (IaC,
 container image, CI pipeline, observability, runtime secrets, environment
