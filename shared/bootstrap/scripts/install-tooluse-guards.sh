@@ -7,7 +7,7 @@
 # Usage: bash shared/bootstrap/scripts/install-tooluse-guards.sh [--root <custom-home>]
 set -u
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HARNESS_HOME="${HARNESS_HOME:-$HOME/.agents}"
 for arg in "$@"; do
   case "$arg" in
