@@ -100,6 +100,7 @@ cd .agents/worktrees/<slug>
 
 - One worktree per issue/agent; do not `git switch` the primary tree to steal a branch.
 - Slug = short kebab case (`feat-og-preview-images`, `43-prds-native-issues`).
+- When a draft PR is opened, the feature branch and worktree name MUST match the PR number (`type/<PR>-short-slug`, `.agents/worktrees/<PR>-short-slug`). Rename immediately if the PR number differs.
 - Every mutation: `cd` to the worktree path first (see MNM `feedback_cd_between_worktrees`).
 - Remove worktrees after merge (HITL) — `git worktree remove .agents/worktrees/<slug>`.
 

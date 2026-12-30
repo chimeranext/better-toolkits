@@ -51,6 +51,9 @@ export function parseSecretsEnv(file = secretsEnvFile()) {
     ) {
       value = value.slice(1, -1);
     }
+    if (value.startsWith("{") || value.startsWith("[")) {
+      throw new Error("Secret value must be bare; JSON values are rejected");
+    }
     out[key] = value;
   }
   return out;
@@ -148,3 +151,4 @@ export function loadFlatConfig(file) {
   }
   return out;
 }
+
