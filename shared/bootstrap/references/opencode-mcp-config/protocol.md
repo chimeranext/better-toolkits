@@ -16,7 +16,7 @@ redirectUri pineado / app-assistant toggle` jargon:
 
 - **A) Ya tengo mi Slack App configurada y tengo a mano nuestro Client ID y
   Client Secret.** → collect both (GUI form with two fields, or terminal without
-  echo) and wire `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack.sh
+  echo) and wire `setup install --slack-client-id <id>` + `setup-opencode-mcp-slack-multi-workspace.sh
   --with-client-id`, then run §8–§10 to completion.
 - **B) Necesitamos configurar nuestro Slack App ID desde cero.** → walk §2–§7
   first (create app, scopes, redirect URIs, enable the MCP toggle), then continue
@@ -183,10 +183,10 @@ Script (prompt GUI estilo `/secret-input`, persiste con mode 0600):
 
 ```sh
 # Per-user (default, sin sudo): ~/.agents/secrets.env + source en ~/.bashrc
-shared/bootstrap/scripts/setup-opencode-mcp-slack.sh
+shared/mcp/slack-multi-workspace/setup-opencode-mcp-slack-multi-workspace.sh
 
 # System-wide (/etc/profile.d): pide sudo vía GUI (run0 > pkexec > sudo)
-shared/bootstrap/scripts/setup-opencode-mcp-slack.sh --system
+shared/mcp/slack-multi-workspace/setup-opencode-mcp-slack-multi-workspace.sh --system
 ```
 
 Pide el **Client Secret** (NO Signing Secret) con zenity/kdialog (fallback:

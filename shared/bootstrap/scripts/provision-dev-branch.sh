@@ -100,6 +100,16 @@ esac
 
 # 4. audit when the sibling script ships with this clone
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# 3b. make main/dev undeletable (ruleset + classic protection, idempotent)
+if [ -f "$SCRIPT_DIR/protect-long-lived-branches.sh" ]; then
+  if REPO="$REPO" bash "$SCRIPT_DIR/protect-long-lived-branches.sh"; then
+    echo "provision: main/dev protection ensured"
+  else
+    echo "provision: warning: main/dev protection not ensured (needs admin); run shared/bootstrap/scripts/protect-long-lived-branches.sh" >&2
+  fi
+fi
+
 BTK_ROOT=""
 for cand in "$SCRIPT_DIR/../../.." "$SCRIPT_DIR/../.."; do
   cand_abs="$(cd "$cand" && pwd)"

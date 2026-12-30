@@ -22,3 +22,14 @@ merge:
     - github-ruleset
     - no-squash-hook
     - audit-ci
+
+long_lived_branches:
+  # main and dev are never a PR head (delete_branch_on_merge deletes the head
+  # after merge) and are never deleted, forced, or mirrored over.
+  branches: [main, dev]
+  protect_against_deletion: true
+  never_pr_head: true
+  enforced_by:
+    - github-ruleset
+    - deny-delete-main-dev-hook
+    - bootstrap-script

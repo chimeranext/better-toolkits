@@ -60,13 +60,13 @@ As a **{role}**, I want **{X}** so that **{Y}**.
 
 ### Acceptance Criteria
 
-{Checkboxes. Each must be independently testable. Derive from the issue description, comments, and your understanding of the requirement.}
+{Each item is a Markdown bullet, then a stable two-digit id, then the checkbox: `- AC-01 [ ]`. Linear web and mobile need the bullet before the id. Each criterion is independently testable and ends with an observable Then (or an EARS shall/debe). Derive from the issue description, comments, and the requirement.}
 
-{Behavioral criteria (system obligations) use EARS: English `When/While/If/Where …, the <system> shall …` or ubiquitous `The <system> shall …`; Spanish `Cuando/Mientras/Si/Donde …, el <sistema> debe …` or `El <sistema> debe …`. Informal checks (tests pass, docs updated) stay plain. Gate: `shared/references/ears/scripts/ears-lint.py --markdown` before write-back.}
+{Behavioral criteria (system obligations) use EARS: English `When/While/If/Where …, the <system> shall …` or ubiquitous `The <system> shall …`; Spanish `Cuando/Mientras/Si/Donde …, el <sistema> debe …` or `El <sistema> debe …`. Informal checks still carry `AC-NN` and a Then. Gate: `shared/references/ears/scripts/ears-lint.py --markdown` before write-back. Tick `[x]` only after a tracker comment `[FIX-EVIDENCE] AC-NN` with an attached artifact. Protocol: `shared/references/engineering-standards/qa-handoff.md`.}
 
-- [ ] {EARS or informal criterion}
-- [ ] {EARS or informal criterion}
-- [ ] {EARS or informal criterion}
+- AC-01 [ ] Given {precondition}. When {exercise on the app or API}. Then {observable result}.
+- AC-02 [ ] When {event}, the {system} shall {observable behavior}.
+- AC-03 [ ] {Informal check}. Then {observable result}.
 
 ### Technical Constraints
 

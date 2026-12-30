@@ -14,7 +14,7 @@
 
 ## 3. Verify and publish
 
-- [x] 3.1 Confirm zero `mcp-secrets` mentions remain under `shared/mcp/notion-chimeranext/`; run folder tests and catalog check
+- [x] 3.1 Confirm zero `mcp-secrets` mentions remain under `shared/mcp/notion-multi-workspace/`; run folder tests and catalog check
 - [ ] 3.2 Commit in logic groups (CvC, STE gate), push `docs/notion-auth-methods`, open draft PR to `dev`; HITL merge, then remove this worktree
 
 ## 4. Actionable content access errors (live follow-up)

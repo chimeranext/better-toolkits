@@ -101,6 +101,17 @@ GGT and MPH:
 3. **No direct pushes.** `deletion` and `non_fast_forward` rules protect
    `main` and `dev`. Automatic head-branch deletion runs after merge
    (`delete_branch_on_merge`).
+   - **`main` and `dev` are never a PR head.** With `delete_branch_on_merge`
+     on, merging a PR whose head is `main`/`dev` deletes that branch (this
+     happened to `origin/main` of vainilla-engine on 2026-12-22). Synchronize
+     branches with a fast-forward or a temporary head branch, never with a PR
+     whose head is a long-lived branch.
+   - **Never delete, force-push, or mirror over `main`/`dev`.** Client hook:
+     `shared/hooks/deny-delete-main-dev`. Server side:
+     `shared/bootstrap/scripts/protect-long-lived-branches.sh` (ruleset
+     `Never delete main or dev` with no bypass actors + classic protection with
+     `enforce_admins`). Machine-readable policy:
+     `shared/references/policies/policies.yml` (`long_lived_branches`).
 4. **Merge commits, no linear history.** Features integrate with a merge
    commit (NSQ). `required_linear_history` stays off.
 
