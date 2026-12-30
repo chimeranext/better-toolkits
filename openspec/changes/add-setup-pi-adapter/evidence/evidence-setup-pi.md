@@ -138,7 +138,7 @@ The third commit contains this evidence file and the local contract deletion.
 
 The `mcp-status-check` pre-commit hook failed on the second commit. The host probe
 `google-workspace-apps` failed at
-`/home/kvttvrsis/.local/share/better-toolkits/mcp/google-workspace-apps/server.js`.
+`/home/kvttvrsis/.agents/mcp/google-workspace-apps/server.js`.
 This failure is a host integration issue and not part of this doc-only change. The second
 commit used `SKIP=mcp-status-check` as the contract permits. The hook passed on the first
 commit. All other pre-commit hooks passed.

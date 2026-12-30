@@ -15,7 +15,7 @@ multi-workspace server that never got the pattern.
 ## What Changes
 
 - Add per-workspace credential resolution to
-  `shared/mcp/notion-chimeranext/server.js`, mirroring Linear:
+  `shared/mcp/notion-multi-workspace/server.js`, mirroring Linear:
   `~/.config/notion/credentials.toml` holds one `ntn_…` token per
   workspace alias plus a `default` name. Path override:
   `NOTION_CREDENTIALS_FILE`.
@@ -41,7 +41,7 @@ multi-workspace server that never got the pattern.
 
 ## Impact
 
-- Code: `shared/mcp/notion-chimeranext/server.js`, tests, README,
+- Code: `shared/mcp/notion-multi-workspace/server.js`, tests, README,
   package version bump to `0.2.0`.
 - Runtime: users with several Notion workspaces create one
   integration per workspace, add each token to
