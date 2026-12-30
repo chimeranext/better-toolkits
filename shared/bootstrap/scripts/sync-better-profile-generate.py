@@ -24,7 +24,21 @@ HARNESS_OPENING = {
     "opencode": "OpenCode",
     "claude": "Claude",
     "cursor": "Cursor",
+    "pi": "Pi",
 }
+
+
+def convert_pi(body):
+    # Pi consumes APPEND_SYSTEM.md / SYSTEM.md as plain instructions, with no
+    # frontmatter. Strip the OpenCode agent-profile frontmatter (caller passes
+    # the body only) and drop the "for OpenCode" framing so the appended text
+    # is harness-neutral.
+    lines = body.split("\n")
+    lines[0] = lines[0].replace(
+        "You are the **Better** agent profile for OpenCode, from the better-toolkits monorepo.",
+        "You are the **Better** agent, from the better-toolkits monorepo.",
+    )
+    return "\n".join(lines)
 
 
 def parse_frontmatter(text):
@@ -87,6 +101,7 @@ def generate(harness, src_path, out_path):
         "opencode": lambda: identity(text),
         "claude": lambda: convert_claude(desc, body),
         "cursor": lambda: convert_cursor(desc, body),
+        "pi": lambda: convert_pi(body),
     }
     if harness not in converters:
         raise ValueError(f"unknown harness: {harness}")
@@ -101,7 +116,7 @@ def main():
     ap.add_argument(
         "--harness",
         required=True,
-        choices=["opencode", "claude", "cursor", "all"],
+        choices=["opencode", "claude", "cursor", "pi", "all"],
     )
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", default=None, help="destination file (single harness)")
@@ -115,7 +130,7 @@ def main():
     if args.harness == "all":
         if not args.out_dir:
             ap.error("--out-dir required when --harness all")
-        for h in ("opencode", "claude", "cursor"):
+        for h in ("opencode", "claude", "cursor", "pi"):
             out = f"{args.out_dir.rstrip('/')}/better-{h}.md"
             generate(h, args.src, out)
             print(out)
