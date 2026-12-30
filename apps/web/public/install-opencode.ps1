@@ -23,11 +23,15 @@ if (-not (Test-Path $config)) {
 }
 
 # Provision non-secret SCS config templates (no secrets written).
-function New-ScsConfig([string]$Name, [string]$Dir, [string]$File, [string]$Content) {
+function New-ScsConfig {
+  [CmdletBinding(SupportsShouldProcess = $true)]
+  param([string]$Name, [string]$Dir, [string]$File, [string]$Content)
   New-Item -ItemType Directory -Force -Path $Dir | Out-Null
   if (-not (Test-Path $File)) {
-    $Content | Set-Content -Path $File -Encoding UTF8
-    Write-Output "[opencode] created $Name config template: $File"
+    if ($PSCmdlet.ShouldProcess($File, "Create $Name config template")) {
+      $Content | Set-Content -Path $File -Encoding UTF8
+      Write-Output "[opencode] created $Name config template: $File"
+    }
   } else {
     Write-Output "[opencode] $Name config exists: $File"
   }
