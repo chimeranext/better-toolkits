@@ -71,7 +71,7 @@ replacement also covers the `mcp/<legacy-name>/` path component. The
 contract requires zero hits in the final grep on claimed files. The
 contract also forbids content rewrites beyond the MCP denomination.
 Integrator observation: the actual server package lives at
-`shared/mcp/notion-chimeranext/`. Its `package.json` name is
+`shared/mcp/notion-multi-workspace/`. Its `package.json` name is
 `@chimeranext/notion-multi-workspace`. A path correction would exceed
 this contract. This change does not correct that path.
 

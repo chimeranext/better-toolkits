@@ -20,11 +20,26 @@ const ENV_KEYS = [
   "MEDIA_BUYER_GOOGLE_DEVELOPER_TOKEN",
   "MEDIA_BUYER_SPOTIFY_ACCESS_TOKEN",
   "ADS_CREDENTIALS_FILE",
+  "AGENTS_SECRETS_ENV_FILE",
   "XDG_CONFIG_HOME",
+  "PERSONAL_META_ACCESS_TOKEN",
+  "VERTIVO_META_ACCESS_TOKEN",
+  "VERTIVO_GOOGLE_ACCESS_TOKEN",
+  "VERTIVO_GOOGLE_DEVELOPER_TOKEN",
+  "VERTIVO_YOUTUBE_ACCESS_TOKEN",
+  "ALPHA_META_ACCESS_TOKEN",
+  "ALPHA_GOOGLE_ACCESS_TOKEN",
+  "ALPHA_GOOGLE_DEVELOPER_TOKEN",
+  "ALPHA_SPOTIFY_ACCESS_TOKEN",
+  "BETA_META_ACCESS_TOKEN",
+  "BETA_GOOGLE_ACCESS_TOKEN",
+  "BETA_GOOGLE_DEVELOPER_TOKEN",
+  "BETA_SPOTIFY_ACCESS_TOKEN",
 ];
 const saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 const tomlFile = join(tmpdir(), "ads-creds-test.toml");
 const xdgDir = join(tmpdir(), "ads-creds-test-xdg");
+const secretsEnvFilePath = join(tmpdir(), "ads-secrets-test.env");
 
 function writeToml(body) {
   writeFileSync(tomlFile, body);
@@ -34,9 +49,18 @@ beforeEach(() => {
   for (const k of ENV_KEYS) delete process.env[k];
   process.env.ADS_CREDENTIALS_FILE = tomlFile;
   process.env.XDG_CONFIG_HOME = xdgDir;
+  process.env.AGENTS_SECRETS_ENV_FILE = secretsEnvFilePath;
   rmSync(xdgDir, { recursive: true, force: true });
   mkdirSync(xdgDir, { recursive: true });
-  writeToml('default = "personal"\n\npersonal_meta_access_token = "tok_personal_meta"\nvertivo_meta_access_token = "tok_vertivo_meta"\nvertivo_google_access_token = "tok_vertivo_g"\nvertivo_google_developer_token = "tok_vertivo_dev"\n');
+  // TOML holds env var NAMES only (no literal secrets).
+  writeToml('default = "personal"\n\npersonal_meta_access_token = "PERSONAL_META_ACCESS_TOKEN"\nvertivo_meta_access_token = "VERTIVO_META_ACCESS_TOKEN"\nvertivo_google_access_token = "VERTIVO_GOOGLE_ACCESS_TOKEN"\nvertivo_google_developer_token = "VERTIVO_GOOGLE_DEVELOPER_TOKEN"\n');
+  writeFileSync(secretsEnvFilePath, [
+    "export PERSONAL_META_ACCESS_TOKEN=tok_personal_meta",
+    "export VERTIVO_META_ACCESS_TOKEN=tok_vertivo_meta",
+    "export VERTIVO_GOOGLE_ACCESS_TOKEN=tok_vertivo_g",
+    "export VERTIVO_GOOGLE_DEVELOPER_TOKEN=tok_vertivo_dev",
+    "",
+  ].join("\n"));
 });
 
 afterEach(() => {
@@ -45,13 +69,14 @@ afterEach(() => {
     else process.env[k] = saved[k];
   }
   rmSync(tomlFile, { force: true });
+  rmSync(secretsEnvFilePath, { force: true });
   rmSync(xdgDir, { recursive: true, force: true });
 });
 
 describe("loadAdsCredentials / adsWorkspaceNames", () => {
-  it("parses flat toml and lists sorted alias bases", () => {
+  it("parses flat toml and lists sorted alias bases (values are env var names)", () => {
     const creds = loadAdsCredentials();
-    assert.equal(creds["vertivo_meta_access_token"], "tok_vertivo_meta");
+    assert.equal(creds["vertivo_meta_access_token"], "VERTIVO_META_ACCESS_TOKEN");
     assert.deepEqual(adsWorkspaceNames(creds), ["personal", "vertivo"]);
     assert.ok(adsCredentialsFile().endsWith("ads/credentials.toml") === false); // overridden path in tests
   });
@@ -134,17 +159,28 @@ describe("resolveCredentials TOML layer", () => {
     assert.ok(allSecretValues().includes("tok_vertivo_meta"));
     assert.ok(allSecretValues().includes("tok_vertivo_dev"));
   });
-  it("two workspaces resolve independently per network", () => {
+  it("two workspaces resolve independently per network (TOML holds env var names)", () => {
     writeToml([
       'default = "alpha"',
-      'alpha_meta_access_token = "tok_alpha_meta"',
-      'alpha_google_access_token = "tok_alpha_g"',
-      'alpha_google_developer_token = "tok_alpha_dev"',
-      'alpha_spotify_access_token = "tok_alpha_sp"',
-      'beta_meta_access_token = "tok_beta_meta"',
-      'beta_google_access_token = "tok_beta_g"',
-      'beta_google_developer_token = "tok_beta_dev"',
-      'beta_spotify_access_token = "tok_beta_sp"',
+      'alpha_meta_access_token = "ALPHA_META_ACCESS_TOKEN"',
+      'alpha_google_access_token = "ALPHA_GOOGLE_ACCESS_TOKEN"',
+      'alpha_google_developer_token = "ALPHA_GOOGLE_DEVELOPER_TOKEN"',
+      'alpha_spotify_access_token = "ALPHA_SPOTIFY_ACCESS_TOKEN"',
+      'beta_meta_access_token = "BETA_META_ACCESS_TOKEN"',
+      'beta_google_access_token = "BETA_GOOGLE_ACCESS_TOKEN"',
+      'beta_google_developer_token = "BETA_GOOGLE_DEVELOPER_TOKEN"',
+      'beta_spotify_access_token = "BETA_SPOTIFY_ACCESS_TOKEN"',
+      "",
+    ].join("\n"));
+    writeFileSync(secretsEnvFilePath, [
+      "ALPHA_META_ACCESS_TOKEN=tok_alpha_meta",
+      "ALPHA_GOOGLE_ACCESS_TOKEN=tok_alpha_g",
+      "ALPHA_GOOGLE_DEVELOPER_TOKEN=tok_alpha_dev",
+      "ALPHA_SPOTIFY_ACCESS_TOKEN=tok_alpha_sp",
+      "BETA_META_ACCESS_TOKEN=tok_beta_meta",
+      "BETA_GOOGLE_ACCESS_TOKEN=tok_beta_g",
+      "BETA_GOOGLE_DEVELOPER_TOKEN=tok_beta_dev",
+      "BETA_SPOTIFY_ACCESS_TOKEN=tok_beta_sp",
       "",
     ].join("\n"));
     const meta = { network: "meta", requiredFields: ["access_token"] };
@@ -173,9 +209,25 @@ describe("resolveCredentials TOML layer", () => {
     assert.ok(!caught.message.includes("tok_personal_meta"));
   });
   it("youtube network resolves its own toml key when called directly", () => {
-    writeToml('default = "vertivo"\nvertivo_youtube_access_token = "tok_vertivo_yt"\n');
+    writeToml('default = "vertivo"\nvertivo_youtube_access_token = "VERTIVO_YOUTUBE_ACCESS_TOKEN"\n');
+    writeFileSync(secretsEnvFilePath, "VERTIVO_YOUTUBE_ACCESS_TOKEN=tok_vertivo_yt\n");
     const r = resolveCredentials({ network: "youtube", requiredFields: ["access_token"], workspace: "vertivo" });
     assert.equal(r.values.access_token, "tok_vertivo_yt");
     assert.equal(r.source, "toml");
+  });
+  it("rejects literal secret values in TOML (must be env var name)", () => {
+    writeToml('default = "personal"\npersonal_meta_access_token = "tok_literal_secret"\n');
+    assert.throws(
+      () => resolveCredentials({ network: "meta", requiredFields: ["access_token"], workspace: "personal" }),
+      /env var NAME.*not a literal secret/,
+    );
+  });
+  it("fails when referenced env var is missing", () => {
+    writeToml('default = "personal"\npersonal_meta_access_token = "MISSING_META_TOKEN"\n');
+    rmSync(secretsEnvFilePath, { force: true });
+    assert.throws(
+      () => resolveCredentials({ network: "meta", requiredFields: ["access_token"], workspace: "personal" }),
+      /MISSING_META_TOKEN.*not set/,
+    );
   });
 });

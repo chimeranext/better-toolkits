@@ -1,4 +1,4 @@
-# toolkits-initial-setup — delta spec
+# toolkits-initial-setup Specification
 
 ## Requirements
 ### Requirement: Bootstrap plugin is marketplace entry

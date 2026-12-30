@@ -8,8 +8,8 @@ set -euo pipefail
 PI_DIR="${PI_CODING_AGENT_DIR:-${HOME}/.pi/agent}"
 MCP_JSON="${PI_DIR}/mcp.json"
 MCP_BASE="https://toolkits.chimeranext.dev/mcp"
-MCP_DEST="${HOME}/.local/share/better-toolkits/mcp"
-MCP_SERVERS="notion-chimeranext linear-chimeranext slack-chimeranext posthog-chimeranext social-media-ads-mcp stitch-chimeranext google-workspace-apps"
+MCP_DEST="${HOME}/.agents/mcp"
+MCP_SERVERS="notion-multi-workspace linear-multi-workspace slack-multi-workspace posthog-multi-workspace social-media-ads-mcp stitch-multi-workspace google-workspace-apps"
 
 echo "[pi] agent dir: ${PI_DIR}"
 PI_BIN=$(command -v pi || true)
@@ -67,19 +67,19 @@ servers = doc.setdefault("mcpServers", {})
 
 canonical = {
     "notion-multi-workspace": {
-        "command": ["node", dest + "/notion-chimeranext/server.js"],
+        "command": ["node", dest + "/notion-multi-workspace/server.js"],
         "environment": {"NOTION_API_KEY": "{env:NOTION_API_KEY}"},
     },
     "linear-multi-workspace": {
-        "command": ["node", dest + "/linear-chimeranext/server.js"],
+        "command": ["node", dest + "/linear-multi-workspace/server.js"],
         "environment": {"LINEAR_API_KEY": "{env:LINEAR_API_KEY}"},
     },
     "slack-multi-workspace": {
-        "command": ["node", dest + "/slack-chimeranext/server.js"],
+        "command": ["node", dest + "/slack-multi-workspace/server.js"],
         "environment": {"SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}"},
     },
     "posthog-multi-workspace": {
-        "command": ["node", dest + "/posthog-chimeranext/server.js"],
+        "command": ["node", dest + "/posthog-multi-workspace/server.js"],
         "environment": {
             "POSTHOG_HOST": "{env:POSTHOG_HOST}",
             "POSTHOG_PERSONAL_API_KEY": "{env:POSTHOG_PERSONAL_API_KEY}",
@@ -91,7 +91,7 @@ canonical = {
         "environment": {},
     },
     "stitch-multi-workspace": {
-        "command": ["node", dest + "/stitch-chimeranext/server.js"],
+        "command": ["node", dest + "/stitch-multi-workspace/server.js"],
         "environment": {
             "STITCH_GCP_PROJECT": "{env:STITCH_GCP_PROJECT}",
             "STITCH_PROJECT_ID": "{env:STITCH_PROJECT_ID}",

@@ -6,7 +6,7 @@ Spec domain: `area:meta` (shared MCP servers under `shared/mcp/`)
 
 ## Why
 
-The custom Notion MCP server (`shared/mcp/notion-chimeranext/server.js`)
+The custom Notion MCP server (`shared/mcp/notion-multi-workspace/server.js`)
 sends `Notion-Version: 2022-06-28` and queries rows through the legacy
 `POST /v1/databases/{database_id}/query` endpoint. Notion API version
 `2025-09-03` splits databases from data sources: a database is a
@@ -77,7 +77,7 @@ reaches existing databases.
 
 ## Impact
 
-- Code: `shared/mcp/notion-chimeranext/server.js`, its tests, and
+- Code: `shared/mcp/notion-multi-workspace/server.js`, its tests, and
   the `0.3.0` version bump in `package.json` / `package-lock.json`.
 - Runtime: one extra `GET /v1/databases/{id}` per `query_database`
   call (already paid by `fetch_tree` database pages, which reuse

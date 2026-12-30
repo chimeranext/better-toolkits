@@ -44,7 +44,7 @@ to the existing `google-oauth-client.json` injected via child env only.
   `opencode.json`, and the `gdrive-mcp` command doc.
 - Registered name `google-multi-workspace`; source folder stays
   `shared/mcp/google-workspace-apps` (same pattern as
-  `linear-chimeranext` folder -> `linear-multi-workspace` name).
+  `linear-multi-workspace` folder -> `linear-multi-workspace` name).
 
 ## Capabilities
 
